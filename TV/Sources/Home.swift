@@ -178,20 +178,28 @@ struct HomeView: View {
         loading = true
         error = nil
         defer { loading = false }
+        // Each row on its own, as it arrives: one the server is slow with (Upcoming asks the addons
+        // for what's to come) used to hold back every row below it, the libraries included.
+        // Assigning only on change keeps SwiftUI's views (and the focused card) in place on a refresh.
+        Task { @MainActor in await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in
+                let found = (try? await client.get("/UserItems/Resume", ["userId": userId, "Limit": "24", "MediaTypes": "Video"]) as ItemsResult)?.items ?? []
+                if found != resume { resume = found }
+                saveTopShelf(client: client)
+            }
+            group.addTask { @MainActor in
+                let found = (try? await client.get("/Shows/NextUp", ["userId": userId, "Limit": "24", "EnableResumable": "false"]) as ItemsResult)?.items ?? []
+                if found != nextUp { nextUp = found }
+                saveTopShelf(client: client)
+            }
+            group.addTask { @MainActor in
+                let found = (try? await client.get("/Shows/Upcoming", ["userId": userId, "Limit": "24"]) as ItemsResult)?.items ?? []
+                if found != upcoming { upcoming = found }
+            }
+        } }
         do {
-            async let resumeResult: ItemsResult = client.get("/UserItems/Resume", ["userId": userId, "Limit": "24", "MediaTypes": "Video"])
-            async let nextResult: ItemsResult = client.get("/Shows/NextUp", ["userId": userId, "Limit": "24", "EnableResumable": "false"])
-            async let upcomingResult: ItemsResult = client.get("/Shows/Upcoming", ["userId": userId, "Limit": "24"])
-            async let viewsResult: ItemsResult = client.get("/UserViews", ["userId": userId])
-            // Assigning only on change keeps SwiftUI's views (and the focused card) in place on a refresh.
-            let newResume = (try? await resumeResult.items) ?? []
-            if newResume != resume { resume = newResume }
-            let newNextUp = (try? await nextResult.items) ?? []
-            if newNextUp != nextUp { nextUp = newNextUp }
-            saveTopShelf(client: client)
-            let newUpcoming = (try? await upcomingResult.items) ?? []
-            if newUpcoming != upcoming { upcoming = newUpcoming }
-            let allViews = try await viewsResult.items ?? []
+            let viewsResult: ItemsResult = try await client.get("/UserViews", ["userId": userId])
+            let allViews = viewsResult.items ?? []
             let views = allViews.filter(isBrowsable)
             if allViews.contains(where: { $0.collectionType == "livetv" }) {
                 Task { await loadChannels(client: client, userId: userId) }

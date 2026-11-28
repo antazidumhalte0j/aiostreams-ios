@@ -520,9 +520,16 @@ struct JellyfinClient: Sendable {
         }
         let data: Data
         let response: URLResponse
+        let began = Date()
+        // A server answering slowly holds up whatever waits on it: named in the log, with how long.
+        defer {
+            let took = Date().timeIntervalSince(began)
+            if took > 5 { AppLog.warn("api", "slow: \(method) \(path) took \(String(format: "%.1f", took)) s") }
+        }
         do {
             (data, response) = try await URLSession.shared.data(for: request)
         } catch {
+            AppLog.warn("api", "\(method) \(path) failed after \(String(format: "%.1f", Date().timeIntervalSince(began))) s: \(error.localizedDescription)")
             throw JellyfinError(status: 0, message: L("Can't reach the server"))
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
