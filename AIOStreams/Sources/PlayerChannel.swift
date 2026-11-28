@@ -458,6 +458,9 @@ final class PlayerChannel {
         } else {
             archive = sequential ? CatchUpArchive(text, length: length) : nil
             archiveOffset = 0
+            if sequential {
+                AppLog.info("player", "catch-up address \(CatchUpArchive.describe(text)): \(archive == nil ? "not seekable" : "seekable by minute")")
+            }
             // A place to start from is reached by asking for the archive from that minute.
             if let archive, startMs > 0 {
                 archiveOffset = archive.offset(for: startMs / 1000)

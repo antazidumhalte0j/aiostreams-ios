@@ -250,7 +250,10 @@ final class PlayerModel: ObservableObject {
             return
         }
         if sequential, !isLive {
-            if archive == nil { archive = CatchUpArchive(url.absoluteString, length: declaredDuration) }
+            if archive == nil, !archiveStarted {
+                archive = CatchUpArchive(url.absoluteString, length: declaredDuration)
+                AppLog.info("player", "catch-up address \(CatchUpArchive.describe(url.absoluteString)): \(archive == nil ? "not seekable" : "seekable by minute")")
+            }
             // A resume position is reached as a seek is: the archive from that minute.
             if let archive, !archiveStarted, let startMs = request.startMs, startMs > 0 {
                 archiveOffset = archive.offset(for: startMs / 1000)
