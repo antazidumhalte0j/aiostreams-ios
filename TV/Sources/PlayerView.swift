@@ -178,10 +178,13 @@ final class PlayerModel: ObservableObject {
             .store(in: &bag)
         engine.clock.$currentTime
             .throttle(for: .milliseconds(250), scheduler: RunLoop.main, latest: true)
-            .sink { [weak self] in self?.position = $0 }
+            .sink { [weak self] in
+                guard let self else { return }
+                self.position = $0 + self.archiveOffset
+            }
             .store(in: &bag)
         engine.$duration.sink { [weak self] in
-            self?.duration = $0
+            self?.duration = self?.archive?.length ?? $0
             // The last chapter runs to the end, which a later duration moves.
             self?.combineSegments()
         }.store(in: &bag)
@@ -212,6 +215,13 @@ final class PlayerModel: ObservableObject {
     /// Read straight through, from byte 0 only: a catch-up programme, whose archive answers byte
     /// ranges with other bytes, or a source the engine found doing so. No seeking within it.
     private var sequential = false
+    /// A catch-up archive read straight through, and how far into the programme the session
+    /// playing it starts: positions are the programme's, the engine's from that start. A place past
+    /// what the session holds is reached by asking for the archive again from that minute, as the
+    /// iOS app does.
+    private var archive: CatchUpArchive?
+    private var archiveOffset: Double = 0
+    private var archiveStarted = false
     /// Seek bar pictures past what the session holds and where the server has no trickplay, from
     /// a reader of their own on the same source, as the official apps make theirs over a second
     /// connection. Not for live or a source read straight through, which can't be read elsewhere.
@@ -235,9 +245,23 @@ final class PlayerModel: ObservableObject {
         // A reader made for a source loaded before reads that source, not this one.
         if let frames { Task { await frames.shutdown() } }
         frames = nil
-        guard let url = client.streamURL(itemId: request.item.id, source: request.source) else {
+        guard var url = client.streamURL(itemId: request.item.id, source: request.source) else {
             failure = L("This version has no address to play.")
             return
+        }
+        if sequential, !isLive {
+            if archive == nil { archive = CatchUpArchive(url.absoluteString, length: declaredDuration) }
+            // A resume position is reached as a seek is: the archive from that minute.
+            if let archive, !archiveStarted, let startMs = request.startMs, startMs > 0 {
+                archiveOffset = archive.offset(for: startMs / 1000)
+            }
+            archiveStarted = true
+            if let archive, archiveOffset > 0, let shifted = URL(string: archive.address(from: archiveOffset)) {
+                url = shifted
+            }
+        } else {
+            archive = nil
+            archiveOffset = 0
         }
         var options = LoadOptions()
         options.httpHeaders = request.source.requiredHttpHeaders ?? [:]
@@ -284,7 +308,7 @@ final class PlayerModel: ObservableObject {
         options.isLive = isLive
         if sequential, !isLive {
             options.sequentialOrigin = true
-            options.declaredDurationSeconds = declaredDuration
+            options.declaredDurationSeconds = declaredDuration.map { max($0 - archiveOffset, 1) }
         }
         // HDR10 brighter than the TV is rolled off to its peak (the engine passes the rest by).
         if toneMapNits > 0, !request.isTrailer {
@@ -419,7 +443,8 @@ final class PlayerModel: ObservableObject {
     /// A picture of the video at `seconds`: a frame from the engine where it can make one, else the
     /// server's trickplay thumbnail.
     func picture(at seconds: Double) async -> CGImage? {
-        if engine.supportsCacheBackedStills, let frame = await engine.scrubThumbnail(atSeconds: seconds, maxWidth: 480) {
+        if engine.supportsCacheBackedStills,
+           let frame = await engine.scrubThumbnail(atSeconds: seconds - archiveOffset, maxWidth: 480) {
             return frame
         }
         if let sheet = await trickplayPicture(at: seconds) { return sheet }
@@ -611,7 +636,26 @@ final class PlayerModel: ObservableObject {
     func followSeek(_ seconds: Double) {
         let target = min(max(seconds, 0), max(duration - 1, 0))
         position = target
-        Task { await engine.seek(to: target) }
+        engineSeek(target)
+    }
+
+    /// The engine's seek, or for a catch-up archive, where the session can't reach: the archive
+    /// asked for again from that minute.
+    private func engineSeek(_ target: Double) {
+        guard let archive else {
+            Task { await engine.seek(to: target) }
+            return
+        }
+        let local = target - archiveOffset
+        if local >= 0, let held = engine.residentRanges.last, held.contains(local) {
+            Task { await engine.seek(to: local) }
+            return
+        }
+        archiveOffset = archive.offset(for: target)
+        AppLog.info("player", "catch-up: reopening the archive \(Int(archiveOffset))s in")
+        loadTask?.cancel()
+        loadTask = nil
+        start()
     }
 
     // MARK: Holding left or right
@@ -720,7 +764,7 @@ final class PlayerModel: ObservableObject {
             return
         }
         position = target
-        Task { await engine.seek(to: target) }
+        engineSeek(target)
     }
 
     func setSpeed(_ value: Double) {

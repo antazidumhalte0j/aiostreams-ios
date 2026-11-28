@@ -103,6 +103,7 @@ targets:
       - path: AIOStreams/Sources/Support.swift
       - path: AIOStreams/Sources/SubtitleOverlayView.swift
       - path: AIOStreams/Sources/AssRenderer.swift
+      - path: AIOStreams/Sources/CatchUpArchive.swift
       - path: AIOStreams/Sources/YouTube.swift
       - path: TV/Shared
     dependencies:
