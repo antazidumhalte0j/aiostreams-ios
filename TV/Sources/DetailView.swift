@@ -21,6 +21,8 @@ struct DetailView: View {
     @State private var similar: [Item] = []
     @State private var choice: VersionChoice?
     @FocusState private var playFocused: Bool
+    /// Play was held, which starts the other way, so its letting go isn't a press.
+    @State private var heldPlay = false
     /// Scrolled down past the header, to the cast and what follows: the backdrop blurs behind them.
     @State private var scrolledDown = false
 
@@ -164,12 +166,32 @@ struct DetailView: View {
         HStack(spacing: Theme.px(8)) {
             if let target {
                 Button {
+                    if heldPlay { heldPlay = false; return }
                     choice = VersionChoice(item: target, startMs: target.resumeMs)
                 } label: {
                     Label(playLabel, systemImage: "play.fill")
                 }
                 .buttonStyle(PrimaryPillStyle())
                 .focused($playFocused)
+                // Holding Play starts the other way, as in the web app: the versions listed where Play
+                // would start one, or one started where Play would list them.
+                .background(
+                    PressHold(
+                        presses: [.select],
+                        begin: { _ in
+                            guard playFocused, choice == nil else { return false }
+                            heldPlay = true
+                            let straight = prefs.autoPlayFirst || (target.resumeMs != nil && LastVersions.get(target.id) != nil)
+                            choice = VersionChoice(item: target, startMs: target.resumeMs, mode: straight ? .list : .straight)
+                            return true
+                        },
+                        end: {
+                            // The release's press, if one comes, is the hold's; any later one is a press.
+                            Task { try? await Task.sleep(for: .milliseconds(300)); heldPlay = false }
+                        }
+                    )
+                    .frame(width: 0, height: 0)
+                )
                 if target.resumeMs != nil {
                     Button {
                         choice = VersionChoice(item: target, startMs: 0)
