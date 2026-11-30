@@ -461,6 +461,14 @@ private final class GuideFocus: ObservableObject {
 
 /// Where the grid is scrolled, which the channels down the side and the times across the top
 /// follow, without the grid redrawing for it.
+/// The stretch of the day the grid shows across, which the rows fit their programmes to, apart
+/// from the scroll's other changes so a move up or down doesn't redraw them.
+@MainActor
+private final class GuideColumns: ObservableObject {
+    @Published var x: CGFloat = 0
+    @Published var width: CGFloat = 0
+}
+
 @MainActor
 private final class GuideScroll: ObservableObject {
     @Published var offset: CGPoint = .zero
@@ -482,6 +490,7 @@ private struct GuideView: View {
 
     @StateObject private var focus = GuideFocus()
     @StateObject private var scrolled = GuideScroll()
+    @StateObject private var columns = GuideColumns()
     /// Where the grid is scrolled: half an hour before now as it opens, once the window is known.
     @State private var scroll = ScrollPosition(edge: .leading)
 
@@ -535,7 +544,7 @@ private struct GuideView: View {
                     LazyVStack(alignment: .leading, spacing: Self.gap) {
                         ForEach(Array(channels.enumerated()), id: \.element.id) { index, channel in
                             GuideRow(channel: channel, programmes: schedules[channel.id] ?? [], layout: layout, now: now,
-                                     focus: focus, scrolled: scrolled, play: play, playFromStart: playFromStart)
+                                     focus: focus, scrolled: scrolled, columns: columns, play: play, playFromStart: playFromStart)
                                 .onAppear { if index >= channels.count - 10 { more() } }
                         }
                     }
@@ -563,6 +572,10 @@ private struct GuideView: View {
                     scrolled.offset = visible.origin
                     scrolled.height = visible.height
                     scrolled.width = visible.width
+                    if columns.x != visible.minX || columns.width != visible.width {
+                        columns.x = visible.minX
+                        columns.width = visible.width
+                    }
                 }
                 // Opens half an hour before now, with the earlier programmes a channel keeps to the left;
                 // again once the window is known, as the guide loads after the grid first draws.
@@ -843,6 +856,7 @@ private struct GuideRow: View {
     let now: Date
     let focus: GuideFocus
     let scrolled: GuideScroll
+    @ObservedObject var columns: GuideColumns
     let play: (Item) -> Void
     let playFromStart: (Item) -> Void
 
@@ -863,7 +877,19 @@ private struct GuideRow: View {
             let end = layout.x(programme.ends ?? window.end)
             guard end - start >= Theme.px(4) else { continue }
             if start > cursor { list.append(Segment(id: "gap-\(programme.id)", width: start - cursor)) }
-            list.append(Segment(id: programme.id, width: end - start, programme: programme))
+            // A programme running past either side of what shows takes only the part in sight, so a
+            // move up or down lands on what's already shown and the guide keeps its time, as the
+            // official guide does, rather than scrolling sideways to show the whole programme. One
+            // wholly out of sight keeps its full width, for a move left or right to scroll to it.
+            let shownFrom = columns.x, shownTo = columns.x + columns.width
+            let from = max(start, shownFrom), to = min(end, shownTo)
+            if columns.width > 0, to - from >= Theme.px(24), from > start || to < end {
+                if from > start { list.append(Segment(id: "before-\(programme.id)", width: from - start)) }
+                list.append(Segment(id: programme.id, width: to - from, programme: programme))
+                if to < end { list.append(Segment(id: "after-\(programme.id)", width: end - to)) }
+            } else {
+                list.append(Segment(id: programme.id, width: end - start, programme: programme))
+            }
             cursor = end
         }
         return list
