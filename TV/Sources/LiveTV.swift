@@ -684,6 +684,12 @@ private struct GuideView: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             }
+            .padding(.top, Theme.px(6))
+            // On a card of its own, as the official guide sits below its panel.
+            .background {
+                RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous)
+                    .fill(Color.black.opacity(0.25))
+            }
         }
         .focusSection()
     }
@@ -738,7 +744,8 @@ private struct GuideDetails: View {
                 .font(Theme.font(Theme.sm, .medium))
                 .foregroundStyle(Theme.gray400)
                 .lineLimit(1)
-            Text(programme?.name ?? L("No guide for this channel"))
+            // A channel with no guide is named by itself, as the official guide does.
+            Text(verbatim: programme?.name ?? channel.name ?? "")
                 .font(Theme.font(Theme.xl2, .bold))
                 .lineLimit(1)
             if let start, let end {
@@ -811,6 +818,12 @@ private struct GuideDetails: View {
             } else {
                 ChannelLogo(channel: channel).padding(Theme.px(40)).opacity(0.6)
             }
+            // What Watch plays, as the official panel marks it.
+            Image(systemName: "play.fill")
+                .font(.system(size: Theme.px(22), weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(Theme.px(16))
+                .background(Circle().fill(Color.black.opacity(0.45)))
         }
         .frame(width: Theme.px(384), height: Theme.px(216))
         .clipShape(RoundedRectangle(cornerRadius: Theme.px(16), style: .continuous))
@@ -836,6 +849,10 @@ private struct GuideTimes: View {
         ZStack(alignment: .topLeading) {
             ForEach(0..<Int(window.end.timeIntervalSince(window.start) / 1800), id: \.self) { index in
                 let time = window.start.addingTimeInterval(Double(index) * 1800)
+                // A divider at each half hour, as the official guide's ruler.
+                Rectangle().fill(Color.white.opacity(0.12))
+                    .frame(width: Theme.px(1), height: GuideView.timesHeight)
+                    .offset(x: layout.x(time))
                 Text(prefs.time(time))
                     .font(Theme.font(Theme.xs, .medium))
                     .foregroundStyle(Theme.gray400)
@@ -893,9 +910,12 @@ private struct GuideChannel: View {
                         .foregroundStyle(Theme.gray400)
                         .monospacedDigit()
                         .frame(width: Theme.px(34), alignment: .trailing)
+                    // On a tile, as the official guide sets them, so a dark logo still shows.
                     ChannelLogo(channel: channel)
-                        .frame(width: Theme.px(48), height: Theme.px(36))
-                    Text(channel.name ?? "").font(Theme.font(Theme.sm, .medium)).lineLimit(1)
+                        .padding(Theme.px(4))
+                        .frame(width: Theme.px(56), height: Theme.px(42))
+                        .background(RoundedRectangle(cornerRadius: Theme.px(6), style: .continuous).fill(Color.black.opacity(0.3)))
+                    Text(channel.name ?? "").font(Theme.font(Theme.sm, .semibold)).lineLimit(2)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, Theme.px(10))
@@ -926,8 +946,11 @@ private struct GuideEmptyCell: View {
             Color.clear.frame(width: start, height: GuideView.rowHeight)
             Button(action: action) {
                 Focused { isFocused in
-                    Text(L("No guide for this channel"))
-                        .font(Theme.font(Theme.sm))
+                    // The channel's own name across its row, as the official guide fills one.
+                    Text(verbatim: channel.name ?? "")
+                        .font(Theme.font(Theme.sm, .medium))
+                        .lineLimit(1)
+                        .accessibilityHint(L("No guide for this channel"))
                         .foregroundStyle(Theme.gray400)
                         .padding(.horizontal, Theme.px(12))
                         .frame(width: max(width - GuideView.gap, Theme.px(4)), height: GuideView.rowHeight, alignment: .leading)
