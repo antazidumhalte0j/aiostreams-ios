@@ -274,14 +274,16 @@ final class SubtitleOverlayView: UIView {
         // Bottom lines stack upwards from the page's chosen height.
         var bottom = line
         for string in bottomStack.reversed() {
-            let size = measure(string, width: shownVideo.width * 0.92)
+            let layout = TextLayout(string, width: shownVideo.width * 0.92)
+            let size = measure(layout)
             let origin = CGPoint(x: shownVideo.midX - size.width / 2, y: bottom - size.height)
-            drawText(string, at: CGRect(origin: origin, size: size), context: context)
+            drawText(layout, at: CGRect(origin: origin, size: size), context: context)
             bottom -= size.height
         }
 
         for (string, alignment, anchor) in placed {
-            let size = measure(string, width: shownVideo.width * 0.92)
+            let layout = TextLayout(string, width: shownVideo.width * 0.92)
+            let size = measure(layout)
             let column = (alignment - 1) % 3 // 0 left, 1 centre, 2 right
             let row = (alignment - 1) / 3 // 0 bottom, 1 middle, 2 top
             let margin = shownVideo.height * 0.04
@@ -295,7 +297,7 @@ final class SubtitleOverlayView: UIView {
             }
             let x = [point.x, point.x - size.width / 2, point.x - size.width][column]
             let y = [point.y - size.height, point.y - size.height / 2, point.y][row]
-            drawText(string, at: CGRect(x: x, y: y, width: size.width, height: size.height), context: context)
+            drawText(layout, at: CGRect(x: x, y: y, width: size.width, height: size.height), context: context)
         }
     }
 
@@ -374,31 +376,106 @@ final class SubtitleOverlayView: UIView {
         return result
     }
 
-    private func measure(_ string: NSAttributedString, width: CGFloat) -> CGSize {
-        let pad = outlineWidth(for: string) * 2
-        let rect = string.boundingRect(
-            with: CGSize(width: width, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            context: nil
-        )
-        return CGSize(width: ceil(rect.width) + pad, height: ceil(rect.height) + pad)
+    /// A cue's text laid out once, by one engine, for measuring it, placing its background and
+    /// drawing it: measured by one and drawn by another, a line could wrap in one and not the
+    /// other, and the bands no longer sat behind the words.
+    private final class TextLayout {
+        let string: NSAttributedString
+        let storage: NSTextStorage
+        let manager = NSLayoutManager()
+        let container: NSTextContainer
+        /// The box the laid-out lines take up, in the container.
+        let used: CGRect
+
+        init(_ string: NSAttributedString, width: CGFloat) {
+            self.string = string
+            storage = NSTextStorage(attributedString: string)
+            manager.usesFontLeading = true
+            container = NSTextContainer(size: CGSize(width: max(width, 1), height: .greatestFiniteMagnitude))
+            container.lineFragmentPadding = 0
+            manager.addTextContainer(container)
+            storage.addLayoutManager(manager)
+            manager.ensureLayout(for: container)
+            used = manager.usedRect(for: container)
+        }
+
+        var glyphs: NSRange { manager.glyphRange(for: container) }
+
+        /// The text drawn with its top left at `origin`, with `extra` attributes for this pass.
+        func draw(at origin: CGPoint, adding extra: [(NSAttributedString.Key, Any, NSRange)] = []) {
+            let at = CGPoint(x: origin.x - used.minX, y: origin.y - used.minY)
+            guard !extra.isEmpty else {
+                manager.drawGlyphs(forGlyphRange: glyphs, at: at)
+                return
+            }
+            // Attributes that don't move a glyph, so the layout stays as measured.
+            storage.beginEditing()
+            for (key, value, range) in extra { storage.addAttribute(key, value: value, range: range) }
+            storage.endEditing()
+            manager.drawGlyphs(forGlyphRange: glyphs, at: at)
+            storage.beginEditing()
+            storage.setAttributedString(string)
+            storage.endEditing()
+        }
+
+        /// Where each line's text sits, alignment included, from the top left of `used`.
+        func lineRects() -> [CGRect] {
+            var rects: [CGRect] = []
+            let text = string.string as NSString
+            manager.enumerateLineFragments(forGlyphRange: glyphs) { fragment, _, _, glyphs, _ in
+                // The line's text without the break or spaces it ends on: a line break's glyph reaches
+                // to the end of the line, which stretched a short line's band to the cue's widest.
+                var characters = self.manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                while characters.length > 0,
+                      let scalar = UnicodeScalar(text.character(at: characters.location + characters.length - 1)),
+                      CharacterSet.whitespacesAndNewlines.contains(scalar) {
+                    characters.length -= 1
+                }
+                guard characters.length > 0 else { return }
+                let visible = self.manager.glyphRange(forCharacterRange: characters, actualCharacterRange: nil)
+                // The glyphs' own bounds, so a centred line's band is centred, but the fragment's
+                // height, so the bands of a cue's lines meet.
+                let bounds = self.manager.boundingRect(forGlyphRange: visible, in: self.container)
+                guard bounds.width > 0 else { return }
+                rects.append(CGRect(x: bounds.minX - self.used.minX, y: fragment.minY - self.used.minY,
+                                    width: bounds.width, height: fragment.height))
+            }
+            return rects
+        }
+    }
+
+    private func measure(_ layout: TextLayout) -> CGSize {
+        let pad = outlineWidth(for: layout.string) * 2
+        return CGSize(width: ceil(layout.used.width) + pad, height: ceil(layout.used.height) + pad)
     }
 
     private func outlineWidth(for string: NSAttributedString) -> CGFloat {
         CGFloat(look.outlineSize) * bounds.height / 720
     }
 
-    private func drawText(_ string: NSAttributedString, at rect: CGRect, context: CGContext) {
+    private func drawText(_ layout: TextLayout, at rect: CGRect, context: CGContext) {
+        let string = layout.string
         let outline = outlineWidth(for: string)
         let inner = rect.insetBy(dx: outline, dy: outline)
         if look.box {
             // Behind each line, hugging its text, as the web app's cue background and the Android
-            // app's caption background draw it, not one window round the whole cue.
-            context.setFillColor(look.backColor.cgColor)
+            // app's caption background draw it, not one window round the whole cue. One shape filled
+            // once, on whole pixels, so where two lines' bands meet there's no seam or darker strip.
             let pad = max(outline * 2, font(of: string) * 0.25)
-            for line in lineRects(string, width: inner.width) {
-                context.fill(line.offsetBy(dx: inner.minX, dy: inner.minY).insetBy(dx: -pad, dy: 0))
+            let scale = max(contentScaleFactor, 1)
+            func snap(_ v: CGFloat) -> CGFloat { (v * scale).rounded() / scale }
+            let path = CGMutablePath()
+            for line in layout.lineRects() {
+                let band = line.offsetBy(dx: inner.minX, dy: inner.minY).insetBy(dx: -pad, dy: 0)
+                path.addRect(CGRect(x: snap(band.minX), y: snap(band.minY),
+                                    width: snap(band.maxX) - snap(band.minX), height: snap(band.maxY) - snap(band.minY)))
             }
+            context.saveGState()
+            context.setShouldAntialias(false)
+            context.setFillColor(look.backColor.cgColor)
+            context.addPath(path)
+            context.fillPath(using: .winding)
+            context.restoreGState()
         }
         context.saveGState()
         if look.shadowSize > 0 {
@@ -407,18 +484,17 @@ final class SubtitleOverlayView: UIView {
         }
         if outline > 0, !look.box {
             // The outline first, then the fill over it, as libass draws a border.
-            let stroked = NSMutableAttributedString(attributedString: string)
-            let whole = NSRange(location: 0, length: stroked.length)
-            stroked.addAttributes(
-                [.strokeColor: look.outlineColor, .strokeWidth: 200 * outline / max(font(of: string), 1)],
-                range: whole
-            )
+            let whole = NSRange(location: 0, length: string.length)
+            var extra: [(NSAttributedString.Key, Any, NSRange)] = [
+                (.strokeColor, look.outlineColor, whole),
+                (.strokeWidth, 200 * outline / max(font(of: string), 1), whole),
+            ]
             // A styled file's dark text (a sign's black over a white border, whose border colour the
             // cue doesn't carry) gets a light outline where the outline would be dark too, so it reads.
             if look.outlineColor.luminance < 0.3 {
-                stroked.enumerateAttribute(.foregroundColor, in: whole) { value, range, _ in
+                string.enumerateAttribute(.foregroundColor, in: whole) { value, range, _ in
                     if let colour = value as? UIColor, colour.luminance < 0.3 {
-                        stroked.addAttribute(.strokeColor, value: UIColor.white, range: range)
+                        extra.append((.strokeColor, UIColor.white, range))
                     }
                 }
             }
@@ -426,42 +502,11 @@ final class SubtitleOverlayView: UIView {
             // corners of letters such as M and N.
             context.setLineJoin(.round)
             context.setLineCap(.round)
-            stroked.draw(with: inner, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+            layout.draw(at: inner.origin, adding: extra)
             context.setShadow(offset: .zero, blur: 0)
         }
-        string.draw(with: inner, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        layout.draw(at: inner.origin)
         context.restoreGState()
-    }
-
-    /// Where each laid-out line's text sits, alignment included, in the string's own box.
-    private func lineRects(_ string: NSAttributedString, width: CGFloat) -> [CGRect] {
-        let storage = NSTextStorage(attributedString: string)
-        let layout = NSLayoutManager()
-        layout.usesFontLeading = true
-        let container = NSTextContainer(size: CGSize(width: max(width, 1), height: .greatestFiniteMagnitude))
-        container.lineFragmentPadding = 0
-        layout.addTextContainer(container)
-        storage.addLayoutManager(layout)
-        var rects: [CGRect] = []
-        let text = string.string as NSString
-        layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { fragment, _, _, glyphs, _ in
-            // The line's text without the break or spaces it ends on: a line break's glyph reaches to
-            // the end of the line, which stretched a short line's band to the cue's widest.
-            var characters = layout.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-            while characters.length > 0,
-                  let scalar = UnicodeScalar(text.character(at: characters.location + characters.length - 1)),
-                  CharacterSet.whitespacesAndNewlines.contains(scalar) {
-                characters.length -= 1
-            }
-            guard characters.length > 0 else { return }
-            let visible = layout.glyphRange(forCharacterRange: characters, actualCharacterRange: nil)
-            // The glyphs' own bounds, so a centred line's band is centred, but the fragment's height,
-            // so the bands of a cue's lines meet.
-            let bounds = layout.boundingRect(forGlyphRange: visible, in: container)
-            guard bounds.width > 0 else { return }
-            rects.append(CGRect(x: bounds.minX, y: fragment.minY, width: bounds.width, height: fragment.height))
-        }
-        return rects
     }
 
     private func font(of string: NSAttributedString) -> CGFloat {
