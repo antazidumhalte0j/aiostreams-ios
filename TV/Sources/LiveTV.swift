@@ -577,6 +577,13 @@ private struct GuideView: View {
     private var layout: GuideLayout { GuideLayout(window: window) }
 
     /// Opens at the time of day it is now, half an hour back: now, today; the same hour another day.
+    private func settleColumns() {
+        if columns.x != scrolled.offset.x || columns.width != scrolled.width {
+            columns.x = scrolled.offset.x
+            columns.width = scrolled.width
+        }
+    }
+
     private func openAtNow() {
         focus.lock.release()
         let intoDay = now.timeIntervalSince(Calendar.current.startOfDay(for: now))
@@ -600,6 +607,8 @@ private struct GuideView: View {
             GuideDetails(focus: focus, now: now, play: play, playFromStart: playFromStart)
                 .frame(height: Theme.px(230), alignment: .topLeading)
                 .pagePadding()
+            // The times and the grid meet, so the line at now runs unbroken from one into the other.
+            VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Self.gap) {
                 Color.clear.frame(width: Self.channelWidth, height: Self.timesHeight)
                 GuideTimes(scrolled: scrolled, layout: layout, now: now)
@@ -642,17 +651,21 @@ private struct GuideView: View {
                     scrolled.offset = visible.origin
                     scrolled.height = visible.height
                     scrolled.width = visible.width
-                    if columns.x != visible.minX || columns.width != visible.width {
-                        columns.x = visible.minX
-                        columns.width = visible.width
-                    }
+                    // The first measure fits the rows at once; later ones as each scroll settles.
+                    if columns.width == 0 { settleColumns() }
                 }
                 // Opens half an hour before now, with the earlier programmes a channel keeps to the left;
                 // again once the window is known, as the guide loads after the grid first draws.
                 .onAppear { openAtNow() }
                 .onChange(of: window.start) { _, _ in openAtNow() }
+                // The rows fit their programmes to what shows once a scroll settles, not on every
+                // frame of it, so the scroll itself only moves them.
+                .onScrollPhaseChange { _, phase in
+                    if phase == .idle { settleColumns() }
+                }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            }
         }
         .focusSection()
     }
