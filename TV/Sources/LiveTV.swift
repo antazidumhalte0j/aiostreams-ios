@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Live TV, after the web app's (app/live-tv, features/live-tv/live-tv.ts): the server's channels by
 // group, as a list with what's on now and next, or as a guide of the coming hours. Choosing a
@@ -454,6 +455,8 @@ private struct ChannelRow: View {
 /// redraws them alone rather than every row.
 @MainActor
 private final class GuideFocus: ObservableObject {
+    /// Holds the grid where it is across while focus moves from row to row.
+    let lock = GuideScrollLock()
     @Published var programme: Item?
     /// The channel of the row with focus, which the panel above names and plays.
     @Published var channel: Item?
@@ -461,6 +464,71 @@ private final class GuideFocus: ObservableObject {
 
 /// Where the grid is scrolled, which the channels down the side and the times across the top
 /// follow, without the grid redrawing for it.
+/// The grid's scroll view, held where it is across while focus moves up or down: tvOS scrolls a
+/// focused view clear of the edges, which moved the guide back and forth in time from row to
+/// row. A move left or right along a row scrolls as before. The scroll view's fast-scroll index
+/// (hold up or down, then click) is off too: it jumped past rows faster than they could be built.
+@MainActor
+final class GuideScrollLock {
+    private weak var scroll: UIScrollView?
+    private var observation: NSKeyValueObservation?
+    private var row: Int?
+    private var lockedX: CGFloat?
+
+    func attach(_ view: UIScrollView) {
+        guard view !== scroll else { return }
+        scroll = view
+        view.indexDisplayMode = .alwaysHidden
+        observation = view.observe(\.contentOffset, options: [.new]) { [weak self] view, _ in
+            MainActor.assumeIsolated { self?.hold(view) }
+        }
+    }
+
+    private func hold(_ view: UIScrollView) {
+        guard let x = lockedX, abs(view.contentOffset.x - x) > 0.5 else { return }
+        view.contentOffset = CGPoint(x: x, y: view.contentOffset.y)
+    }
+
+    /// Focus is on a cell in `row`: from another row it was a move up or down, which keeps the
+    /// time across; along the same row it was a move left or right, which may scroll.
+    func focused(row: Int) {
+        if let previous = self.row, previous != row {
+            if lockedX == nil { lockedX = scroll?.contentOffset.x }
+        } else {
+            lockedX = nil
+        }
+        self.row = row
+    }
+
+    /// The guide's own scrolls, such as opening at now, move it freely.
+    func release() { lockedX = nil }
+}
+
+/// Finds the scroll view it sits in, for the lock.
+private struct GuideScrollProbe: UIViewRepresentable {
+    let lock: GuideScrollLock
+
+    func makeUIView(context: Context) -> Probe {
+        let view = Probe()
+        view.lock = lock
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        weak var lock: GuideScrollLock?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            var view = superview
+            while let current = view, !(current is UIScrollView) { view = current.superview }
+            if let scroll = view as? UIScrollView { lock?.attach(scroll) }
+        }
+    }
+}
+
 /// The stretch of the day the grid shows across, which the rows fit their programmes to, apart
 /// from the scroll's other changes so a move up or down doesn't redraw them.
 @MainActor
@@ -510,6 +578,7 @@ private struct GuideView: View {
 
     /// Opens at the time of day it is now, half an hour back: now, today; the same hour another day.
     private func openAtNow() {
+        focus.lock.release()
         let intoDay = now.timeIntervalSince(Calendar.current.startOfDay(for: now))
         let at = layout.x(window.start.addingTimeInterval(intoDay))
         scroll.scrollTo(point: CGPoint(x: max(0, at - 30 * Self.minute), y: scrolled.offset.y))
@@ -543,12 +612,13 @@ private struct GuideView: View {
                 ScrollView([.horizontal, .vertical]) {
                     LazyVStack(alignment: .leading, spacing: Self.gap) {
                         ForEach(Array(channels.enumerated()), id: \.element.id) { index, channel in
-                            GuideRow(channel: channel, programmes: schedules[channel.id] ?? [], layout: layout, now: now,
+                            GuideRow(row: index, channel: channel, programmes: schedules[channel.id] ?? [], layout: layout, now: now,
                                      focus: focus, scrolled: scrolled, columns: columns, play: play, playFromStart: playFromStart)
                                 .onAppear { if index >= channels.count - 10 { more() } }
                         }
                     }
                     .padding(.vertical, Self.inset)
+                    .background(GuideScrollProbe(lock: focus.lock).frame(width: 0, height: 0), alignment: .topLeading)
                     // Now, down through every row.
                     .overlay(alignment: .topLeading) {
                         if now >= window.start && now < window.end {
@@ -814,6 +884,7 @@ private struct GuideEmptyCell: View {
     @ObservedObject var scrolled: GuideScroll
     let layout: GuideLayout
     let focus: GuideFocus
+    let row: Int
     let channel: Item
     let action: () -> Void
 
@@ -835,6 +906,7 @@ private struct GuideEmptyCell: View {
                         // Nothing to describe above the grid.
                         .onChange(of: isFocused) { _, on in
                             if on {
+                                focus.lock.focused(row: row)
                                 focus.programme = nil
                                 focus.channel = channel
                             }
@@ -850,6 +922,7 @@ private struct GuideEmptyCell: View {
 private struct GuideRow: View {
     @EnvironmentObject private var prefs: Preferences
     @ObservedObject private var reminders = LiveReminders.shared
+    let row: Int
     let channel: Item
     let programmes: [Item]
     let layout: GuideLayout
@@ -902,7 +975,7 @@ private struct GuideRow: View {
                 .fill(.white.opacity(0.02))
                 .frame(width: layout.width, height: GuideView.rowHeight)
             if segments.isEmpty {
-                GuideEmptyCell(scrolled: scrolled, layout: layout, focus: focus, channel: channel) { play(channel) }
+                GuideEmptyCell(scrolled: scrolled, layout: layout, focus: focus, row: row, channel: channel) { play(channel) }
             }
             HStack(spacing: 0) {
                 ForEach(segments, id: \.id) { segment in
@@ -963,6 +1036,7 @@ private struct GuideRow: View {
                 .onChange(of: isFocused) { _, on in
                     // Kept as focus leaves, so the panel above still says what its buttons play.
                     if on {
+                        focus.lock.focused(row: row)
                         focus.programme = programme
                         focus.channel = channel
                     }
