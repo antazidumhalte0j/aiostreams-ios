@@ -195,7 +195,6 @@
 "Library" = "المكتبة";
 "Light grey" = "رمادي فاتح";
 "Liquid glass" = "زجاج سائل";
-"List" = "قائمة";
 "List only my languages" = "عرض لغاتي فقط";
 "Live" = "مباشر";
 "Live TV" = "البث المباشر";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "مشترك مع تطبيق الويب.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "مشترك مع تطبيق الويب. تأتي المقدمات والملخصات وشارات النهاية من خادمك، مع تفعيل تخطي المقدمة وشارة النهاية في إعداداته.";
 "Show a skip button" = "إظهار زر التخطي";
+"Show report" = "عرض التقرير";
 "Show the clock" = "إظهار الساعة";
 "Show time left" = "إظهار الوقت المتبقي";
 "Shows" = "المسلسلات";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "خادم الجلسات ذاك لا يسمح لك بالدخول.";
 "That relay is too busy for another party." = "خادم الجلسات ذاك مشغول جدًا لاستضافة جلسة مشاهدة أخرى.";
 "That relay runs a different version of watch parties." = "يشغّل خادم الجلسات ذاك إصدارًا مختلفًا من جلسات المشاهدة.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "سجل التطبيق الأخير على هذه الشاشة، الأحدث في النهاية، لتصويره عندما لا يحتفظ الخادم بالتقارير.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "عمل فني للعنوان الذي تشاهده، مموّهًا ومعتّمًا، خلف هذه الصفحات. تعرضه قائمة الإصدارات مع صفحات العناوين.";
 "The code the party's host sees, like ABCDE-12345." = "الرمز الذي يراه مضيف الحفلة، مثل ABCDE-12345.";
 "The file's default" = "الافتراضي في الملف";

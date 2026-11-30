@@ -195,7 +195,6 @@
 "Library" = "Bibliotecă";
 "Light grey" = "Gri deschis";
 "Liquid glass" = "Sticlă lichidă";
-"List" = "Listă";
 "List only my languages" = "Afișează doar limbile mele";
 "Live" = "Direct";
 "Live TV" = "TV în direct";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "Partajat cu aplicația web.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "Partajat cu aplicația web. Introurile, rezumatele și genericele vin de la serverul tău, cu omiterea introului și a genericului activată în configurația sa.";
 "Show a skip button" = "Afișează un buton de sărire";
+"Show report" = "Afișează raportul";
 "Show the clock" = "Afișează ceasul";
 "Show time left" = "Afișează timpul rămas";
 "Shows" = "Seriale";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "Serverul de retransmisie nu te lasă să intri.";
 "That relay is too busy for another party." = "Serverul de retransmisie este prea ocupat pentru o altă sesiune.";
 "That relay runs a different version of watch parties." = "Serverul de retransmisie rulează o altă versiune de Watch party.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "Jurnalul recent al aplicației pe acest ecran, cele mai noi la final, de fotografiat când serverul nu păstrează rapoarte.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Imaginea titlului pe care îl vezi, estompată și întunecată, în spatele acestor pagini. Lista de versiuni o afișează împreună cu paginile de titlu.";
 "The code the party's host sees, like ABCDE-12345." = "Codul pe care îl vede gazda, de exemplu ABCDE-12345.";
 "The file's default" = "Implicita fișierului";

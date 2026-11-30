@@ -195,7 +195,6 @@
 "Library" = "Biblioteka";
 "Light grey" = "Jasnoszary";
 "Liquid glass" = "Płynne szkło";
-"List" = "Lista";
 "List only my languages" = "Pokazuj tylko moje języki";
 "Live" = "Na żywo";
 "Live TV" = "Telewizja na żywo";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "Wspólne z aplikacją webową.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "Wspólne z aplikacją webową. Czołówki, streszczenia i napisy końcowe pochodzą z Twojego serwera, gdy w jego konfiguracji włączone jest pomijanie czołówki i napisów końcowych.";
 "Show a skip button" = "Pokaż przycisk pomijania";
+"Show report" = "Pokaż raport";
 "Show the clock" = "Pokazuj zegar";
 "Show time left" = "Pokazuj pozostały czas";
 "Shows" = "Seriale";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "Ten serwer pośredniczący nie pozwala Ci dołączyć.";
 "That relay is too busy for another party." = "Ten serwer pośredniczący jest zbyt obciążony, aby utworzyć kolejne wspólne oglądanie.";
 "That relay runs a different version of watch parties." = "Ten serwer pośredniczący obsługuje inną wersję funkcji wspólnego oglądania.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "Najnowszy dziennik aplikacji na tym ekranie, najnowsze na końcu, do sfotografowania, gdy serwer nie przechowuje raportów.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Grafika tytułu, na którym jesteś, rozmyta i przyciemniona, za tymi stronami. Lista wersji pokazuje ją razem ze stronami tytułów.";
 "The code the party's host sees, like ABCDE-12345." = "Kod, który widzi gospodarz, np. ABCDE-12345.";
 "The file's default" = "Domyślny z pliku";

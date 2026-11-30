@@ -195,7 +195,6 @@
 "Library" = "Βιβλιοθήκη";
 "Light grey" = "Ανοιχτό γκρι";
 "Liquid glass" = "Ρευστό γυαλί";
-"List" = "Λίστα";
 "List only my languages" = "Εμφάνιση μόνο των γλωσσών μου";
 "Live" = "Ζωντανά";
 "Live TV" = "Ζωντανή τηλεόραση";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "Κοινά με την εφαρμογή web.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "Κοινά με την εφαρμογή web. Οι εισαγωγές, οι ανακεφαλαιώσεις και οι τίτλοι τέλους έρχονται από τον διακομιστή σου, με ενεργή την παράλειψη εισαγωγής και τίτλων τέλους στη διαμόρφωσή του.";
 "Show a skip button" = "Εμφάνιση κουμπιού παράλειψης";
+"Show report" = "Εμφάνιση αναφοράς";
 "Show the clock" = "Εμφάνιση ρολογιού";
 "Show time left" = "Εμφάνιση χρόνου που απομένει";
 "Shows" = "Σειρές";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "Αυτός ο διακομιστής αναμετάδοσης δεν σου επιτρέπει την πρόσβαση.";
 "That relay is too busy for another party." = "Αυτός ο διακομιστής αναμετάδοσης είναι πολύ απασχολημένος για άλλη ομαδική προβολή.";
 "That relay runs a different version of watch parties." = "Αυτός ο διακομιστής αναμετάδοσης χρησιμοποιεί διαφορετική έκδοση ομαδικών προβολών.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "Το πρόσφατο αρχείο καταγραφής της εφαρμογής σε αυτή την οθόνη, τα νεότερα τελευταία, για φωτογράφιση όταν ένας διακομιστής δεν κρατά αναφορές.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Η εικόνα του τρέχοντος τίτλου εμφανίζεται θολή και σκοτεινή πίσω από αυτές τις σελίδες. Εμφανίζεται και στη λίστα εκδόσεων όταν είναι ενεργή για τις σελίδες τίτλων.";
 "The code the party's host sees, like ABCDE-12345." = "Ο κωδικός που βλέπει ο οικοδεσπότης, όπως ABCDE-12345.";
 "The file's default" = "Η προεπιλογή του αρχείου";

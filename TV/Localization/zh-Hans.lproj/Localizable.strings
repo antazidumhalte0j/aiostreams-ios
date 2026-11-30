@@ -195,7 +195,6 @@
 "Library" = "媒体库";
 "Light grey" = "浅灰";
 "Liquid glass" = "液态玻璃";
-"List" = "列表";
 "List only my languages" = "仅列出我的语言";
 "Live" = "直播";
 "Live TV" = "电视直播";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "与网页应用共享。";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "与网页应用共享。片头、回顾和片尾来自你的服务器，需要在其配置中开启跳过片头和片尾。";
 "Show a skip button" = "显示跳过按钮";
+"Show report" = "显示报告";
 "Show the clock" = "显示时钟";
 "Show time left" = "显示剩余时间";
 "Shows" = "剧集";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "该中继服务器不允许你加入。";
 "That relay is too busy for another party." = "该中继服务器过于繁忙，无法再创建房间。";
 "That relay runs a different version of watch parties." = "该中继服务器使用了不同版本的一起观看功能。";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "在此屏幕上显示应用最近的日志（最新的在最后），服务器不保存报告时可拍照留存。";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "当前影片的图片经模糊和调暗后显示在这些页面背后。版本列表与影片页面一样显示它。";
 "The code the party's host sees, like ABCDE-12345." = "主持人看到的代码，例如 ABCDE-12345。";
 "The file's default" = "文件默认";

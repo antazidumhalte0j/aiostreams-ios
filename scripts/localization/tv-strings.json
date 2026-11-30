@@ -3456,6 +3456,38 @@
       "zh-Hans": "在任何耳机上将 5.1、7.1 和全景声环绕在你周围，而不是缩混为立体声。仅适用于耳机，不适用于扬声器。",
       "ar": "يضع صوت 5.1 و7.1 وAtmos من حولك على أي سماعات بدلًا من دمجه إلى ستيريو. للسماعات فقط، وليس لمكبرات الصوت.",
       "ro": "Așază sunetul 5.1, 7.1 și Atmos în jurul tău pe orice căști, în loc să-l reducă la stereo. Doar pentru căști, nu pentru boxe."
+    },
+    "Show report": {
+      "de": "Bericht anzeigen",
+      "el": "Εμφάνιση αναφοράς",
+      "es": "Mostrar informe",
+      "fr": "Afficher le rapport",
+      "id": "Tampilkan laporan",
+      "it": "Mostra rapporto",
+      "ms": "Tunjukkan laporan",
+      "pl": "Pokaż raport",
+      "pt-BR": "Mostrar relatório",
+      "pt": "Mostrar relatório",
+      "tr": "Raporu göster",
+      "zh-Hans": "显示报告",
+      "ar": "عرض التقرير",
+      "ro": "Afișează raportul"
+    },
+    "The app's recent log on this screen, newest last, to photograph where a server keeps no reports.": {
+      "de": "Das aktuelle Protokoll der App auf diesem Bildschirm, das Neueste zuletzt, zum Abfotografieren, wenn ein Server keine Berichte speichert.",
+      "el": "Το πρόσφατο αρχείο καταγραφής της εφαρμογής σε αυτή την οθόνη, τα νεότερα τελευταία, για φωτογράφιση όταν ένας διακομιστής δεν κρατά αναφορές.",
+      "es": "El registro reciente de la app en esta pantalla, lo más nuevo al final, para fotografiarlo si el servidor no guarda informes.",
+      "fr": "Le journal récent de l’app sur cet écran, le plus récent en dernier, à photographier quand un serveur ne garde pas les rapports.",
+      "id": "Log terbaru aplikasi di layar ini, yang terbaru di akhir, untuk difoto jika server tidak menyimpan laporan.",
+      "it": "Il registro recente dell’app su questo schermo, i più recenti in fondo, da fotografare se il server non conserva i rapporti.",
+      "ms": "Log terkini apl pada skrin ini, yang terbaharu di akhir, untuk diambil gambar jika pelayan tidak menyimpan laporan.",
+      "pl": "Najnowszy dziennik aplikacji na tym ekranie, najnowsze na końcu, do sfotografowania, gdy serwer nie przechowuje raportów.",
+      "pt-BR": "O registro recente do app nesta tela, o mais novo por último, para fotografar quando o servidor não guarda relatórios.",
+      "pt": "O registo recente da app neste ecrã, o mais recente no fim, para fotografar quando o servidor não guarda relatórios.",
+      "tr": "Uygulamanın son günlüğü bu ekranda, en yenisi sonda; sunucu rapor tutmadığında fotoğrafını çekmek için.",
+      "zh-Hans": "在此屏幕上显示应用最近的日志（最新的在最后），服务器不保存报告时可拍照留存。",
+      "ar": "سجل التطبيق الأخير على هذه الشاشة، الأحدث في النهاية، لتصويره عندما لا يحتفظ الخادم بالتقارير.",
+      "ro": "Jurnalul recent al aplicației pe acest ecran, cele mai noi la final, de fotografiat când serverul nu păstrează rapoarte."
     }
   },
   "plurals": {

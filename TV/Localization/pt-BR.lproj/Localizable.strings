@@ -195,7 +195,6 @@
 "Library" = "Biblioteca";
 "Light grey" = "Cinza-claro";
 "Liquid glass" = "Vidro líquido";
-"List" = "Lista";
 "List only my languages" = "Mostrar apenas meus idiomas";
 "Live" = "Ao vivo";
 "Live TV" = "TV ao vivo";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "Compartilhado com o app web.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "Compartilhado com o app web. Aberturas, recapitulações e créditos vêm do seu servidor, com a opção de pular abertura e créditos ativada na configuração dele.";
 "Show a skip button" = "Mostrar botão de pular";
+"Show report" = "Mostrar relatório";
 "Show the clock" = "Mostrar o relógio";
 "Show time left" = "Mostrar tempo restante";
 "Shows" = "Séries";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "Aquele Relay não permite sua entrada.";
 "That relay is too busy for another party." = "Aquele Relay está ocupado demais para outra sessão.";
 "That relay runs a different version of watch parties." = "Aquele Relay usa uma versão diferente de sessões compartilhadas.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "O registro recente do app nesta tela, o mais novo por último, para fotografar quando o servidor não guarda relatórios.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "A imagem do título selecionado aparece desfocada e escurecida ao fundo destas páginas. Na lista de versões, só aparece com \"Páginas dos títulos\" ativado.";
 "The code the party's host sees, like ABCDE-12345." = "O código que o anfitrião vê, como ABCDE-12345.";
 "The file's default" = "O padrão do arquivo";

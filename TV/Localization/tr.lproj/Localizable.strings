@@ -195,7 +195,6 @@
 "Library" = "Kütüphane";
 "Light grey" = "Açık gri";
 "Liquid glass" = "Sıvı cam";
-"List" = "Liste";
 "List only my languages" = "Yalnızca dillerimi listele";
 "Live" = "Canlı";
 "Live TV" = "Canlı TV";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "Web uygulamasıyla paylaşılır.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "Web uygulamasıyla paylaşılır. Girişler, özetler ve jenerikler sunucundan gelir; bunun için yapılandırmasında giriş ve jenerik atlama açık olmalıdır.";
 "Show a skip button" = "Atlama düğmesi göster";
+"Show report" = "Raporu göster";
 "Show the clock" = "Saati göster";
 "Show time left" = "Kalan süreyi göster";
 "Shows" = "Diziler";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "Bu aracı sunucu erişimine izin vermiyor.";
 "That relay is too busy for another party." = "Bu aracı sunucu yeni bir birlikte izleme oturumu için fazla yoğun.";
 "That relay runs a different version of watch parties." = "Bu aracı sunucu farklı bir birlikte izleme sürümü kullanıyor.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "Uygulamanın son günlüğü bu ekranda, en yenisi sonda; sunucu rapor tutmadığında fotoğrafını çekmek için.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Bulunduğun içeriğin görseli, bulanık ve karartılmış olarak bu sayfaların arkasında. Sürüm listesi bunu içerik sayfalarıyla birlikte gösterir.";
 "The code the party's host sees, like ABCDE-12345." = "Ev sahibinin gördüğü kod, örneğin ABCDE-12345.";
 "The file's default" = "Dosyanın varsayılanı";

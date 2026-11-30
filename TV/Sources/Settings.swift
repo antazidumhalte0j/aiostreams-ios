@@ -450,6 +450,7 @@ struct SettingsView: View {
     @State private var askWho = Session.askWho
     /// Where sending a problem report got to.
     @State private var report: String?
+    @State private var showingLog = false
     /// A newer release than this copy, which a sideloaded copy doesn't update to by itself.
     @State private var newer: String?
     @State private var approving = false
@@ -502,6 +503,9 @@ struct SettingsView: View {
             guard let client = session.client else { return }
             let enabled: Bool? = try? await client.get("/QuickConnect/Enabled")
             quickConnect = enabled == true
+        }
+        .fullScreenCover(isPresented: $showingLog) {
+            ReportLogView { showingLog = false }
         }
         .fullScreenCover(isPresented: $approving) {
             QuickConnectApproval { approving = false }
@@ -823,6 +827,8 @@ struct SettingsView: View {
                 }
                 fact(L("Player"), AppInfo.player)
                 row(L("Report a problem"), value: report ?? "") { Task { await sendReport() } }
+                row(L("Show report"), value: "") { showingLog = true }
+                note(L("The app's recent log on this screen, newest last, to photograph where a server keeps no reports."))
                 note(L("Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out."))
                 note(L("An unofficial app, not affiliated with AIOStreams or AetherEngine. AGPL-3.0; AetherEngine is LGPL-3.0, FFmpeg LGPL-2.1+, libdovi and Anime4K (Copyright (c) 2019-2021 bloc97) MIT, and the Inter font is under the SIL Open Font License."))
             }
@@ -1503,5 +1509,42 @@ private struct QuickConnectApproval: View {
         } catch {
             state = L("That code wasn't approved. Check it and try again.")
         }
+    }
+}
+
+/// The app's recent log on screen, in pages a remote moves through, newest last: a server that
+/// keeps no reports leaves a photo of this as the way to show what went wrong.
+private struct ReportLogView: View {
+    let close: () -> Void
+    private let pages: [String] = {
+        let lines = AppLog.recent.split(separator: "\n", omittingEmptySubsequences: false).suffix(400).map(String.init)
+        return stride(from: 0, to: lines.count, by: 18).map { lines[$0..<min($0 + 18, lines.count)].joined(separator: "\n") }
+    }()
+
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: Theme.px(6)) {
+                    Text(verbatim: "AIOStreams tvOS \(AppInfo.version) · \(AppInfo.player) · tvOS \(UIDevice.current.systemVersion)")
+                        .font(Theme.font(Theme.sm, .semibold))
+                    ForEach(pages.indices, id: \.self) { index in
+                        Button {} label: {
+                            Text(verbatim: pages[index])
+                                .font(.system(size: Theme.px(11), design: .monospaced))
+                                .foregroundStyle(Theme.gray200)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(Theme.px(8))
+                        }
+                        .buttonStyle(RowStyle(radius: Theme.px(8)))
+                        .id(index)
+                    }
+                }
+                .padding(Theme.px(32))
+            }
+            // Opens at the newest lines, where what just went wrong is.
+            .onAppear { reader.scrollTo(max(pages.count - 1, 0), anchor: .bottom) }
+        }
+        .background(Theme.background.ignoresSafeArea())
+        .onExitCommand(perform: close)
     }
 }

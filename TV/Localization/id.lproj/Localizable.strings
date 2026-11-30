@@ -195,7 +195,6 @@
 "Library" = "Pustaka";
 "Light grey" = "Abu-abu muda";
 "Liquid glass" = "Kaca cair";
-"List" = "Daftar";
 "List only my languages" = "Tampilkan hanya bahasa saya";
 "Live" = "Siaran langsung";
 "Live TV" = "Siaran TV langsung";
@@ -348,6 +347,7 @@
 "Shared with the web app." = "Dibagikan dengan aplikasi web.";
 "Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration." = "Dibagikan dengan aplikasi web. Pembuka, rekap, dan kredit berasal dari servermu, dengan opsi lewati pembuka dan kredit aktif di konfigurasinya.";
 "Show a skip button" = "Tampilkan tombol lewati";
+"Show report" = "Tampilkan laporan";
 "Show the clock" = "Tampilkan jam";
 "Show time left" = "Tampilkan waktu tersisa";
 "Shows" = "Serial";
@@ -411,6 +411,7 @@
 "That relay doesn't let you in." = "Relay tersebut tidak mengizinkan Anda masuk.";
 "That relay is too busy for another party." = "Relay tersebut terlalu sibuk untuk menampung sesi nonton bersama lainnya.";
 "That relay runs a different version of watch parties." = "Relay tersebut menjalankan versi fitur nonton bersama yang berbeda.";
+"The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "Log terbaru aplikasi di layar ini, yang terbaru di akhir, untuk difoto jika server tidak menyimpan laporan.";
 "The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Artwork judul yang sedang kamu buka, diburamkan dan digelapkan, di belakang halaman-halaman ini. Daftar versi menampilkannya bersama halaman judul.";
 "The code the party's host sees, like ABCDE-12345." = "Kode yang dilihat tuan rumah, seperti ABCDE-12345.";
 "The file's default" = "Bawaan file";
