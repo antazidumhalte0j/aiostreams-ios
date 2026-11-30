@@ -40,7 +40,7 @@ index 9b72db66..409d5563 100644
              </span>
            </>
 diff --git a/packages/web/src/app/live-tv/page.tsx b/packages/web/src/app/live-tv/page.tsx
-index 66970479..52f07343 100644
+index e287133c..1e561c91 100644
 --- a/packages/web/src/app/live-tv/page.tsx
 +++ b/packages/web/src/app/live-tv/page.tsx
 @@ -36,6 +36,7 @@ import { lastVersions } from '@/lib/playback/sources';
@@ -51,7 +51,7 @@ index 66970479..52f07343 100644
    playDocked,
    usePlayback,
  } from '@/lib/playback/session';
-@@ -46,6 +47,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
+@@ -54,6 +55,7 @@ import type { BaseItemDto } from '@/lib/jellyfin/types';
  import { PAGE_TOP, PageHeader, PageMessage } from '@/components/shell/page';
  import { fitsAsPills, PillTabs } from '@/components/pill-tabs';
  import { Combobox } from '@aiostreams/ui/combobox';
@@ -59,7 +59,7 @@ index 66970479..52f07343 100644
  import { Select } from '@aiostreams/ui/select';
  import { useVersionPicker } from '@/features/versions/version-picker';
  import {
-@@ -58,7 +60,12 @@ import {
+@@ -66,7 +68,12 @@ import {
    Preview,
    ProgrammeDetails,
  } from './_components/channel-details';
@@ -73,7 +73,7 @@ index 66970479..52f07343 100644
  
  const WIDE = '(min-width: 1024px)';
  const OWN_GROUPS = new Set([FAVOURITES, RECENT, ALL]);
-@@ -73,6 +80,9 @@ const DETAILS_DELAY_MS = 150;
+@@ -81,6 +88,9 @@ const DETAILS_DELAY_MS = 150;
  /** The window less the bars around the page, so only the list scrolls. */
  const PAGE_HEIGHT =
    'h-[calc(100dvh-var(--nav-bar)-var(--mini-bar,0px)-var(--top-bar,0px))]';
@@ -83,7 +83,7 @@ index 66970479..52f07343 100644
  const PAGE = cn(
    'relative z-[1] flex flex-col gap-4 px-4 lg:ps-0 lg:pe-10',
    PAGE_TOP,
-@@ -159,6 +169,8 @@ export function LiveTvPage({
+@@ -167,6 +177,8 @@ export function LiveTvPage({
    const docked = !!playback?.mini;
    const playingId = docked ? playback.itemId : undefined;
    const wide = useMediaQuery(WIDE);
@@ -92,7 +92,7 @@ index 66970479..52f07343 100644
    const picker = useVersionPicker();
  
    // The grid wants a wide screen, and is a TV's only once measured on one.
-@@ -173,7 +185,7 @@ export function LiveTvPage({
+@@ -181,7 +193,7 @@ export function LiveTvPage({
      (view.data as { aiostreams?: { guide?: boolean } } | null | undefined)
        ?.aiostreams?.guide === true ||
      !!lineupStart.data?.pages[0]?.Items?.some((c) => c.CurrentProgram);
@@ -101,7 +101,7 @@ index 66970479..52f07343 100644
    const guideRange = useGuideRange().data;
    const reminders = useReminders();
    const reminded = React.useMemo(
-@@ -462,7 +474,7 @@ export function LiveTvPage({
+@@ -500,7 +512,7 @@ export function LiveTvPage({
            value={group}
            onChange={chooseGroup}
          />
@@ -110,8 +110,8 @@ index 66970479..52f07343 100644
            <PillTabs
              name="live-view"
              options={[
-@@ -488,14 +500,18 @@ export function LiveTvPage({
-       <div
+@@ -527,14 +539,18 @@ export function LiveTvPage({
+         ref={root}
          data-ui="live-tv"
          data-view="guide"
 -        className={PAGE}
@@ -131,7 +131,7 @@ index 66970479..52f07343 100644
          >
            {shown ? (
              <ProgrammeDetails
-@@ -520,11 +536,20 @@ export function LiveTvPage({
+@@ -559,11 +575,20 @@ export function LiveTvPage({
              className="h-full w-auto flex-none"
            />
          </div>
@@ -154,7 +154,7 @@ index 66970479..52f07343 100644
                <Guide
                  className="min-h-0 flex-1"
                  channels={channels}
-@@ -581,7 +606,7 @@ export function LiveTvPage({
+@@ -621,7 +646,7 @@ export function LiveTvPage({
        {numberShown}
        {header}
        {!wide && docked && (
@@ -163,7 +163,7 @@ index 66970479..52f07343 100644
        )}
        <div className="flex min-h-0 flex-1 gap-8">
          <div
-@@ -622,3 +647,22 @@ export function LiveTvPage({
+@@ -662,3 +687,22 @@ export function LiveTvPage({
      </div>
    );
  }
@@ -702,10 +702,10 @@ index 8d657c48..40a058ae 100644
 +msgid "iOS app"
 +msgstr "iOS-App"
 diff --git a/packages/web/src/locales/el.po b/packages/web/src/locales/el.po
-index af4a7e46..1516a11a 100644
+index 91538f60..b9d40cee 100644
 --- a/packages/web/src/locales/el.po
 +++ b/packages/web/src/locales/el.po
-@@ -5813,3 +5813,15 @@ msgstr "Η βαθμολογία σου"
+@@ -5803,3 +5803,15 @@ msgstr "Η βαθμολογία σου"
  #: src/app/settings/cache.tsx
  msgid "Your watch history and totals."
  msgstr "Το ιστορικό παρακολούθησης και τα συνολικά στατιστικά σου."
@@ -842,10 +842,10 @@ index 18a1f22e..d87a2991 100644
 +msgid "iOS app"
 +msgstr "Aplikasi iOS"
 diff --git a/packages/web/src/locales/pl.po b/packages/web/src/locales/pl.po
-index beb3a6a1..05dc1361 100644
+index ded0d73e..7c8e01e2 100644
 --- a/packages/web/src/locales/pl.po
 +++ b/packages/web/src/locales/pl.po
-@@ -5830,3 +5830,15 @@ msgstr "Twoja ocena"
+@@ -5803,3 +5803,15 @@ msgstr "Twoja ocena"
  #: src/app/settings/cache.tsx
  msgid "Your watch history and totals."
  msgstr "Twoja historia oglądania i podsumowania."
@@ -862,7 +862,7 @@ index beb3a6a1..05dc1361 100644
 +msgid "iOS app"
 +msgstr "Aplikacja iOS"
 diff --git a/packages/web/src/locales/pt-BR.po b/packages/web/src/locales/pt-BR.po
-index f367d724..bb42e762 100644
+index 5c5121d9..c0137bc3 100644
 --- a/packages/web/src/locales/pt-BR.po
 +++ b/packages/web/src/locales/pt-BR.po
 @@ -5803,3 +5803,15 @@ msgstr "Sua avaliação"
@@ -882,10 +882,10 @@ index f367d724..bb42e762 100644
 +msgid "iOS app"
 +msgstr "App iOS"
 diff --git a/packages/web/src/locales/pt.po b/packages/web/src/locales/pt.po
-index 71827ddb..54e65e57 100644
+index fb68d1fc..1a994441 100644
 --- a/packages/web/src/locales/pt.po
 +++ b/packages/web/src/locales/pt.po
-@@ -5885,3 +5885,15 @@ msgstr "A sua classificação"
+@@ -5873,3 +5873,15 @@ msgstr "A sua classificação"
  #: src/app/settings/cache.tsx
  msgid "Your watch history and totals."
  msgstr "O seu histórico e totais."
