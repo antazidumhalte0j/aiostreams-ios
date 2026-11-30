@@ -110,13 +110,22 @@ struct LiveTVView: View {
 
     // MARK: Groups and view
 
+    /// As the official page's: the groups across, then the day and Guide or Channels at the end.
     private var controls: some View {
-        ScrollView(.horizontal) {
+        HStack(spacing: Theme.px(16)) {
+            ScrollView(.horizontal) {
+                HStack(spacing: Theme.px(8)) {
+                    ForEach(groups) { item in
+                        Button(item.name) { choose(item.id) }
+                            .buttonStyle(SoftPillStyle(selected: item.id == group))
+                    }
+                }
+                .padding(.vertical, Theme.px(8))
+                .padding(.leading, pageInset)
+            }
+            .scrollClipDisabled()
+            .focusSection()
             HStack(spacing: Theme.px(8)) {
-                Button { setGuide(false) } label: { Label(L("List"), systemImage: "list.bullet") }
-                    .buttonStyle(SoftPillStyle(selected: !guide))
-                Button { setGuide(true) } label: { Label(L("Guide"), systemImage: "calendar.day.timeline.left") }
-                    .buttonStyle(SoftPillStyle(selected: guide))
                 if guide && dayOffsets.count > 1 {
                     // The day the guide shows, as the web app's day picker.
                     Menu {
@@ -130,18 +139,20 @@ struct LiveTVView: View {
                     }
                     .buttonStyle(SoftPillStyle(selected: day != 0))
                 }
-                Rectangle().fill(.white.opacity(0.15)).frame(width: Theme.px(1), height: Theme.px(24))
-                    .padding(.horizontal, Theme.px(8))
-                ForEach(groups) { item in
-                    Button(item.name) { choose(item.id) }
-                        .buttonStyle(SoftPillStyle(selected: item.id == group))
+                // Guide or Channels, one pair as the official page's.
+                HStack(spacing: Theme.px(4)) {
+                    Button(L("Guide")) { setGuide(true) }
+                        .buttonStyle(SoftPillStyle(selected: guide))
+                    Button(L("Channels")) { setGuide(false) }
+                        .buttonStyle(SoftPillStyle(selected: !guide))
                 }
+                .padding(Theme.px(4))
+                .background(Capsule().fill(Color.white.opacity(0.06)))
             }
-            .pagePadding()
-            .padding(.vertical, Theme.px(8))
+            .padding(.trailing, pageMargin)
+            .focusSection()
         }
         .edgeToEdge()
-        .focusSection()
     }
 
     private func setGuide(_ on: Bool) {
@@ -444,6 +455,8 @@ private struct ChannelRow: View {
 @MainActor
 private final class GuideFocus: ObservableObject {
     @Published var programme: Item?
+    /// The channel of the row with focus, which the panel above names and plays.
+    @Published var channel: Item?
 }
 
 /// Where the grid is scrolled, which the channels down the side and the times across the top
@@ -473,6 +486,8 @@ private struct GuideView: View {
     @State private var scroll = ScrollPosition(edge: .leading)
 
     static let minute = Theme.px(4)
+    /// The line where now is, red as in the official guide.
+    static let nowColour = Color(red: 0.86, green: 0.24, blue: 0.24)
     static let rowHeight = Theme.px(56)
     static let gap = Theme.px(4)
     static let channelWidth = Theme.px(200)
@@ -504,8 +519,8 @@ private struct GuideView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.px(12)) {
-            GuideDetails(focus: focus)
-                .frame(height: Theme.px(72), alignment: .topLeading)
+            GuideDetails(focus: focus, now: now, play: play, playFromStart: playFromStart)
+                .frame(height: Theme.px(230), alignment: .topLeading)
                 .pagePadding()
             HStack(spacing: Self.gap) {
                 Color.clear.frame(width: Self.channelWidth, height: Self.timesHeight)
@@ -525,6 +540,16 @@ private struct GuideView: View {
                         }
                     }
                     .padding(.vertical, Self.inset)
+                    // Now, down through every row.
+                    .overlay(alignment: .topLeading) {
+                        if now >= window.start && now < window.end {
+                            Rectangle().fill(Self.nowColour)
+                                .frame(width: Theme.px(2))
+                                .frame(maxHeight: .infinity)
+                                .offset(x: layout.x(now))
+                                .allowsHitTesting(false)
+                        }
+                    }
                     .padding(.trailing, pageMargin)
                 }
                 .scrollIndicators(.hidden)
@@ -561,34 +586,127 @@ private struct GuideLayout {
     }
 }
 
-/// What the programme with focus is, above the grid.
+/// What the programme with focus is, above the grid, as the official guide's panel: its channel,
+/// its name, when it runs and how far along, what it's about and what can be done with it, with
+/// its picture beside.
 private struct GuideDetails: View {
     @EnvironmentObject private var prefs: Preferences
+    @EnvironmentObject private var session: Session
     @ObservedObject var focus: GuideFocus
+    @ObservedObject private var reminders = LiveReminders.shared
+    let now: Date
+    let play: (Item) -> Void
+    let playFromStart: (Item) -> Void
 
     var body: some View {
-        if let programme = focus.programme {
-            VStack(alignment: .leading, spacing: Theme.px(4)) {
-                HStack(spacing: Theme.px(10)) {
-                    Text(programme.name ?? "").font(Theme.font(Theme.lg, .semibold)).lineLimit(1)
-                    if let start = programme.starts, let end = programme.ends {
-                        Text(verbatim: "\(prefs.time(start)) – \(prefs.time(end))")
-                            .font(Theme.font(Theme.sm))
-                            .foregroundStyle(Theme.gray400)
-                    }
-                    if let channel = programme.channelName {
-                        Text(channel).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray400)
+        HStack(alignment: .top, spacing: Theme.px(32)) {
+            if let channel = focus.channel {
+                details(channel, focus.programme)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                picture(channel, focus.programme)
+            } else {
+                Text(L("Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts."))
+                    .font(Theme.font(Theme.sm))
+                    .foregroundStyle(Theme.gray400)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func details(_ channel: Item, _ programme: Item?) -> some View {
+        let start = programme?.starts, end = programme?.ends
+        let airing = start.map { $0 <= now } == true && end.map { now < $0 } == true
+        let ended = end.map { $0 <= now } == true
+        let kept = ended && programme?.aiostreams?.catchup == true
+        VStack(alignment: .leading, spacing: Theme.px(8)) {
+            Text(verbatim: [channel.channelNumber, channel.name].compactMap { $0 }.joined(separator: " · "))
+                .font(Theme.font(Theme.sm, .medium))
+                .foregroundStyle(Theme.gray400)
+                .lineLimit(1)
+            Text(programme?.name ?? L("No guide for this channel"))
+                .font(Theme.font(Theme.xl2, .bold))
+                .lineLimit(1)
+            if let start, let end {
+                HStack(spacing: Theme.px(6)) {
+                    Text(verbatim: "\(prefs.time(start)) – \(prefs.time(end))")
+                    if airing {
+                        let left = Int(end.timeIntervalSince(now) / 60)
+                        Text(verbatim: "·")
+                        Text(L("%@ left", left >= 60 ? "\(left / 60)h \(left % 60)m" : "\(max(left, 1))m"))
                     }
                 }
-                if let overview = programme.overview {
-                    Text(overview).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray300).lineLimit(2)
+                .font(Theme.font(Theme.sm))
+                .foregroundStyle(Theme.gray300)
+                if airing {
+                    // How far along it is.
+                    GeometryReader { proxy in
+                        let share = now.timeIntervalSince(start) / max(end.timeIntervalSince(start), 1)
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.15))
+                            Capsule().fill(Color.white).frame(width: proxy.size.width * min(max(share, 0), 1))
+                        }
+                    }
+                    .frame(width: Theme.px(420), height: Theme.px(4))
                 }
             }
-        } else {
-            Text(L("Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts."))
-                .font(Theme.font(Theme.sm))
-                .foregroundStyle(Theme.gray400)
+            if let overview = programme?.overview {
+                Text(overview).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray300).lineLimit(2)
+            }
+            HStack(spacing: Theme.px(10)) {
+                if let programme, kept {
+                    Button { playFromStart(programme) } label: { Label(L("From the start"), systemImage: "arrow.counterclockwise") }
+                        .buttonStyle(PrimaryPillStyle())
+                    Button { play(channel) } label: { Label(L("Watch"), systemImage: "play.fill") }
+                        .buttonStyle(SecondaryPillStyle())
+                } else if let programme, !airing, !ended {
+                    // One still to come: a reminder as it starts.
+                    Button { reminders.toggle(programme, on: channel) } label: {
+                        Label(L("Reminder"), systemImage: reminders.isSet(programme.id) ? "bell.fill" : "bell")
+                    }
+                    .buttonStyle(PrimaryPillStyle())
+                    Button { play(channel) } label: { Label(L("Watch"), systemImage: "play.fill") }
+                        .buttonStyle(SecondaryPillStyle())
+                } else {
+                    Button { play(channel) } label: { Label(L("Watch"), systemImage: "play.fill") }
+                        .buttonStyle(PrimaryPillStyle())
+                    if let programme, airing, programme.aiostreams?.catchup == true {
+                        Button { playFromStart(programme) } label: { Label(L("From the start"), systemImage: "arrow.counterclockwise") }
+                            .buttonStyle(SecondaryPillStyle())
+                    }
+                }
+            }
+            .padding(.top, Theme.px(4))
+            .focusSection()
         }
+    }
+
+    /// The programme's picture where it has one, else the channel's logo, as the official panel
+    /// shows them before anything plays.
+    private func picture(_ channel: Item, _ programme: Item?) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: Theme.px(16), style: .continuous).fill(Color.black)
+            if let programme, let client = session.client, let url = client.still(programme, height: 360) {
+                AsyncImage(url: url) { phase in
+                    if case .success(let image) = phase {
+                        image.resizable().scaledToFill()
+                    } else {
+                        ChannelLogo(channel: channel).padding(Theme.px(40)).opacity(0.6)
+                    }
+                }
+            } else {
+                ChannelLogo(channel: channel).padding(Theme.px(40)).opacity(0.6)
+            }
+        }
+        .frame(width: Theme.px(384), height: Theme.px(216))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.px(16), style: .continuous))
+    }
+}
+
+/// A guide cell draws its own focus: white, as the official guide's.
+private struct GuideCellStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
 
@@ -611,7 +729,7 @@ private struct GuideTimes: View {
                     .offset(x: layout.x(time) + Theme.px(4))
             }
             if now >= window.start && now < window.end {
-                Rectangle().fill(Theme.ring).frame(width: Theme.px(2), height: GuideView.timesHeight).offset(x: layout.x(now))
+                Rectangle().fill(GuideView.nowColour).frame(width: Theme.px(2), height: GuideView.timesHeight).offset(x: layout.x(now))
             }
         }
         .frame(width: layout.width, height: GuideView.timesHeight, alignment: .topLeading)
@@ -656,14 +774,14 @@ private struct GuideChannel: View {
         Button(action: action) {
             Focused { isFocused in
                 HStack(spacing: Theme.px(10)) {
+                    Text(channel.channelNumber ?? "")
+                        .font(Theme.font(Theme.xs, .medium))
+                        .foregroundStyle(Theme.gray400)
+                        .monospacedDigit()
+                        .frame(width: Theme.px(34), alignment: .trailing)
                     ChannelLogo(channel: channel)
-                        .frame(width: Theme.px(56), height: Theme.px(36))
-                    VStack(alignment: .leading, spacing: Theme.px(1)) {
-                        if let number = channel.channelNumber {
-                            Text(number).font(Theme.font(Theme.xs, .medium)).foregroundStyle(Theme.gray400)
-                        }
-                        Text(channel.name ?? "").font(Theme.font(Theme.sm, .medium)).lineLimit(1)
-                    }
+                        .frame(width: Theme.px(48), height: Theme.px(36))
+                    Text(channel.name ?? "").font(Theme.font(Theme.sm, .medium)).lineLimit(1)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, Theme.px(10))
@@ -683,6 +801,7 @@ private struct GuideEmptyCell: View {
     @ObservedObject var scrolled: GuideScroll
     let layout: GuideLayout
     let focus: GuideFocus
+    let channel: Item
     let action: () -> Void
 
     var body: some View {
@@ -701,7 +820,12 @@ private struct GuideEmptyCell: View {
                             RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous).fill(Color.white.opacity(0.05))
                         )
                         // Nothing to describe above the grid.
-                        .onChange(of: isFocused) { _, on in if on { focus.programme = nil } }
+                        .onChange(of: isFocused) { _, on in
+                            if on {
+                                focus.programme = nil
+                                focus.channel = channel
+                            }
+                        }
                 }
             }
             .buttonStyle(RowStyle(radius: Theme.px(8)))
@@ -752,7 +876,7 @@ private struct GuideRow: View {
                 .fill(.white.opacity(0.02))
                 .frame(width: layout.width, height: GuideView.rowHeight)
             if segments.isEmpty {
-                GuideEmptyCell(scrolled: scrolled, layout: layout, focus: focus) { play(channel) }
+                GuideEmptyCell(scrolled: scrolled, layout: layout, focus: focus, channel: channel) { play(channel) }
             }
             HStack(spacing: 0) {
                 ForEach(segments, id: \.id) { segment in
@@ -792,29 +916,34 @@ private struct GuideRow: View {
                                 if reminded { Image(systemName: "bell.fill").font(.system(size: Theme.px(10), weight: .semibold)).accessibilityLabel(L("Reminder")) }
                                 Text(programme.name ?? "").font(Theme.font(Theme.sm, .medium)).lineLimit(1)
                             }
-                            .opacity(ended && !kept ? 0.45 : 1)
+                            .opacity(ended && !kept && !isFocused ? 0.45 : 1)
                             if let begins = programme.starts {
-                                Text(prefs.time(begins)).font(Theme.font(Theme.xs)).foregroundStyle(Theme.gray400).lineLimit(1)
+                                Text(prefs.time(begins)).font(Theme.font(Theme.xs))
+                                    .foregroundStyle(isFocused ? Color.black.opacity(0.6) : Theme.gray400).lineLimit(1)
                             }
                         }
                         .padding(.horizontal, Theme.px(10))
                     }
                 }
+                .foregroundStyle(isFocused ? Color.black : Color.white)
                 .frame(width: max(width - GuideView.gap, Theme.px(4)), height: GuideView.rowHeight, alignment: .leading)
                 .background(
+                    // The official guide's: the programme with focus white, the rest grey.
                     RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous)
-                        .fill(airing ? Theme.brand500.opacity(0.25) : Color.white.opacity(0.05))
+                        .fill(isFocused ? Color.white : airing ? Color.white.opacity(0.12) : Color.white.opacity(0.06))
                 )
+                .scaleEffect(isFocused ? 1.02 : 1)
+                .animation(.easeOut(duration: 0.12), value: isFocused)
                 .onChange(of: isFocused) { _, on in
+                    // Kept as focus leaves, so the panel above still says what its buttons play.
                     if on {
                         focus.programme = programme
-                    } else if focus.programme?.id == programme.id {
-                        focus.programme = nil
+                        focus.channel = channel
                     }
                 }
             }
         }
-        .buttonStyle(RowStyle(radius: Theme.px(8)))
+        .buttonStyle(GuideCellStyle())
         .padding(.trailing, GuideView.gap)
     }
 }
