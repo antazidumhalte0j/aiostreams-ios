@@ -438,7 +438,8 @@ struct MainView: View {
     /// with "Prevent accidental exit" on only at a second press, as the Android TV app asks.
     private var exitAction: (() -> Void)? {
         guard paths[place]?.isEmpty ?? true else { return nil }
-        if place != .home { return { place = .home } }
+        // The page has its own first: Live TV goes back to its top before leaving.
+        if place != .home { return { if !PageBack.handle() { place = .home } } }
         // Left to the system, Back leaves the app.
         guard prefs.preventAccidentalExit, !exitArmed else { return nil }
         return {
@@ -601,4 +602,13 @@ struct ComingSoonView: View {
         // Keeps focus somewhere on a page with nothing to press.
         .focusable()
     }
+}
+
+/// A place's own Back, asked before Back leaves it for Home: true when the page used it. SwiftUI
+/// gives Back to the shell's handler over one on the page, so the page registers here instead.
+@MainActor
+enum PageBack {
+    static var handler: (() -> Bool)?
+
+    static func handle() -> Bool { handler?() ?? false }
 }

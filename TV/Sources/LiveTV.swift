@@ -71,7 +71,14 @@ struct LiveTVView: View {
             }
         }
         .edgeToEdge()
-        .onExitCommand(perform: atTop ? nil : { topFocus = group })
+        .onAppear {
+            PageBack.handler = {
+                guard !atTop else { return false }
+                topFocus = group
+                return true
+            }
+        }
+        .onDisappear { PageBack.handler = nil }
         .playFlow($choice)
         .task { await loadGroups() }
         .task { await loadGuideRange() }
