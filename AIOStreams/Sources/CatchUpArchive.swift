@@ -49,12 +49,12 @@ struct CatchUpArchive {
             return
         }
         // The query shape: a start and a duration named in the query, whatever the script is called.
-        guard let components = URLComponents(string: address), let items = components.queryItems,
+        guard let components = URLComponents(string: address), let items = components.percentEncodedQueryItems,
               components.path.lowercased().contains("timeshift") else { return nil }
         let startKey = ["start", "utc_start", "starttime"].first { key in items.contains { $0.name.lowercased() == key } }
         let durationKey = ["duration", "minutes"].first { key in items.contains { $0.name.lowercased() == key } }
         guard let startKey, let durationKey,
-              let value = items.first(where: { $0.name.lowercased() == startKey })?.value,
+              let value = items.first(where: { $0.name.lowercased() == startKey })?.value?.removingPercentEncoding,
               let date = Self.format.date(from: value) else { return nil }
         shape = .query(components, start: startKey, duration: durationKey)
         self.start = date
@@ -75,7 +75,9 @@ struct CatchUpArchive {
         case .path(let head, let tail):
             return head + minutes + "/" + begin + tail
         case .query(var components, let startKey, let durationKey):
-            components.queryItems = components.queryItems?.map { item in
+            // Only the start and the duration change: the rest stays as the provider wrote it,
+            // encoded as it was, since decoding and encoding a password can change it (a `+`).
+            components.percentEncodedQueryItems = components.percentEncodedQueryItems?.map { item in
                 switch item.name.lowercased() {
                 case startKey: return URLQueryItem(name: item.name, value: begin)
                 case durationKey: return URLQueryItem(name: item.name, value: minutes)
