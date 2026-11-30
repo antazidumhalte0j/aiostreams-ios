@@ -121,10 +121,15 @@ struct LiveTVView: View {
                             .buttonStyle(SoftPillStyle(selected: item.id == group))
                     }
                 }
-                .padding(.vertical, Theme.px(8))
-                .padding(.leading, pageInset)
+                // Room inside the clip for a pill's focus ring and lift.
+                .padding(.vertical, Theme.px(14))
+                .padding(.horizontal, pageInset)
             }
-            .scrollClipDisabled()
+            // Clipped at its own edges, so the groups scroll out of sight before the day and Guide or
+            // Channels beside them rather than under them.
+            .scrollClipDisabled(false)
+            .clipped()
+            .frame(maxWidth: .infinity)
             .focusSection()
             HStack(spacing: Theme.px(8)) {
                 if guide && dayOffsets.count > 1 {
