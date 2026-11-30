@@ -41,6 +41,10 @@ struct LiveTVView: View {
     @State private var pastFrom: Date?
     @State private var lookedBack = false
     @State private var choice: VersionChoice?
+    /// On the group chosen, at the top: Back from the guide or the list comes here first, and
+    /// leaves Live TV only from here, as the official apps' Back does.
+    @FocusState private var topFocus: String?
+    private var atTop: Bool { topFocus == group }
 
     private static let page = 100
 
@@ -67,6 +71,7 @@ struct LiveTVView: View {
             }
         }
         .edgeToEdge()
+        .onExitCommand(perform: atTop ? nil : { topFocus = group })
         .playFlow($choice)
         .task { await loadGroups() }
         .task { await loadGuideRange() }
@@ -119,6 +124,7 @@ struct LiveTVView: View {
                     ForEach(groups) { item in
                         Button(item.name) { choose(item.id) }
                             .buttonStyle(SoftPillStyle(selected: item.id == group))
+                            .focused($topFocus, equals: item.id)
                     }
                 }
                 // Room inside the clip for a pill's focus ring and lift.
