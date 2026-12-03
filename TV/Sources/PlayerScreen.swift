@@ -240,6 +240,8 @@ private struct PlayerChrome: View {
         lastMove = (direction, now, count)
         guard model.scrubbing || count >= 3, canScrub else { return false }
         model.startScrub(direction)
+        // The timeline shows what the scrub picks, which, paused, waits there for Select.
+        if !shown { reveal(.bar) }
         moveHoldEnd?.cancel()
         moveHoldEnd = Task {
             try? await Task.sleep(for: .milliseconds(450))
@@ -292,6 +294,7 @@ private struct PlayerChrome: View {
                         model.togglePause()
                         reveal(model.isLive ? .play : .bar)
                     } else if shown, focus == .bar {
+                        if model.pending { return goToPicked() }
                         input()
                         model.togglePause()
                         wake()
@@ -342,7 +345,7 @@ private struct PlayerChrome: View {
                     // On a channel, up and down change channel, as a TV's remote does.
                     case .up where model.request.item.isChannel: changeChannel(-1)
                     case .down where model.request.item.isChannel: changeChannel(1)
-                    default: reveal(.play)
+                    default: reveal(model.isLive ? .play : .bar)
                     }
                 }
 
@@ -434,10 +437,15 @@ private struct PlayerChrome: View {
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: shown)
         .animation(.easeOut(duration: 0.2), value: panel)
-        .onPlayPauseCommand { input(); model.togglePause(); wake() }
+        .onPlayPauseCommand {
+            if model.pending { return goToPicked() }
+            input(); model.togglePause(); wake()
+        }
         .onExitCommand {
             if askingStill { close() }
             else if panel != nil { closePanel() }
+            // A place picked on the timeline is left, and the video stays where it is.
+            else if model.pending { model.cancelPending(); wake() }
             else if upNextShown && (focus == .next || !shown) {
                 upNextDismissed = true
                 focus = shown ? .play : .surface
@@ -448,7 +456,7 @@ private struct PlayerChrome: View {
             else if shown && model.failure == nil { hide() }
             else { close() }
         }
-        .onAppear { focus = .play; wake() }
+        .onAppear { focus = model.isLive ? .play : .bar; wake() }
         // Another device's remote: the player takes what plays here, the pages the rest.
         .onAppear { ServerEvents.shared.playerHandler = remote }
         .onDisappear { ServerEvents.shared.playerHandler = nil }
@@ -491,6 +499,8 @@ private struct PlayerChrome: View {
             playOn(auto: true)
         }
         .onChange(of: model.paused) { _, paused in
+            // Played from elsewhere (the group, another remote): a picked place is let go.
+            if !paused && model.pending { model.cancelPending() }
             if shown {
                 if paused { reveal(nil) } else { wake() }
             } else {
@@ -566,21 +576,21 @@ private struct PlayerChrome: View {
                 // A live source has no timeline to move along.
                 Capsule().fill(Theme.brand500).frame(height: Theme.px(4))
             } else {
-            ProgressTrack(model: model, focused: focus == .bar)
+            TimelineBar(model: model, focused: focus == .bar, timeLeft: prefs.showTimeLeft, clock: clock)
                 .focusable(shown && panel == nil)
                 .focused($focus, equals: .bar)
                 .onMoveCommand { direction in
                     input()
                     switch direction {
-                    case .left: if !moved(-1) { model.skip(-step) }
-                    case .right: if !moved(1) { model.skip(step) }
+                    // Paused, a click moves a place to go to, which Select goes to, as Apple's
+                    // player does; playing, it skips.
+                    case .left: if !moved(-1) { model.paused ? model.movePending(-step) : model.skip(-step) }
+                    case .right: if !moved(1) { model.paused ? model.movePending(step) : model.skip(step) }
                     case .down: if !swiping { focus = .play }
                     default: break
                     }
                     wake()
                 }
-                // Floats over the bar, so the controls stay where they are while it shows.
-                .overlay(alignment: .bottomLeading) { scrubPreview }
             }
             HStack(spacing: Theme.px(8)) {
                 Button { model.togglePause() } label: {
@@ -602,16 +612,6 @@ private struct PlayerChrome: View {
                     Button { model.skip(step) } label: { Image(systemName: "goforward.\(prefs.seekStep)") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .forward)
-                    HStack(spacing: 0) {
-                        let at = model.scrubTarget ?? model.position
-                        Text(clock(at))
-                        // The time left, or the whole length, as the setting asks.
-                        Text(prefs.showTimeLeft ? " / -" + clock(max(model.duration - at, 0)) : " / " + clock(model.duration))
-                            .foregroundStyle(Theme.gray400)
-                    }
-                    .font(Theme.font(17, .medium))
-                    .monospacedDigit()
-                    .padding(.leading, Theme.px(12))
                 }
                 Spacer()
                 if model.request.item.isEpisode {
@@ -678,51 +678,6 @@ private struct PlayerChrome: View {
         )
     }
 
-    private static let previewWidth = Theme.px(240)
-    private static let previewHeight = Theme.px(210)
-
-    /// While scrubbing: a frame from where it would land, its time, and the speed, over that point of
-    /// the bar. The frame comes in as the engine makes it; until then the time and speed show alone.
-    @ViewBuilder private var scrubPreview: some View {
-        if let target = model.scrubTarget {
-            GeometryReader { geometry in
-                let width = geometry.size.width
-                let at = model.duration > 0 ? CGFloat(min(max(target / model.duration, 0), 1)) * width : 0
-                let x = min(max(at - Self.previewWidth / 2, 0), max(width - Self.previewWidth, 0))
-                VStack(spacing: Theme.px(6)) {
-                    if let image = model.preview {
-                        Image(decorative: image, scale: 1)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: Self.previewWidth, height: Self.previewWidth * 9 / 16)
-                            .background(Color.black)
-                            .clipShape(RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous)
-                                .stroke(.white.opacity(0.6), lineWidth: Theme.px(1.5)))
-                    }
-                    HStack(spacing: Theme.px(8)) {
-                        Text(clock(target)).monospacedDigit()
-                        if model.scrubSpeed != 0 {
-                            HStack(spacing: Theme.px(4)) {
-                                Image(systemName: model.scrubSpeed > 0 ? "forward.fill" : "backward.fill")
-                                Text(verbatim: "\(abs(model.scrubSpeed))×").monospacedDigit()
-                            }
-                            .foregroundStyle(Theme.gray200)
-                        }
-                    }
-                    .font(Theme.font(Theme.base, .semibold))
-                    .padding(.horizontal, Theme.px(12))
-                    .padding(.vertical, Theme.px(5))
-                    .background(Capsule().fill(.black.opacity(0.7)))
-                }
-                .frame(width: Self.previewWidth, height: Self.previewHeight, alignment: .bottom)
-                .offset(x: x, y: -Self.previewHeight - Theme.px(8))
-            }
-            .allowsHitTesting(false)
-            .transition(.opacity)
-        }
-    }
-
     private func failureCard(_ failure: String) -> some View {
         VStack(spacing: Theme.px(12)) {
             Text(L("This version didn't play")).font(Theme.font(Theme.xl, .semibold))
@@ -736,6 +691,14 @@ private struct PlayerChrome: View {
 
     /// The seek step the settings choose, in seconds.
     private var step: Double { Double(prefs.seekStep) }
+
+    /// Goes to the place picked on the timeline and plays from there.
+    private func goToPicked() {
+        input()
+        model.commitPending()
+        if model.paused { model.togglePause() }
+        wake()
+    }
 
     // MARK: Skipping and the next episode
 
@@ -993,38 +956,112 @@ private struct PlayerChrome: View {
     }
 }
 
-/// The bar across the bottom: played in the accent, held ahead lighter, gaps at chapter starts.
-private struct ProgressTrack: View {
+/// The timeline, as Apple's player and Plex's draw theirs: a white bar, the time in a bubble that
+/// follows the playhead, with the chapter it's in and, while scrubbing, a frame from there; the
+/// time played under its start and the time left under its end. While a place picked when paused
+/// waits, a mark stays where the video is.
+private struct TimelineBar: View {
     @ObservedObject var model: PlayerModel
     let focused: Bool
+    let timeLeft: Bool
+    let clock: (Double) -> String
+
+    private static let barRoom = Theme.px(20)
+    private static let previewWidth = Theme.px(280)
 
     var body: some View {
-        GeometryReader { geometry in
-            let width = geometry.size.width
-            let share = { (seconds: Double) -> CGFloat in
-                model.duration > 0 ? CGFloat(min(max(seconds / model.duration, 0), 1)) * width : 0
-            }
-            ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.2))
-                Capsule().fill(.white.opacity(0.35)).frame(width: share(model.buffered))
-                Capsule().fill(Theme.ring).frame(width: share(model.scrubTarget ?? model.position))
-                ForEach(model.chapters.dropFirst(), id: \.id) { chapter in
-                    Rectangle()
-                        .fill(Color.black)
-                        .frame(width: Theme.px(3))
-                        .offset(x: share(chapter.start) - Theme.px(1.5))
+        let at = model.scrubTarget ?? model.position
+        let active = focused || model.scrubTarget != nil
+        VStack(spacing: Theme.px(8)) {
+            GeometryReader { geometry in
+                let width = geometry.size.width
+                let x = { (seconds: Double) -> CGFloat in
+                    model.duration > 0 ? CGFloat(min(max(seconds / model.duration, 0), 1)) * width : 0
                 }
-                Circle()
-                    .fill(.white)
-                    .frame(width: Theme.px(14), height: Theme.px(14))
-                    .offset(x: share(model.scrubTarget ?? model.position) - Theme.px(7))
-                    .opacity(focused || model.scrubTarget != nil ? 1 : 0)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.22))
+                    Capsule().fill(.white.opacity(0.4)).frame(width: x(model.buffered))
+                    Capsule().fill(.white).frame(width: x(at))
+                    ForEach(model.chapters.dropFirst(), id: \.id) { chapter in
+                        Rectangle()
+                            .fill(Color.black.opacity(0.6))
+                            .frame(width: Theme.px(2))
+                            .offset(x: x(chapter.start) - Theme.px(1))
+                    }
+                }
+                .frame(height: active ? Theme.px(10) : Theme.px(6))
+                .clipShape(Capsule())
+                .overlay(alignment: .leading) {
+                    // Where the video is, while the place picked waits for Select.
+                    if model.pending {
+                        Capsule().fill(.white)
+                            .frame(width: Theme.px(3), height: Theme.px(20))
+                            .shadow(color: .black.opacity(0.5), radius: Theme.px(2))
+                            .offset(x: x(model.position) - Theme.px(1.5))
+                    }
+                }
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .topLeading) {
+                    if active {
+                        bubble(at: at)
+                            .frame(width: Self.previewWidth)
+                            .alignmentGuide(.top) { $0[.bottom] + Theme.px(6) }
+                            .offset(x: min(max(x(at) - Self.previewWidth / 2, 0), max(width - Self.previewWidth, 0)))
+                            .transition(.opacity)
+                    }
+                }
             }
-            .frame(height: focused ? Theme.px(8) : Theme.px(4))
-            .frame(maxHeight: .infinity)
+            .frame(height: Self.barRoom)
+            HStack {
+                Text(clock(at))
+                Spacer()
+                // The time left, or the whole length, as the setting asks.
+                Text(verbatim: timeLeft ? "-" + clock(max(model.duration - at, 0)) : clock(model.duration))
+            }
+            .font(Theme.font(Theme.sm, .medium))
+            .foregroundStyle(Theme.gray300)
+            .monospacedDigit()
         }
-        .frame(height: Theme.px(16))
-        .animation(.easeOut(duration: 0.15), value: focused)
+        .animation(.easeOut(duration: 0.15), value: active)
+    }
+
+    /// The time at the playhead, the chapter it's in, and a frame from there while scrubbing.
+    private func bubble(at seconds: Double) -> some View {
+        VStack(spacing: Theme.px(6)) {
+            if model.scrubTarget != nil, let image = model.preview {
+                Image(decorative: image, scale: 1)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: Self.previewWidth, height: Self.previewWidth * 9 / 16)
+                    .background(Color.black)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.px(10), style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.px(10), style: .continuous)
+                        .stroke(.white.opacity(0.6), lineWidth: Theme.px(1.5)))
+            }
+            VStack(spacing: Theme.px(2)) {
+                if let chapter = model.chapters.last(where: { $0.start <= seconds + 0.5 }), !chapter.name.isEmpty {
+                    Text(chapter.name)
+                        .font(Theme.font(Theme.xs, .medium))
+                        .foregroundStyle(Theme.gray300)
+                        .lineLimit(1)
+                }
+                HStack(spacing: Theme.px(8)) {
+                    Text(clock(seconds)).monospacedDigit()
+                    if model.scrubSpeed != 0 {
+                        HStack(spacing: Theme.px(4)) {
+                            Image(systemName: model.scrubSpeed > 0 ? "forward.fill" : "backward.fill")
+                            Text(verbatim: "\(abs(model.scrubSpeed))×").monospacedDigit()
+                        }
+                        .foregroundStyle(Theme.gray200)
+                    }
+                }
+                .font(Theme.font(Theme.base, .semibold))
+            }
+            .padding(.horizontal, Theme.px(12))
+            .padding(.vertical, Theme.px(5))
+            .background(RoundedRectangle(cornerRadius: Theme.px(10), style: .continuous).fill(.black.opacity(0.7)))
+        }
+        .allowsHitTesting(false)
     }
 }
 

@@ -727,13 +727,44 @@ final class PlayerModel: ObservableObject {
         }
     }
 
+    /// Letting go: playing, it goes there; paused, the place waits for Select, as Apple's player's.
     func endScrub() {
         scrubTask?.cancel()
         scrubTask = nil
         scrubDirection = 0
+        scrubSpeed = 0
+        if paused, scrubTarget != nil {
+            pending = true
+            return
+        }
         if let target = scrubTarget { seek(to: target) }
         scrubTarget = nil
-        scrubSpeed = 0
+    }
+
+    // MARK: A place picked while paused
+
+    /// A place picked on the timeline while paused that isn't gone to yet: Select goes there and
+    /// plays, Back leaves it, as in Apple's player and Plex's.
+    @Published private(set) var pending = false
+
+    /// Moves the picked place by `seconds`, from where it is or from where the video is.
+    func movePending(_ seconds: Double) {
+        scrubTarget = min(max((scrubTarget ?? position) + seconds, 0), max(duration - 1, 0))
+        pending = true
+    }
+
+    /// Goes to the picked place.
+    func commitPending() {
+        let target = scrubTarget
+        pending = false
+        scrubTarget = nil
+        if let target { seek(to: target) }
+    }
+
+    /// Stays where the video is.
+    func cancelPending() {
+        pending = false
+        scrubTarget = nil
     }
 
     // MARK: Swiping while paused
@@ -753,11 +784,10 @@ final class PlayerModel: ObservableObject {
         scrubTarget = min(max(swipeFrom + share * span, 0), max(duration - 1, 0))
     }
 
-    /// Lifting the finger seeks there once; playback stays paused.
+    /// Lifting the finger leaves the place picked, for Select to go to or Back to leave.
     func endSwipe() {
         swipeFrom = nil
-        if let target = scrubTarget { seek(to: target) }
-        scrubTarget = nil
+        if scrubTarget != nil { pending = true }
     }
 
     func seek(to seconds: Double) {
