@@ -219,7 +219,6 @@ private struct PlayerChrome: View {
     @State private var pressHeld = false
     /// The last few left or right moves, which come quickly over and over while a direction is held.
     @State private var lastMove: (direction: Int, at: Date, count: Int)?
-    @State private var moveHoldEnd: Task<Void, Never>?
     /// A swipe along the bar in progress, or just finished.
     @State private var swiping = false
     @State private var swipeSettled: Task<Void, Never>?
@@ -232,24 +231,22 @@ private struct PlayerChrome: View {
     /// directions that repeat their move while held. Returns whether it went to a scrub.
     private func moved(_ direction: Int) -> Bool {
         if pressHeld || swiping { return true }
+        // Clicks while scrubbing by clicks change its speed, as fast forward does in Apple's player.
+        if model.clickScrubbing {
+            model.stepScrub(direction)
+            return true
+        }
         let now = Date()
         var count = 1
         if let last = lastMove, last.direction == direction, now.timeIntervalSince(last.at) < 0.4 {
             count = last.count + 1
         }
         lastMove = (direction, now, count)
-        guard model.scrubbing || count >= 3, canScrub else { return false }
-        model.startScrub(direction)
-        // The timeline shows what the scrub picks, which, paused, waits there for Select.
+        guard count >= 3, canScrub else { return false }
+        lastMove = nil
+        model.stepScrub(direction)
+        // The timeline shows what the scrub picks, which waits there for Select.
         if !shown { reveal(.bar) }
-        moveHoldEnd?.cancel()
-        moveHoldEnd = Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            guard !Task.isCancelled, !pressHeld else { return }
-            model.endScrub()
-            lastMove = nil
-            wake()
-        }
         return true
     }
 
@@ -262,7 +259,6 @@ private struct PlayerChrome: View {
                 begin: { direction in
                     guard canScrub else { return false }
                     pressHeld = true
-                    moveHoldEnd?.cancel()
                     model.startScrub(direction)
                     reveal(.bar)
                     return true
@@ -577,6 +573,8 @@ private struct PlayerChrome: View {
                 Capsule().fill(Theme.brand500).frame(height: Theme.px(4))
             } else {
             TimelineBar(model: model, focused: focus == .bar, timeLeft: prefs.showTimeLeft, clock: clock)
+                // Its preview rises over the video, drawn above the row beneath.
+                .zIndex(1)
                 .focusable(shown && panel == nil)
                 .focused($focus, equals: .bar)
                 .onMoveCommand { direction in
@@ -956,8 +954,8 @@ private struct PlayerChrome: View {
     }
 }
 
-/// The timeline, as Apple's player and Plex's draw theirs: a white bar, the time in a bubble that
-/// follows the playhead, with the chapter it's in and, while scrubbing, a frame from there; the
+/// The timeline, as Apple's player and Plex's draw theirs: the purple bar, the time in a bubble that
+/// follows the playhead with, while scrubbing, a frame from there; the
 /// time played under its start and the time left under its end. While a place picked when paused
 /// waits, a mark stays where the video is.
 private struct TimelineBar: View {
@@ -981,7 +979,7 @@ private struct TimelineBar: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(.white.opacity(0.22))
                     Capsule().fill(.white.opacity(0.4)).frame(width: x(model.buffered))
-                    Capsule().fill(.white).frame(width: x(at))
+                    Capsule().fill(Theme.ring).frame(width: x(at))
                     ForEach(model.chapters.dropFirst(), id: \.id) { chapter in
                         Rectangle()
                             .fill(Color.black.opacity(0.6))
@@ -1001,12 +999,13 @@ private struct TimelineBar: View {
                     }
                 }
                 .frame(maxHeight: .infinity)
-                .overlay(alignment: .topLeading) {
+                .overlay(alignment: .bottomLeading) {
+                    // Above the bar, never over the controls beneath it.
                     if active {
                         bubble(at: at)
                             .frame(width: Self.previewWidth)
-                            .alignmentGuide(.top) { $0[.bottom] + Theme.px(6) }
-                            .offset(x: min(max(x(at) - Self.previewWidth / 2, 0), max(width - Self.previewWidth, 0)))
+                            .offset(x: min(max(x(at) - Self.previewWidth / 2, 0), max(width - Self.previewWidth, 0)),
+                                    y: -(Self.barRoom + Theme.px(6)))
                             .transition(.opacity)
                     }
                 }
@@ -1025,7 +1024,7 @@ private struct TimelineBar: View {
         .animation(.easeOut(duration: 0.15), value: active)
     }
 
-    /// The time at the playhead, the chapter it's in, and a frame from there while scrubbing.
+    /// The time at the playhead, and a frame from there while scrubbing.
     private func bubble(at seconds: Double) -> some View {
         VStack(spacing: Theme.px(6)) {
             if model.scrubTarget != nil, let image = model.preview {
@@ -1039,12 +1038,6 @@ private struct TimelineBar: View {
                         .stroke(.white.opacity(0.6), lineWidth: Theme.px(1.5)))
             }
             VStack(spacing: Theme.px(2)) {
-                if let chapter = model.chapters.last(where: { $0.start <= seconds + 0.5 }), !chapter.name.isEmpty {
-                    Text(chapter.name)
-                        .font(Theme.font(Theme.xs, .medium))
-                        .foregroundStyle(Theme.gray300)
-                        .lineLimit(1)
-                }
                 HStack(spacing: Theme.px(8)) {
                     Text(clock(seconds)).monospacedDigit()
                     if model.scrubSpeed != 0 {

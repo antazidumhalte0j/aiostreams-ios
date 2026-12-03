@@ -712,7 +712,8 @@ final class PlayerModel: ObservableObject {
         scrubTask?.cancel()
         scrubDirection = direction
         scrubTarget = scrubTarget ?? position
-        let tick = 0.2
+        scrubLevel = 0
+        let tick = 1.0 / 30
         scrubTask = Task { [weak self] in
             var held = 0.0
             while !Task.isCancelled {
@@ -733,6 +734,7 @@ final class PlayerModel: ObservableObject {
         scrubTask = nil
         scrubDirection = 0
         scrubSpeed = 0
+        scrubLevel = 0
         if paused, scrubTarget != nil {
             pending = true
             return
@@ -753,8 +755,59 @@ final class PlayerModel: ObservableObject {
         pending = true
     }
 
+    // MARK: Clicking to scrub
+
+    /// The speeds clicks step through, as Apple's player's fast forward and rewind do.
+    private static let scrubLevels: [Double] = [10, 30, 60, 120]
+    /// The speed clicks have set: 0 still, 1 to 4 forward, -1 to -4 back.
+    private var scrubLevel = 0
+    private var lastStep = Date.distantPast
+    var clickScrubbing: Bool { scrubLevel != 0 }
+
+    /// A click while scrubbing by clicks: the same way runs faster, the other way slower and then
+    /// back. The scrub runs on between clicks, smoothly, until Select goes there or Back leaves it.
+    func stepScrub(_ direction: Int) {
+        let now = Date()
+        // A direction held repeats its move quickly; those aren't each a click.
+        if scrubLevel != 0, now.timeIntervalSince(lastStep) < 0.2 { return }
+        lastStep = now
+        var level = scrubLevel + direction
+        if level == 0 { level = direction }
+        level = min(max(level, -Self.scrubLevels.count), Self.scrubLevels.count)
+        scrubLevel = level
+        scrubTarget = scrubTarget ?? position
+        pending = true
+        let rate = Double(level.signum()) * Self.scrubLevels[abs(level) - 1]
+        scrubSpeed = Int(rate)
+        scrubTask?.cancel()
+        scrubDirection = 0
+        let tick = 1.0 / 30
+        scrubTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let next = (self.scrubTarget ?? self.position) + rate * tick
+                let end = max(self.duration - 1, 0)
+                self.scrubTarget = min(max(next, 0), end)
+                // At either end it stops there, still waiting for Select.
+                if next <= 0 || next >= end {
+                    self.stopClickScrub()
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(Int(tick * 1000)))
+            }
+        }
+    }
+
+    private func stopClickScrub() {
+        scrubTask?.cancel()
+        scrubTask = nil
+        scrubLevel = 0
+        scrubSpeed = 0
+    }
+
     /// Goes to the picked place.
     func commitPending() {
+        stopClickScrub()
         let target = scrubTarget
         pending = false
         scrubTarget = nil
@@ -763,6 +816,7 @@ final class PlayerModel: ObservableObject {
 
     /// Stays where the video is.
     func cancelPending() {
+        stopClickScrub()
         pending = false
         scrubTarget = nil
     }
