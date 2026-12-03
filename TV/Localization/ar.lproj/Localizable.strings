@@ -200,6 +200,7 @@
 "Live TV" = "البث المباشر";
 "Look and feel" = "المظهر";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "يبحث عن النسخ بمجرد فتح صفحة العنوان، فلا ينتظر التشغيل وقائمة النسخ. يُبحث عن كل عنوان تفتحه، حتى لو لم تشغّله.";
+"Lossless TrueHD and DTS" = "TrueHD وDTS بلا فقدان";
 "Lowest" = "الأدنى";
 "Main" = "الرئيسي";
 "Mark unwatched" = "وضع علامة غير مشاهد";
@@ -337,6 +338,7 @@
 "Send" = "إرسال";
 "Send a message" = "إرسال رسالة";
 "Sending…" = "جارٍ الإرسال…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "يرسل TrueHD وDTS بصيغة PCM بلا فقدان حتى 7.1 بدلًا من Dolby Digital Plus 5.1. يحتاج إلى جهاز استقبال عبر HDMI أو eARC: مكبّر الصوت الشريطي عبر ARC يشغّله بصوت ستيريو.";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "يرسل تفاصيل جهاز Apple TV هذا وسجل التطبيق الأخير إلى خادمك، حيث يجدها من يديره بين سجلاته. لا تُرسل كلمات المرور والرموز.";
 "Sent as %@" = "أُرسل باسم %@";
 "Serif" = "خط بزوائد";

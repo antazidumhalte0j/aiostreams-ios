@@ -200,6 +200,7 @@
 "Live TV" = "电视直播";
 "Look and feel" = "外观";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "影片页面一打开就查找版本，这样播放和版本列表无需等待。你打开的每部影片都会被查找，即使你不播放。";
+"Lossless TrueHD and DTS" = "无损 TrueHD 和 DTS";
 "Lowest" = "最低";
 "Main" = "主要";
 "Mark unwatched" = "标记为未观看";
@@ -337,6 +338,7 @@
 "Send" = "发送";
 "Send a message" = "发送消息";
 "Sending…" = "正在发送…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "将 TrueHD 和 DTS 以最高 7.1 的无损 PCM 输出，而不是 Dolby Digital Plus 5.1。需要通过 HDMI 或 eARC 连接的功放：通过 ARC 连接的回音壁会以立体声播放。";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "将此 Apple TV 的信息和应用的近期日志发送到你的服务器，服务器管理员可在其日志中找到。密码和令牌不会包含在内。";
 "Sent as %@" = "已发送为 %@";
 "Serif" = "衬线体";

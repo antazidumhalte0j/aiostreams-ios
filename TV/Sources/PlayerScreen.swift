@@ -77,6 +77,7 @@ struct PlayerScreen: View {
             baseTracks: base,
             remember: (prefs.rememberAudio, prefs.rememberSubtitles),
             audioShaping: prefs.audioShaping,
+            lossless: prefs.losslessAudio,
             audioDelay: Double(prefs.audioDelayMs) / 1000,
             subtitleDelay: Double(prefs.subtitleDelayMs) / 1000,
             liveDisplay: (prefs.liveMatchFrameRate, prefs.liveMatchDynamicRange),

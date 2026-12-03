@@ -95,6 +95,8 @@ final class PlayerModel: ObservableObject {
     private let baseTracks: TrackRules
     private let remember: (audio: Bool, subtitles: Bool)
     private let audioShaping: AudioShaping
+    /// TrueHD and DTS as lossless PCM rather than Dolby Digital Plus 5.1.
+    private let lossless: Bool
     private let defaultAudioDelay: Double
     private let defaultSubtitleDelay: Double
     /// Live TV's display matching: whether a channel switches the TV's frame rate, and its range.
@@ -120,7 +122,7 @@ final class PlayerModel: ObservableObject {
     private var subtitleChosen = false
 
     init(request: PlayRequest, client: JellyfinClient, tracks: TrackRules = TrackRules(), baseTracks: TrackRules = TrackRules(),
-         remember: (audio: Bool, subtitles: Bool) = (true, true), audioShaping: AudioShaping = AudioShaping(),
+         remember: (audio: Bool, subtitles: Bool) = (true, true), audioShaping: AudioShaping = AudioShaping(), lossless: Bool = false,
          audioDelay: Double = 0, subtitleDelay: Double = 0,
          liveDisplay: (rate: Bool, range: Bool) = (true, true),
          look: SubtitleLook = SubtitleLook(), speakers: SpatialSpeakerLayout? = .l714, animeUpscaling: Bool = false, toneMapNits: Int = 0,
@@ -132,6 +134,7 @@ final class PlayerModel: ObservableObject {
         self.baseTracks = baseTracks
         self.remember = remember
         self.audioShaping = audioShaping
+        self.lossless = lossless
         defaultAudioDelay = audioDelay
         defaultSubtitleDelay = subtitleDelay
         self.liveDisplay = liveDisplay
@@ -302,6 +305,9 @@ final class PlayerModel: ObservableObject {
         }
         // Sound shaped as the Apple TV's settings ask, and its usual delay.
         options.audioShaping = audioShaping
+        // What the Apple TV can't send as it is (TrueHD, DTS) goes out as FLAC, so lossless PCM up
+        // to 7.1, where the settings ask; otherwise Dolby Digital Plus 5.1, which every sink takes.
+        options.audioBridgeMode = lossless ? .lossless : .surroundCompat
         // ASS and SSA events keep their markup, for libass to draw them as styled.
         options.preserveASSMarkup = true
         options.audioDelaySeconds = defaultAudioDelay

@@ -200,6 +200,7 @@
 "Live TV" = "Ζωντανή τηλεόραση";
 "Look and feel" = "Εμφάνιση και πλοήγηση";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "Αναζητά εκδόσεις μόλις ανοίξει η σελίδα ενός τίτλου, ώστε η αναπαραγωγή και η λίστα εκδόσεων να είναι έτοιμες. Γίνεται αναζήτηση για κάθε τίτλο που ανοίγεις, ακόμη κι αν δεν τον αναπαράγεις.";
+"Lossless TrueHD and DTS" = "TrueHD και DTS χωρίς απώλειες";
 "Lowest" = "Χαμηλότερα";
 "Main" = "Κύριο";
 "Mark unwatched" = "Δεν το έχω δει";
@@ -284,7 +285,7 @@
 "Play the first version when none matches" = "Αναπαραγωγή της πρώτης έκδοσης αν δεν ταιριάζει καμία";
 "Play the next episode automatically" = "Αυτόματη αναπαραγωγή του επόμενου επεισοδίου";
 "Playback" = "Αναπαραγωγή";
-"Player" = "Πρόγραμμα αναπαραγωγής";
+"Player" = "Προβολή";
 "Playing" = "Γίνεται αναπαραγωγή";
 "Playing in %@s" = "Αναπαραγωγή σε %@ δ";
 "Playlist" = "Λίστα αναπαραγωγής";
@@ -337,6 +338,7 @@
 "Send" = "Αποστολή";
 "Send a message" = "Αποστολή μηνύματος";
 "Sending…" = "Γίνεται αποστολή…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "Στέλνει TrueHD και DTS ως PCM χωρίς απώλειες, έως 7.1, αντί για Dolby Digital Plus 5.1. Χρειάζεται δέκτη σε HDMI ή eARC: ένα soundbar σε ARC το αναπαράγει ως στερεοφωνικό.";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "Στέλνει τα στοιχεία αυτού του Apple TV και το πρόσφατο αρχείο καταγραφής της εφαρμογής στον διακομιστή σου, όπου τα βρίσκει όποιος τον διαχειρίζεται στα αρχεία του. Οι κωδικοί και τα tokens παραλείπονται.";
 "Sent as %@" = "Στάλθηκε ως %@";
 "Serif" = "Με πατούρες";

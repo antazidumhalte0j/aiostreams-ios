@@ -179,6 +179,11 @@ final class Preferences: ObservableObject {
     @Published var binaural: Bool = UserDefaults.standard.bool(forKey: "audio.binaural") {
         didSet { UserDefaults.standard.set(binaural, forKey: "audio.binaural") }
     }
+    /// TrueHD and DTS, which the Apple TV can't send as they are, go out as lossless PCM up to 7.1
+    /// rather than Dolby Digital Plus 5.1. Off by default: a soundbar on older ARC gets PCM as stereo.
+    @Published var losslessAudio: Bool = UserDefaults.standard.bool(forKey: "audio.lossless") {
+        didSet { UserDefaults.standard.set(losslessAudio, forKey: "audio.lossless") }
+    }
     /// How fast playback runs while Select is held on the video: 1.5, 2 or 3.
     @Published var holdRate: Double = UserDefaults.standard.object(forKey: "controls.holdRate") as? Double ?? 2 {
         didSet { UserDefaults.standard.set(holdRate, forKey: "controls.holdRate") }
@@ -624,6 +629,8 @@ struct SettingsView: View {
                 note(L("Evens out loud and quiet scenes, for listening at a low volume. Not for sound passed through."))
                 row(L("Binaural for headphones"), value: prefs.binaural ? L("On") : L("Off")) { prefs.binaural.toggle() }
                 note(L("Places 5.1, 7.1 and Atmos around you on any headphones instead of folding them to stereo. For headphones only, not speakers."))
+                row(L("Lossless TrueHD and DTS"), value: prefs.losslessAudio ? L("On") : L("Off")) { prefs.losslessAudio.toggle() }
+                note(L("Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo."))
                 row(L("Delay: %@", delayName(prefs.audioDelayMs)), value: "") {
                     chooser = Chooser(title: L("Delay: %@", delayName(prefs.audioDelayMs)),
                                       options: stride(from: -1000, through: 1000, by: 50).map { (delayName($0), String($0)) },

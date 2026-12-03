@@ -200,6 +200,7 @@
 "Live TV" = "TV Langsung";
 "Look and feel" = "Rupa dan rasa";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "Mencari versi sebaik sahaja halaman tajuk dibuka, supaya Main dan senarai versi tidak menunggu. Setiap tajuk yang anda buka dicari, walaupun anda tidak memainkannya.";
+"Lossless TrueHD and DTS" = "TrueHD dan DTS tanpa kehilangan";
 "Lowest" = "Paling rendah";
 "Main" = "Utama";
 "Mark unwatched" = "Tanda belum ditonton";
@@ -337,6 +338,7 @@
 "Send" = "Hantar";
 "Send a message" = "Hantar mesej";
 "Sending…" = "Menghantar…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "Menghantar TrueHD dan DTS sebagai PCM tanpa kehilangan, sehingga 7.1, dan bukan Dolby Digital Plus 5.1. Memerlukan penerima melalui HDMI atau eARC: bar bunyi melalui ARC memainkannya sebagai stereo.";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "Menghantar butiran Apple TV ini dan log terkini apl ke pelayan anda, tempat pengendalinya menemuinya dalam lognya. Kata laluan dan token tidak disertakan.";
 "Sent as %@" = "Dihantar sebagai %@";
 "Serif" = "Serif";

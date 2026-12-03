@@ -4,7 +4,15 @@ import Foundation
 /// Continue watching and Next up, which the app leaves in the app group's defaults as it loads Home,
 /// for the Top Shelf extension to read. The images are the server's, which need no sign-in.
 enum TopShelfStore {
-    static let group = "group.io.github.aiostreams-ios.tv"
+    /// The app group the app and the extension share. An app group belongs to one developer team,
+    /// so a tool that signs the app with the user's own Apple ID registers one of its own, named after
+    /// the bundle IDs it gives the app (some add the team's ID to their ends). Both sides work it out
+    /// from the app's bundle ID, which is the extension's without `.topshelf`: ours stays
+    /// `group.io.github.aiostreams-ios.tv`.
+    static let group: String = {
+        let own = Bundle.main.bundleIdentifier ?? "io.github.aiostreams-ios.tv"
+        return "group." + own.replacingOccurrences(of: ".topshelf", with: "")
+    }()
     private static let key = "topShelf"
 
     struct Shelf: Codable {

@@ -150,7 +150,7 @@
 "From the start" = "Od początku";
 "Frosted glass" = "Matowe szkło";
 "Full" = "Pełne";
-"Glass" = "Szkło";
+"Glass" = "Efekt szkła";
 "Glass panels" = "Szklane panele";
 "Glass surface" = "Szklana powierzchnia";
 "Go to show" = "Przejdź do serialu";
@@ -163,7 +163,7 @@
 "Hero" = "Baner główny";
 "Hero turns every" = "Baner główny zmienia się co";
 "Hidden" = "Ukryte";
-"Hidden, channels also leave search and favourites." = "Po ukryciu kanały znikają też z wyszukiwania i ulubionych.";
+"Hidden, channels also leave search and favourites." = "Po ukryciu kanały znikają również z wyszukiwania i ulubionych.";
 "High" = "Wysoko";
 "Home" = "Strona główna";
 "Home, posters, trailers and episodes" = "Strona główna, plakaty, zwiastuny i odcinki";
@@ -198,8 +198,9 @@
 "List only my languages" = "Pokazuj tylko moje języki";
 "Live" = "Na żywo";
 "Live TV" = "Telewizja na żywo";
-"Look and feel" = "Wygląd";
+"Look and feel" = "Wygląd i styl";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "Wyszukuje wersje od razu po otwarciu strony tytułu, dzięki czemu przycisk Odtwórz i lista wersji są dostępne bez czekania. Wersje są wyszukiwane dla każdego otwartego tytułu, nawet jeśli go nie odtworzysz.";
+"Lossless TrueHD and DTS" = "Bezstratne TrueHD i DTS";
 "Lowest" = "Najniżej";
 "Main" = "Ścieżka główna";
 "Mark unwatched" = "Oznacz jako nieobejrzane";
@@ -261,7 +262,7 @@
 "Open" = "Otwórz";
 "Orange" = "Pomarańczowy";
 "Original language" = "Język oryginalny";
-"Other pages, such as settings" = "Inne strony, np. ustawienia";
+"Other pages, such as settings" = "Inne strony, takie jak ustawienia";
 "Other user" = "Inny użytkownik";
 "Others join with this code in Watch together, on %@." = "Inni dołączają tym kodem w Oglądaj razem, na %@.";
 "Outline" = "Obrys";
@@ -337,6 +338,7 @@
 "Send" = "Wyślij";
 "Send a message" = "Wyślij wiadomość";
 "Sending…" = "Wysyłanie…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "Wysyła TrueHD i DTS jako bezstratny PCM, do 7.1, zamiast Dolby Digital Plus 5.1. Wymaga amplitunera przez HDMI lub eARC: soundbar przez ARC odtworzy to w stereo.";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "Wysyła dane tego Apple TV i najnowszy dziennik aplikacji na twój serwer, gdzie jego administrator znajdzie je wśród dzienników. Hasła i tokeny są pomijane.";
 "Sent as %@" = "Wysłano jako %@";
 "Serif" = "Szeryfowa (Serif)";
@@ -412,7 +414,7 @@
 "That relay is too busy for another party." = "Ten serwer pośredniczący jest zbyt obciążony, aby utworzyć kolejne wspólne oglądanie.";
 "That relay runs a different version of watch parties." = "Ten serwer pośredniczący obsługuje inną wersję funkcji wspólnego oglądania.";
 "The app's recent log on this screen, newest last, to photograph where a server keeps no reports." = "Najnowszy dziennik aplikacji na tym ekranie, najnowsze na końcu, do sfotografowania, gdy serwer nie przechowuje raportów.";
-"The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Grafika tytułu, na którym jesteś, rozmyta i przyciemniona, za tymi stronami. Lista wersji pokazuje ją razem ze stronami tytułów.";
+"The artwork of the title you're on, blurred and darkened, behind these pages. The version list shows it with title pages." = "Grafika tytułu, na którym jesteś, rozmazana i przyciemniona, za tymi stronami. Lista wersji pokazuje ją ze stronami tytułowymi.";
 "The code the party's host sees, like ABCDE-12345." = "Kod, który widzi gospodarz, np. ABCDE-12345.";
 "The file's default" = "Domyślny z pliku";
 "The host removed you from the party." = "Gospodarz usunął Cię ze wspólnego oglądania.";

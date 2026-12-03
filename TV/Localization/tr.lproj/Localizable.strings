@@ -200,6 +200,7 @@
 "Live TV" = "Canlı TV";
 "Look and feel" = "Görünüm";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "Oynat ve sürüm listesi beklemesin diye bir başlığın sayfası açılır açılmaz sürümleri arar. Oynatmasanız bile açtığınız her başlık aranır.";
+"Lossless TrueHD and DTS" = "Kayıpsız TrueHD ve DTS";
 "Lowest" = "En alt";
 "Main" = "Ana";
 "Mark unwatched" = "İzlenmedi olarak işaretle";
@@ -337,6 +338,7 @@
 "Send" = "Gönder";
 "Send a message" = "Mesaj gönder";
 "Sending…" = "Gönderiliyor…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "TrueHD ve DTS'yi Dolby Digital Plus 5.1 yerine 7.1'e kadar kayıpsız PCM olarak gönderir. HDMI veya eARC üzerinden bir alıcı gerekir: ARC üzerindeki bir soundbar bunu stereo çalar.";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "Bu Apple TV'nin bilgilerini ve uygulamanın son günlüğünü sunucuna gönderir; sunucuyu yöneten kişi bunları günlükleri arasında bulur. Şifreler ve belirteçler dahil edilmez.";
 "Sent as %@" = "%@ olarak gönderildi";
 "Serif" = "Serifli";

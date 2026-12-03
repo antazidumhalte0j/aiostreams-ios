@@ -398,6 +398,9 @@ struct MainView: View {
 
     private func tab(_ item: Place, named: Bool = true) -> some View {
         Button {
+            // You opens Who's watching?, as the Android app's menu opens its user picker; Account
+            // stays in Settings.
+            if item == .account { session.ask(); return }
             if item == place { paths[item] = NavigationPath() }
             place = item
         } label: {
@@ -456,6 +459,8 @@ struct MainView: View {
         // You and Settings open the same page; only the one chosen shows as current.
         let current = item == place
         return Button {
+            // You opens Who's watching?, as in the top tabs.
+            if item == .account { session.ask(); return }
             if item == place {
                 // Choosing the place you're on goes back to its first page.
                 paths[item] = NavigationPath()
@@ -463,7 +468,9 @@ struct MainView: View {
             place = item
             leaveRail()
         } label: {
-            RailEntry(item: item, current: current, open: open, avatar: avatarURL)
+            RailEntry(item: item, current: current && item != .account, open: open, avatar: avatarURL,
+                      // The signed-in user names their entry, as in the Android app's menu.
+                      name: item == .account ? session.userName : nil)
         }
         .buttonStyle(RailButtonStyle())
         .focused($railFocus, equals: item)
@@ -489,6 +496,7 @@ private struct RailEntry: View {
     let current: Bool
     let open: Bool
     let avatar: URL?
+    var name: String?
 
     /// An open entry's pill, icon and name together, as the web app's open rail draws it.
     private static let openWidth = Theme.px(232)
@@ -533,7 +541,7 @@ private struct RailEntry: View {
         }
         .overlay(alignment: .leading) {
             if open {
-                Text(item.name)
+                Text(verbatim: name.flatMap { $0.isEmpty ? nil : $0 } ?? item.name)
                     .font(Theme.font(Theme.base, .medium))
                     .foregroundStyle(current || focused ? Color.white : Theme.gray400)
                     .lineLimit(1)

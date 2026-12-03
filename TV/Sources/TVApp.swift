@@ -137,8 +137,14 @@ struct SignInView: View {
     }
 
     @EnvironmentObject private var session: Session
+    @EnvironmentObject private var prefs: Preferences
     @State private var mode: Mode = .pick
     @State private var users: [PublicUser] = []
+    /// The profile with focus, which starts on the first (or whoever's watching) once they load.
+    @FocusState private var focusedUser: String?
+    /// Back pressed once on the picker, which a second press within two seconds follows out.
+    @State private var exitArmed = false
+    @State private var exitHint: Task<Void, Never>?
     @State private var loaded = false
     @State private var quickConnectEnabled = false
     @State private var code: String?
@@ -162,14 +168,43 @@ struct SignInView: View {
                 ErrorText(text: error)
             }
             .foregroundStyle(.white)
+            if exitArmed {
+                Text(L("Press Back again to leave"))
+                    .font(Theme.font(Theme.base, .medium))
+                    .padding(.horizontal, Theme.px(20))
+                    .padding(.vertical, Theme.px(12))
+                    .background(Capsule().fill(Color(white: 17 / 255).opacity(0.95)))
+                    .overlay(Capsule().stroke(.white.opacity(0.1), lineWidth: Theme.px(1)))
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, Theme.px(40))
+                    .transition(.opacity)
+            }
         }
+        .animation(.easeOut(duration: 0.2), value: exitArmed)
         .task { await load() }
         .onDisappear { poll?.cancel() }
         .onChange(of: mode) { _, mode in
             error = nil
             if mode == .quickConnect { startQuickConnect() } else { poll?.cancel() }
         }
-        .onExitCommand(perform: mode == .pick ? nil : { mode = .pick })
+        .onExitCommand(perform: exitAction)
+    }
+
+    /// Back: from a form, the list; asked from inside the app, back to it as whoever was watching;
+    /// otherwise, with "Prevent accidental exit" on, a first press asks for a second, as the Android
+    /// app's picker does. Left to the system, Back leaves the app.
+    private var exitAction: (() -> Void)? {
+        if mode != .pick { return { mode = .pick } }
+        if session.asking { return { session.carryOn() } }
+        guard prefs.preventAccidentalExit, !exitArmed else { return nil }
+        return {
+            exitArmed = true
+            exitHint?.cancel()
+            exitHint = Task {
+                try? await Task.sleep(for: .seconds(2))
+                if !Task.isCancelled { exitArmed = false }
+            }
+        }
     }
 
     private var picker: some View {
@@ -230,6 +265,7 @@ struct SignInView: View {
             UserAvatar(user: user, url: avatarURL(user))
         }
         .buttonStyle(AvatarStyle())
+        .focused($focusedUser, equals: user.id)
     }
 
     private func passwordForm(_ user: PublicUser) -> some View {
@@ -310,7 +346,10 @@ struct SignInView: View {
         users = (try? await client.get("/Users/Public") as [PublicUser]) ?? []
         quickConnectEnabled = (try? await client.get("/QuickConnect/Enabled") as Bool) ?? false
         loaded = true
-        if users.isEmpty { mode = quickConnectEnabled ? .quickConnect : .manual }
+        if users.isEmpty { mode = quickConnectEnabled ? .quickConnect : .manual; return }
+        // The profiles arrive after the buttons beneath them, which focus starts on: move it up.
+        let first = users.first(where: { session.asking && $0.id == session.userId }) ?? users.first
+        DispatchQueue.main.async { focusedUser = first?.id }
     }
 
     private func startQuickConnect() {

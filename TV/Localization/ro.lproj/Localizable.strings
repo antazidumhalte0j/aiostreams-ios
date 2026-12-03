@@ -200,6 +200,7 @@
 "Live TV" = "TV în direct";
 "Look and feel" = "Aspect";
 "Looks for versions as soon as a title's page opens, so Play and the version list don't wait. Each title you open is looked up, even if you don't play it." = "Caută versiunile disponibile imediat ce deschizi pagina unui titlu, astfel încât butonul Redare și lista versiunilor să fie gata fără întârziere. Căutarea se efectuează pentru fiecare titlu deschis, chiar dacă nu îl redai.";
+"Lossless TrueHD and DTS" = "TrueHD și DTS fără pierderi";
 "Lowest" = "Cel mai jos";
 "Main" = "Principal";
 "Mark unwatched" = "Marchează ca nevăzut";
@@ -337,6 +338,7 @@
 "Send" = "Trimite";
 "Send a message" = "Trimite un mesaj";
 "Sending…" = "Se trimite…";
+"Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo." = "Trimite TrueHD și DTS ca PCM fără pierderi, până la 7.1, în loc de Dolby Digital Plus 5.1. Necesită un receiver pe HDMI sau eARC: o bară de sunet pe ARC îl redă stereo.";
 "Sends this Apple TV's details and the app's recent log to your server, where whoever runs it finds them among its logs. Passwords and tokens are left out." = "Trimite detaliile acestui Apple TV și jurnalul recent al aplicației la serverul tău, unde cine îl administrează le găsește printre jurnale. Parolele și tokenurile sunt omise.";
 "Sent as %@" = "Trimis ca %@";
 "Serif" = "Cu serife";

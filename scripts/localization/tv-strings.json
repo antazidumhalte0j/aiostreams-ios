@@ -3488,6 +3488,38 @@
       "zh-Hans": "在此屏幕上显示应用最近的日志（最新的在最后），服务器不保存报告时可拍照留存。",
       "ar": "سجل التطبيق الأخير على هذه الشاشة، الأحدث في النهاية، لتصويره عندما لا يحتفظ الخادم بالتقارير.",
       "ro": "Jurnalul recent al aplicației pe acest ecran, cele mai noi la final, de fotografiat când serverul nu păstrează rapoarte."
+    },
+    "Lossless TrueHD and DTS": {
+      "de": "Verlustfreies TrueHD und DTS",
+      "el": "TrueHD και DTS χωρίς απώλειες",
+      "es": "TrueHD y DTS sin pérdida",
+      "fr": "TrueHD et DTS sans perte",
+      "id": "TrueHD dan DTS lossless",
+      "it": "TrueHD e DTS lossless",
+      "ms": "TrueHD dan DTS tanpa kehilangan",
+      "pl": "Bezstratne TrueHD i DTS",
+      "pt-BR": "TrueHD e DTS sem perdas",
+      "pt": "TrueHD e DTS sem perdas",
+      "tr": "Kayıpsız TrueHD ve DTS",
+      "zh-Hans": "无损 TrueHD 和 DTS",
+      "ar": "TrueHD وDTS بلا فقدان",
+      "ro": "TrueHD și DTS fără pierderi"
+    },
+    "Sends TrueHD and DTS as lossless PCM, up to 7.1, instead of Dolby Digital Plus 5.1. Needs a receiver on HDMI or eARC: a soundbar on ARC plays it as stereo.": {
+      "de": "Sendet TrueHD und DTS als verlustfreies PCM bis 7.1 statt als Dolby Digital Plus 5.1. Braucht einen Receiver an HDMI oder eARC: Eine Soundbar an ARC gibt es in Stereo wieder.",
+      "el": "Στέλνει TrueHD και DTS ως PCM χωρίς απώλειες, έως 7.1, αντί για Dolby Digital Plus 5.1. Χρειάζεται δέκτη σε HDMI ή eARC: ένα soundbar σε ARC το αναπαράγει ως στερεοφωνικό.",
+      "es": "Envía TrueHD y DTS como PCM sin pérdida, hasta 7.1, en lugar de Dolby Digital Plus 5.1. Necesita un receptor por HDMI o eARC: una barra de sonido por ARC lo reproduce en estéreo.",
+      "fr": "Envoie TrueHD et DTS en PCM sans perte, jusqu’en 7.1, au lieu de Dolby Digital Plus 5.1. Nécessite un ampli en HDMI ou eARC : une barre de son en ARC le lit en stéréo.",
+      "id": "Mengirim TrueHD dan DTS sebagai PCM lossless, hingga 7.1, bukan Dolby Digital Plus 5.1. Perlu receiver lewat HDMI atau eARC: soundbar lewat ARC memutarnya sebagai stereo.",
+      "it": "Invia TrueHD e DTS come PCM lossless, fino a 7.1, invece di Dolby Digital Plus 5.1. Serve un ricevitore su HDMI o eARC: una soundbar su ARC lo riproduce in stereo.",
+      "ms": "Menghantar TrueHD dan DTS sebagai PCM tanpa kehilangan, sehingga 7.1, dan bukan Dolby Digital Plus 5.1. Memerlukan penerima melalui HDMI atau eARC: bar bunyi melalui ARC memainkannya sebagai stereo.",
+      "pl": "Wysyła TrueHD i DTS jako bezstratny PCM, do 7.1, zamiast Dolby Digital Plus 5.1. Wymaga amplitunera przez HDMI lub eARC: soundbar przez ARC odtworzy to w stereo.",
+      "pt-BR": "Envia TrueHD e DTS como PCM sem perdas, até 7.1, em vez de Dolby Digital Plus 5.1. Precisa de um receiver via HDMI ou eARC: uma soundbar via ARC reproduz em estéreo.",
+      "pt": "Envia TrueHD e DTS como PCM sem perdas, até 7.1, em vez de Dolby Digital Plus 5.1. Precisa de um recetor por HDMI ou eARC: uma barra de som por ARC reproduz em estéreo.",
+      "tr": "TrueHD ve DTS'yi Dolby Digital Plus 5.1 yerine 7.1'e kadar kayıpsız PCM olarak gönderir. HDMI veya eARC üzerinden bir alıcı gerekir: ARC üzerindeki bir soundbar bunu stereo çalar.",
+      "zh-Hans": "将 TrueHD 和 DTS 以最高 7.1 的无损 PCM 输出，而不是 Dolby Digital Plus 5.1。需要通过 HDMI 或 eARC 连接的功放：通过 ARC 连接的回音壁会以立体声播放。",
+      "ar": "يرسل TrueHD وDTS بصيغة PCM بلا فقدان حتى 7.1 بدلًا من Dolby Digital Plus 5.1. يحتاج إلى جهاز استقبال عبر HDMI أو eARC: مكبّر الصوت الشريطي عبر ARC يشغّله بصوت ستيريو.",
+      "ro": "Trimite TrueHD și DTS ca PCM fără pierderi, până la 7.1, în loc de Dolby Digital Plus 5.1. Necesită un receiver pe HDMI sau eARC: o bară de sunet pe ARC îl redă stereo."
     }
   },
   "plurals": {
