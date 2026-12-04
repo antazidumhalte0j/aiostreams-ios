@@ -824,7 +824,7 @@ index 643e4cac..bd2bf631 100644
 +msgid "iOS app"
 +msgstr "Aplikasi iOS"
 diff --git a/packages/web/src/locales/it.po b/packages/web/src/locales/it.po
-index 167892f7..743dc34e 100644
+index efa66afd..1dead5cf 100644
 --- a/packages/web/src/locales/it.po
 +++ b/packages/web/src/locales/it.po
 @@ -6231,3 +6231,15 @@ msgstr "Cronologia di visione e totali."
@@ -884,10 +884,10 @@ index 37038132..43f3d899 100644
 +msgid "iOS app"
 +msgstr "Aplikacja iOS"
 diff --git a/packages/web/src/locales/pt-BR.po b/packages/web/src/locales/pt-BR.po
-index e216e5ac..ab81a2d7 100644
+index 29a56705..8802ac6b 100644
 --- a/packages/web/src/locales/pt-BR.po
 +++ b/packages/web/src/locales/pt-BR.po
-@@ -6274,3 +6274,15 @@ msgstr "Seu histórico de exibição e totais."
+@@ -6260,3 +6260,15 @@ msgstr "Seu histórico de exibição e totais."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
