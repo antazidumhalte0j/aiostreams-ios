@@ -297,36 +297,6 @@ index 93ef6fd1..18f43867 100644
          p.swipe = startSwipe(p.side, e.clientY, e.currentTarget.clientHeight);
          p.kind = p.swipe ? 'levels' : 'none';
        } else {
-diff --git a/packages/web/src/features/trailers/preview.tsx b/packages/web/src/features/trailers/preview.tsx
-index ca25a003..4841692b 100644
---- a/packages/web/src/features/trailers/preview.tsx
-+++ b/packages/web/src/features/trailers/preview.tsx
-@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
- import { useReducedMotion } from 'motion/react';
- import { cn } from '@aiostreams/ui/core/styling';
- import { useSession } from '@/lib/jellyfin/session';
-+import { usePlaybackPrefs } from '@/lib/jellyfin/user-config';
- import { useItem } from '@/lib/jellyfin/queries';
- import {
-   usePlaybackPrefs,
-@@ -446,6 +447,9 @@ function PlayedPreview({
-   const [fit] = useSetting(settings.video.fit);
-   // Without it, the app's player keeps the last style it was sent.
-   const [subtitleStyle] = useSetting(settings.subtitle.style);
-+  // The account's subtitle mode and languages, as the trailer page plays with: drawn once the
-+  // preview opens full screen, where it shows subtitles (iOS app).
-+  const { prefs } = usePlaybackPrefs();
-   const player = usePlayer(engines, {
-     client,
-     item,
-@@ -453,6 +457,7 @@ function PlayedPreview({
-     source,
-     prefs,
-     subtitleStyle,
-+    prefs,
-     startMs: 0,
-     onEnded,
-     fit: full ? undefined : 'crop',
 diff --git a/packages/web/src/lib/artwork/shrink.ts b/packages/web/src/lib/artwork/shrink.ts
 index e16a28a3..8e724dc9 100644
 --- a/packages/web/src/lib/artwork/shrink.ts
