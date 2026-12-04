@@ -200,6 +200,11 @@ final class PlayerModel: ObservableObject {
             .sink { [weak self] in self?.buffered = $0 }
             .store(in: &bag)
         engine.$audioTracks.sink { [weak self] in self?.audioTracks = $0 }.store(in: &bag)
+        // On tvOS the engine lets go of the video as the app leaves for the background, unless it's
+        // in Picture in Picture, and leaves bringing it back to the app.
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in self?.restoreAfterBackground() }
+            .store(in: &bag)
         engine.$subtitleTracks.sink { [weak self] in self?.subtitleTracks = $0 }.store(in: &bag)
         engine.$activeAudioTrackIndex.sink { [weak self] in self?.activeAudio = $0 }.store(in: &bag)
         engine.$activeSubtitleTrackIndex.sink { [weak self] in self?.activeSubtitle = $0 }.store(in: &bag)
@@ -344,7 +349,7 @@ final class PlayerModel: ObservableObject {
                     loadOptions.upscaleScaler = .lineArt
                     AppLog.info("player", "anime upscaling on")
                 }
-                let start = self.isLive || self.sequential ? nil : self.request.startMs.map { $0 / 1000 }
+                let start = self.isLive || self.sequential ? nil : (self.reopenAt ?? self.request.startMs.map { $0 / 1000 })
                 try await self.engine.load(url: url, startPosition: start, options: loadOptions,
                                            audioSourceStreamIndex: self.audioStreamIndex)
                 // A channel whose sound the engine's own reader identified none of plays silent there:
@@ -367,6 +372,7 @@ final class PlayerModel: ObservableObject {
                 }
                 if self.isLive, self.request.partyEntry == nil { self.nudgeIfFrozen() }
                 self.report("/Sessions/Playing")
+                self.progressTimer?.invalidate()
                 self.progressTimer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
                     MainActor.assumeIsolated { self?.report("/Sessions/Playing/Progress", event: "TimeUpdate") }
                 }
@@ -638,6 +644,42 @@ final class PlayerModel: ObservableObject {
             try? await Task.sleep(for: .milliseconds(500))
             guard !self.stopped else { return }
             self.engine.play()
+        }
+    }
+
+    /// Where a title opened again from scratch carries on from, over where it was asked to start.
+    private var reopenAt: Double?
+
+    /// Back from the Home screen: the engine released the video as the app left (AE's background
+    /// behaviour on tvOS), so it's loaded again where it was, and waits paused, as Apple TV apps
+    /// come back. Without this the player stayed on its spinner. A channel, or anything the engine
+    /// can't rebuild in place, is opened again: a channel live, a catch-up archive from its minute.
+    private func restoreAfterBackground() {
+        guard !stopped, engine.needsForegroundVideoRestore else { return }
+        let at = position
+        AppLog.info("player", "back from the background: restoring at \(Int(at))s")
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.engine.reloadAtCurrentPosition()
+                // In a watch party the group says whether it plays.
+                if self.party == nil { self.engine.pause() }
+            } catch {
+                AppLog.warn("player", "restore failed (\(error.localizedDescription)); opening again")
+                guard !self.stopped else { return }
+                if let archive = self.archive {
+                    // The archive asked for again from the minute it was at.
+                    self.archiveOffset = archive.offset(for: at)
+                    self.loadTask?.cancel()
+                    self.loadTask = nil
+                    self.start()
+                } else {
+                    self.reopenAt = self.isLive ? nil : at
+                    self.loadTask?.cancel()
+                    self.loadTask = nil
+                    self.start()
+                }
+            }
         }
     }
 
