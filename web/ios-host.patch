@@ -245,6 +245,31 @@ index 15b81ad2..78a73050 100644
          <Switch
            side="right"
            label={t`Only on Wi-Fi`}
+diff --git a/packages/web/src/components/shell/page-stack.tsx b/packages/web/src/components/shell/page-stack.tsx
+index 9c95cb32..1c7414c5 100644
+--- a/packages/web/src/components/shell/page-stack.tsx
++++ b/packages/web/src/components/shell/page-stack.tsx
+@@ -42,6 +42,10 @@ let made = 0;
+ /** Each history entry's scroll and wash art as it was left, noted before the next page renders. */
+ const leftAt = new Map<string, { y: number; art?: string }>();
+ 
++/** The path of the page Back returns to, if one is kept. */
++let below: string | undefined;
++export const pageBelow = () => below;
++
+ const keyOf = (location: ParsedLocation) =>
+   location.state.__TSR_key ?? location.href;
+ 
+@@ -164,6 +168,9 @@ export function PageStack({
+   );
+   const open = stack.at(-1);
+   const back = stack.find((e) => e.index === (open?.index ?? 0) - 1);
++  React.useLayoutEffect(() => {
++    below = back?.pathname;
++  });
+   return stack.map((entry) => (
+     <StackPage
+       key={entry.id}
 diff --git a/packages/web/src/features/player/gestures.ts b/packages/web/src/features/player/gestures.ts
 index 93ef6fd1..18f43867 100644
 --- a/packages/web/src/features/player/gestures.ts
@@ -297,6 +322,30 @@ index 93ef6fd1..18f43867 100644
          p.swipe = startSwipe(p.side, e.clientY, e.currentTarget.clientHeight);
          p.kind = p.swipe ? 'levels' : 'none';
        } else {
+diff --git a/packages/web/src/features/versions/version-picker.tsx b/packages/web/src/features/versions/version-picker.tsx
+index 6c161cca..d5c8fc95 100644
+--- a/packages/web/src/features/versions/version-picker.tsx
++++ b/packages/web/src/features/versions/version-picker.tsx
+@@ -30,6 +30,7 @@ import { currentHost } from '@/lib/hosts';
+ import { useRestoreFocus } from '@/lib/input';
+ import { airsLater, itemSubtitle, itemTitle, ticksToMs } from '@/lib/format';
+ import { itemPath, navigate, to } from '@/lib/paths';
++import { pageBelow } from '@/components/shell/page-stack';
+ import { settings, useSetting } from '@/lib/settings';
+ import type { BaseItemDto, PlaybackInfoResponse } from '@/lib/jellyfin/types';
+ import { type Request, Versions, focusSelf } from './version-list';
+@@ -118,7 +119,10 @@ export function PickOnArrival({
+       startMs: ticksToMs(item.data.UserData?.PlaybackPositionTicks),
+       playlist,
+     });
+-    navigate(itemPath(item.data), { replace: true });
++    const path = itemPath(item.data);
++    // From the player, over the same page: back to it, not a second copy of it.
++    if (pageBelow() === path.split('?')[0]) window.history.back();
++    else navigate(path, { replace: true });
+   }, [item.data, picker, playlist]);
+   return null;
+ }
 diff --git a/packages/web/src/lib/artwork/shrink.ts b/packages/web/src/lib/artwork/shrink.ts
 index e16a28a3..8e724dc9 100644
 --- a/packages/web/src/lib/artwork/shrink.ts
