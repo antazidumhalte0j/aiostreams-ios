@@ -71,6 +71,20 @@ jobs:
           [ -n "$AIOSTREAMS_REF" ] || unset AIOSTREAMS_REF
           scripts/build-web.sh
 
+      # The torrent and usenet engine for the iOS app; the compiled crates are kept between runs.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/engine/target
+          key: engine-${{ runner.os }}-${{ hashFiles('native/engine/Cargo.lock', 'native/engine/src/**') }}
+          restore-keys: engine-${{ runner.os }}-
+      - name: Build the engine
+        run: |
+          command -v rustup >/dev/null || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.cargo/bin:$PATH"; }
+          scripts/build-engine.sh
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

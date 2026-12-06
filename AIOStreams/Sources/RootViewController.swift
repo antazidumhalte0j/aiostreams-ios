@@ -155,6 +155,7 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
         }
         DownloadQueue.shared.send = { [weak self] message in self?.bridge.send(message) }
         bridge.onMessage = { [weak self] type, message in self?.handle(type, message) }
+        EngineHost.shared.send = { [weak self] json in self?.bridge.send(json: json) }
         webView.load(URLRequest(url: DemoMode.startURL ?? WebAssets.startURL))
         stuckTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkStuck() }
@@ -331,6 +332,7 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
                 "mpv": NSNull(),
                 "ffmpeg": NSNull(),
                 "player": AppInfo.player,
+                "engine": EngineHost.version.map { $0 as Any } ?? NSNull(),
             ])
         case "player-frame":
             // The mini player: where the page wants the video, or nil for full screen.
@@ -443,6 +445,7 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
             "Screen: \(view.bounds.size), margins \(view.safeAreaInsets)",
             "Web: \(web ?? "?")",
             "Server: \(server ?? "none")",
+            "Stream engine: \(EngineHost.version ?? "not in this build")",
             player.diagnostics,
             "",
             AppLog.recent,

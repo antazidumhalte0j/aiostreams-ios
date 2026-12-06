@@ -32,6 +32,9 @@ targets:
     dependencies:
       - package: AetherEngineFeatures
         product: AetherEngineFeatures
+      # AIOStreams' torrent and usenet engine, a static library from scripts/build-engine.sh.
+      - framework: build/AIOStreamsEngine.xcframework
+        embed: false
     info:
       path: AIOStreams/Info.plist
       properties:
