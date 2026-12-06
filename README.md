@@ -2,6 +2,8 @@
 
 An unofficial iPhone, iPad and Apple TV port of the [AIOStreams](https://github.com/Viren070/AIOStreams) app, playing through [AetherEngine](https://github.com/superuser404notfound/AetherEngine).
 
+Questions, help and release announcements: **[join the Discord](https://discord.gg/4VCWA3GnE)**.
+
 ### Apple TV
 
 <p>
