@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Zatwierdzono. Drugie urządzenie się loguje.";
 "Approving…" = "Zatwierdzanie…";
 "Are you still watching?" = "Nadal oglądasz?";
+"Articles the file can't play without are missing" = "Brakuje artykułów, bez których plik się nie odtworzy";
 "Ask if you are still watching" = "Pytaj czy nadal oglądasz";
 "Ask when the app opens" = "Pytaj podczas otwierania aplikacji";
 "At the credits" = "Przy napisach końcowych";
@@ -196,6 +197,7 @@
 "Light grey" = "Jasnoszary";
 "Liquid glass" = "Płynne szkło";
 "List only my languages" = "Pokazuj tylko moje języki";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Pokazuje wersje, które to urządzenie samo pobiera z usenetu, z serwerów wskazanych w konfiguracji. Jego połączenia liczą się do limitu każdego serwera.";
 "Live" = "Na żywo";
 "Live TV" = "Telewizja na żywo";
 "Look and feel" = "Wygląd i styl";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "Na %@ nie ma wspólnego oglądania o tym kodzie.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Nie znaleziono wersji do odtworzenia. Odtwarzane są tylko strumienie z linkiem: użyj debrida lub Usenetu.";
 "No results for “%@”." = "Brak wyników dla „%@”.";
+"No usenet server could be reached" = "Nie udało się połączyć z żadnym serwerem usenetu";
 "No version of %@ plays here." = "Żadna wersja %@ nie może być tutaj odtworzona.";
 "None" = "Brak";
 "Normal" = "Normalny";
@@ -284,6 +287,7 @@
 "Play straight away" = "Odtwórz od razu";
 "Play the first version when none matches" = "Odtwórz pierwszą wersję, gdy żadna nie pasuje";
 "Play the next episode automatically" = "Automatycznie odtwarzaj następny odcinek";
+"Play usenet versions" = "Odtwarzaj wersje z usenetu";
 "Playback" = "Odtwarzanie";
 "Player" = "Odtwarzacz";
 "Playing" = "Odtwarzanie";
@@ -393,6 +397,7 @@
 "Start page" = "Strona startowa";
 "Stereo" = "Stereo";
 "Stop" = "Zatrzymaj";
+"Streaming on this device" = "Strumieniowanie na tym urządzeniu";
 "Strong" = "Mocne";
 "Subtitle language" = "Język napisów";
 "Subtitle style" = "Styl napisów";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "Ten sam styl co w aplikacji webowej, na każdym urządzeniu, na którym się zalogujesz.";
 "The server refused this." = "Serwer odmówił.";
 "The server sent something unexpected." = "Serwer wysłał coś nieoczekiwanego.";
+"The stream was closed" = "Strumień został zamknięty";
+"The usenet servers refused the sign-in" = "Serwery usenetu odrzuciły logowanie";
 "Theme" = "Motyw";
 "Thick" = "Gruby";
 "Thin" = "Cienki";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "Tak będą wyglądać napisy.";
 "This trailer didn't load." = "Ten zwiastun się nie wczytał.";
 "This version didn't play" = "Tej wersji nie udało się odtworzyć";
+"This version didn't start." = "Ta wersja się nie uruchomiła.";
 "This version has no address to play." = "Ta wersja nie ma adresu do odtworzenia.";
 "This version has one audio track." = "Ta wersja ma jedną ścieżkę dźwiękową.";
 "Time format" = "Format czasu";

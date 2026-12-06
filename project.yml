@@ -108,10 +108,14 @@ targets:
       - path: AIOStreams/Sources/AssRenderer.swift
       - path: AIOStreams/Sources/CatchUpArchive.swift
       - path: AIOStreams/Sources/YouTube.swift
+      - path: AIOStreams/Sources/EngineHost.swift
       - path: TV/Shared
     dependencies:
       - package: AetherEngineFeatures
         product: AetherEngineFeatures
+      # AIOStreams' usenet engine, the iOS app's static library (scripts/build-engine.sh).
+      - framework: build/AIOStreamsEngine.xcframework
+        embed: false
       # Continue watching and Next up on the Apple TV's home screen.
       - target: AIOStreamsTVTopShelf
         embed: true

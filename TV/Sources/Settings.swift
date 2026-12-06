@@ -184,6 +184,12 @@ final class Preferences: ObservableObject {
     @Published var losslessAudio: Bool = UserDefaults.standard.bool(forKey: "audio.lossless") {
         didSet { UserDefaults.standard.set(losslessAudio, forKey: "audio.lossless") }
     }
+    static let usenetKey = "engine.usenet"
+    /// Usenet versions, which this Apple TV streams itself through AIOStreams' engine (EngineStreams).
+    /// On by default, as the web app's setting is.
+    @Published var usenet: Bool = UserDefaults.standard.object(forKey: Preferences.usenetKey) as? Bool ?? true {
+        didSet { UserDefaults.standard.set(usenet, forKey: Preferences.usenetKey) }
+    }
     /// How fast playback runs while Select is held on the video: 1.5, 2 or 3.
     @Published var holdRate: Double = UserDefaults.standard.object(forKey: "controls.holdRate") as? Double ?? 2 {
         didSet { UserDefaults.standard.set(holdRate, forKey: "controls.holdRate") }
@@ -541,6 +547,13 @@ struct SettingsView: View {
                 note(prefs.autoPlayFirst
                     ? L("Play starts the first version, and resuming goes back to the version you were watching. Hold select on a title and choose Choose a version to pick instead.")
                     : L("Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first."))
+            }
+            // The web app's Streaming on this device card, with usenet alone: torrents aren't listed here.
+            if EngineHost.available {
+                section(L("Streaming on this device"), note: L("Kept on this Apple TV.")) {
+                    row(L("Play usenet versions"), value: prefs.usenet ? L("On") : L("Off")) { prefs.usenet.toggle() }
+                    note(L("Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."))
+                }
             }
             section(L("Skipping and the next episode"), note: L("Shared with the web app. Intros, recaps and credits come from your server, with Skip intro and credits on in its configuration.")) {
                 ForEach([("Intro", L("Intros")), ("Recap", L("Recaps")), ("Outro", L("Credits")), ("Preview", L("Previews")), ("Commercial", L("Ads"))], id: \.0) { entry in

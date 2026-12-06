@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Aprobat. Celălalt dispozitiv se conectează.";
 "Approving…" = "Se aprobă…";
 "Are you still watching?" = "Mai urmărești?";
+"Articles the file can't play without are missing" = "Lipsesc articole fără de care fișierul nu poate fi redat";
 "Ask if you are still watching" = "Întreabă dacă mai urmărești";
 "Ask when the app opens" = "Întreabă la deschiderea aplicației";
 "At the credits" = "La generic";
@@ -196,6 +197,7 @@
 "Light grey" = "Gri deschis";
 "Liquid glass" = "Sticlă lichidă";
 "List only my languages" = "Afișează doar limbile mele";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Listează versiunile pe care acest dispozitiv le descarcă singur din usenet, de pe serverele numite de configurația ta. Conexiunile lui se socotesc în limita fiecărui server.";
 "Live" = "Direct";
 "Live TV" = "TV în direct";
 "Look and feel" = "Aspect";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "Nicio sesiune Watch party nu are acel cod pe %@.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Nu s-au găsit versiuni redabile. Se redau doar fluxurile cu link: folosește debrid sau Usenet.";
 "No results for “%@”." = "Niciun rezultat pentru „%@”.";
+"No usenet server could be reached" = "Niciun server usenet nu a putut fi contactat";
 "No version of %@ plays here." = "Nicio versiune a %@ nu poate fi redată aici.";
 "None" = "Niciunul";
 "Normal" = "Normal";
@@ -284,6 +287,7 @@
 "Play straight away" = "Redă imediat";
 "Play the first version when none matches" = "Redă prima versiune când niciuna nu corespunde";
 "Play the next episode automatically" = "Redă automat episodul următor";
+"Play usenet versions" = "Redă versiunile usenet";
 "Playback" = "Redare";
 "Player" = "Player";
 "Playing" = "Se redă";
@@ -393,6 +397,7 @@
 "Start page" = "Pagina de start";
 "Stereo" = "Stereo";
 "Stop" = "Oprește";
+"Streaming on this device" = "Streaming pe acest dispozitiv";
 "Strong" = "Puternic";
 "Subtitle language" = "Limba subtitrărilor";
 "Subtitle style" = "Stilul subtitrărilor";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "Același stil ca în aplicația web, pe fiecare dispozitiv pe care te conectezi.";
 "The server refused this." = "Serverul a refuzat cererea.";
 "The server sent something unexpected." = "Serverul a trimis ceva neașteptat.";
+"The stream was closed" = "Fluxul a fost închis";
+"The usenet servers refused the sign-in" = "Serverele usenet au refuzat autentificarea";
 "Theme" = "Temă";
 "Thick" = "Gros";
 "Thin" = "Subțire";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "Așa vor arăta subtitrările.";
 "This trailer didn't load." = "Acest trailer nu s-a încărcat.";
 "This version didn't play" = "Această versiune nu a putut fi redată";
+"This version didn't start." = "Această versiune nu a pornit.";
 "This version has no address to play." = "Această versiune nu are o adresă de redat.";
 "This version has one audio track." = "Această versiune are o singură pistă audio.";
 "Time format" = "Formatul orei";

@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Approvato. L'altro dispositivo sta accedendo.";
 "Approving…" = "Approvazione…";
 "Are you still watching?" = "Stai ancora guardando?";
+"Articles the file can't play without are missing" = "Mancano dei segmenti necessari per riprodurre il file";
 "Ask if you are still watching" = "Chiedi se stai ancora guardando";
 "Ask when the app opens" = "Chiedi quando si apre l'app";
 "At the credits" = "Ai titoli di coda";
@@ -189,13 +190,14 @@
 "Language and how subtitles look" = "Lingua e aspetto dei sottotitoli";
 "Language and navigation" = "Lingua e navigazione";
 "Language and output" = "Lingua e output";
-"Large" = "Ampio";
+"Large" = "Grande";
 "Later shows subtitles, or plays the sound, after the picture; earlier, before it. Kept for this title." = "Più tardi mostra i sottotitoli, o riproduce l'audio, dopo l'immagine; prima, in anticipo. Salvato per questo titolo.";
 "Leave the party" = "Lascia il watch party";
 "Library" = "Libreria";
 "Light grey" = "Grigio chiaro";
 "Liquid glass" = "Liquid glass";
 "List only my languages" = "Elenca solo le mie lingue";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Elenca le versioni che questo dispositivo scarica autonomamente da usenet, utilizzando i server indicati nella tua configurazione. Le relative connessioni vengono conteggiate nel limite di ciascun server.";
 "Live" = "In diretta";
 "Live TV" = "TV in diretta";
 "Look and feel" = "Aspetto e stile";
@@ -210,7 +212,7 @@
 "Match dynamic range" = "Adatta gamma dinamica";
 "Match frame rate" = "Adatta frequenza fotogrammi";
 "Medium" = "Medio";
-"Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing." = "Menu, elenchi, campi e schede sopra la copertina poggiano su una superficie in vetro anziché sul suo colore. I dispositivi meno potenti potrebbero risentire dell'elaborazione grafica aggiuntiva.";
+"Menus, lists, fields and cards over the artwork sit on the glass surface instead of its colour. Slower devices can feel the extra drawing." = "Menu, elenchi, campi e schede sopra la copertina poggiano su una superficie effetto vetro anziché sul proprio colore. I dispositivi meno performanti potrebbero risentire dell'elaborazione grafica aggiuntiva.";
 "Merge continue watching and next up" = "Unisci continua a guardare con a seguire";
 "Message" = "Messaggio";
 "Mono" = "Mono";
@@ -238,11 +240,12 @@
 "No party has that code on %@." = "Nessun watch party ha quel codice su %@.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Nessuna versione riproducibile trovata. Si riproducono solo gli stream con un link: usa debrid o Usenet.";
 "No results for “%@”." = "Nessun risultato per “%@”.";
+"No usenet server could be reached" = "Impossibile raggiungere alcun server usenet";
 "No version of %@ plays here." = "Nessuna versione di %@ è riproducibile su questo dispositivo.";
 "None" = "Nessuno";
 "Normal" = "Normale";
 "Not found on this server." = "Non trovato su questo server.";
-"Nothing airs this month from your shows or watchlist." = "Nessun episodio in uscita questo mese tra le tue serie e la watchlist.";
+"Nothing airs this month from your shows or watchlist." = "Questo mese non va in onda nulla tra le tue serie e la tua lista.";
 "Nothing here yet. Add catalogs to your configuration." = "Ancora niente. Aggiungi dei cataloghi alla tua configurazione.";
 "Nothing in this library." = "Niente in questa libreria.";
 "Nothing in this playlist yet." = "Ancora niente in questa playlist.";
@@ -284,6 +287,7 @@
 "Play straight away" = "Riproduci subito";
 "Play the first version when none matches" = "Riproduci la prima versione quando nessuna corrisponde";
 "Play the next episode automatically" = "Riproduci automaticamente il prossimo episodio";
+"Play usenet versions" = "Riproduci versioni usenet";
 "Playback" = "Riproduzione";
 "Player" = "Lettore";
 "Playing" = "In riproduzione";
@@ -382,7 +386,7 @@
 "Skipping and the next episode" = "Salti e prossimo episodio";
 "Sky" = "Cielo";
 "Slate" = "Ardesia";
-"Small" = "Piccoll";
+"Small" = "Piccolo";
 "Smart: when the audio isn't in your language" = "Smart: quando l'audio non è nella tua lingua";
 "Solid" = "Pieno";
 "Someone" = "Qualcuno";
@@ -393,6 +397,7 @@
 "Start page" = "Pagina iniziale";
 "Stereo" = "Stereo";
 "Stop" = "Interrompi";
+"Streaming on this device" = "Streaming su questo dispositivo";
 "Strong" = "Forte";
 "Subtitle language" = "Lingua dei sottotitoli";
 "Subtitle style" = "Stile dei sottotitoli";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "Lo stesso stile della web app, su ogni dispositivo in cui accedi.";
 "The server refused this." = "Il server ha rifiutato.";
 "The server sent something unexpected." = "Il server ha inviato qualcosa di inatteso.";
+"The stream was closed" = "Lo streaming è stato chiuso";
+"The usenet servers refused the sign-in" = "Il server usenet ha rifiutato l'accesso";
 "Theme" = "Tema";
 "Thick" = "Spesso";
 "Thin" = "Sottile";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "Anteprima di visualizzazione dei sottotitoli.";
 "This trailer didn't load." = "Impossibile caricare questo trailer.";
 "This version didn't play" = "Questa versione non è partita";
+"This version didn't start." = "Questa versione non si è avviata.";
 "This version has no address to play." = "Questa versione non ha un indirizzo da riprodurre.";
 "This version has one audio track." = "Questa versione ha una sola traccia audio.";
 "Time format" = "Formato dell'ora";

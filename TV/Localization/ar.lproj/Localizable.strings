@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "تمت الموافقة. الجهاز الآخر يسجّل الدخول.";
 "Approving…" = "جارٍ الموافقة…";
 "Are you still watching?" = "هل ما زلت تشاهد؟";
+"Articles the file can't play without are missing" = "تنقص مقالات لا يمكن تشغيل الملف بدونها";
 "Ask if you are still watching" = "اسأل إن كنت ما زلت تشاهد";
 "Ask when the app opens" = "اسأل عند فتح التطبيق";
 "At the credits" = "عند شارة النهاية";
@@ -196,6 +197,7 @@
 "Light grey" = "رمادي فاتح";
 "Liquid glass" = "زجاج سائل";
 "List only my languages" = "عرض لغاتي فقط";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "يعرض الإصدارات التي ينزّلها هذا الجهاز بنفسه من usenet، من الخوادم التي يحددها إعدادك. تُحتسب اتصالاته ضمن حد كل خادم.";
 "Live" = "مباشر";
 "Live TV" = "البث المباشر";
 "Look and feel" = "المظهر";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "لا توجد جلسة مشاهدة بهذا الرمز على %@.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "لم يُعثر على نسخ قابلة للتشغيل. تُشغَّل فقط البثوث التي لها رابط: استخدم debrid أو Usenet.";
 "No results for “%@”." = "لا نتائج لـ «%@».";
+"No usenet server could be reached" = "تعذّر الوصول إلى أي خادم usenet";
 "No version of %@ plays here." = "لا توجد نسخة من %@ تعمل هنا.";
 "None" = "بلا";
 "Normal" = "عادي";
@@ -284,6 +287,7 @@
 "Play straight away" = "التشغيل فورًا";
 "Play the first version when none matches" = "تشغيل أول نسخة عند عدم وجود مطابقة";
 "Play the next episode automatically" = "تشغيل الحلقة التالية تلقائيًا";
+"Play usenet versions" = "تشغيل إصدارات usenet";
 "Playback" = "التشغيل";
 "Player" = "المشغّل";
 "Playing" = "قيد التشغيل";
@@ -393,6 +397,7 @@
 "Start page" = "صفحة البدء";
 "Stereo" = "ستيريو";
 "Stop" = "إيقاف";
+"Streaming on this device" = "البث على هذا الجهاز";
 "Strong" = "قوي";
 "Subtitle language" = "لغة الترجمة";
 "Subtitle style" = "نمط الترجمة";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "النمط نفسه كما في تطبيق الويب، على كل جهاز تسجّل الدخول إليه.";
 "The server refused this." = "رفض الخادم هذا الطلب.";
 "The server sent something unexpected." = "أرسل الخادم شيئًا غير متوقع.";
+"The stream was closed" = "تم إغلاق البث";
+"The usenet servers refused the sign-in" = "رفضت خوادم usenet تسجيل الدخول";
 "Theme" = "السمة";
 "Thick" = "سميك";
 "Thin" = "رفيع";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "هكذا ستبدو الترجمة.";
 "This trailer didn't load." = "لم يُحمَّل هذا الإعلان التشويقي.";
 "This version didn't play" = "تعذّر تشغيل هذه النسخة";
+"This version didn't start." = "لم يبدأ هذا الإصدار.";
 "This version has no address to play." = "لا تحتوي هذه النسخة على عنوان للتشغيل.";
 "This version has one audio track." = "تحتوي هذه النسخة على مسار صوتي واحد.";
 "Time format" = "تنسيق الوقت";

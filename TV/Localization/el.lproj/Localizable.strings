@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Εγκρίθηκε. Η άλλη συσκευή συνδέεται.";
 "Approving…" = "Έγκριση…";
 "Are you still watching?" = "Συνεχίζεις να παρακολουθείς;";
+"Articles the file can't play without are missing" = "Λείπουν άρθρα χωρίς τα οποία το αρχείο δεν παίζει";
 "Ask if you are still watching" = "Ερώτηση αν συνεχίζεις να παρακολουθείς";
 "Ask when the app opens" = "Ερώτηση κατά το άνοιγμα της εφαρμογής";
 "At the credits" = "Στους τίτλους τέλους";
@@ -196,6 +197,7 @@
 "Light grey" = "Ανοιχτό γκρι";
 "Liquid glass" = "Ρευστό γυαλί";
 "List only my languages" = "Εμφάνιση μόνο των γλωσσών μου";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Εμφανίζει εκδόσεις που αυτή η συσκευή κατεβάζει η ίδια από το usenet, από τους διακομιστές της ρύθμισής σας. Οι συνδέσεις της μετρούν στο όριο κάθε διακομιστή.";
 "Live" = "Ζωντανά";
 "Live TV" = "Ζωντανή τηλεόραση";
 "Look and feel" = "Εμφάνιση και πλοήγηση";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "Δεν υπάρχει ομαδική προβολή με αυτόν τον κωδικό στον διακομιστή αναμετάδοσης %@.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Δεν βρέθηκαν εκδόσεις για αναπαραγωγή. Παίζουν μόνο ροές με σύνδεσμο: χρησιμοποίησε debrid ή Usenet.";
 "No results for “%@”." = "Κανένα αποτέλεσμα για «%@».";
+"No usenet server could be reached" = "Δεν ήταν δυνατή η πρόσβαση σε κανέναν διακομιστή usenet";
 "No version of %@ plays here." = "Καμία έκδοση του %@ δεν μπορεί να αναπαραχθεί εδώ.";
 "None" = "Κανένα";
 "Normal" = "Κανονική";
@@ -284,6 +287,7 @@
 "Play straight away" = "Άμεση αναπαραγωγή";
 "Play the first version when none matches" = "Αναπαραγωγή της πρώτης έκδοσης αν δεν ταιριάζει καμία";
 "Play the next episode automatically" = "Αυτόματη αναπαραγωγή του επόμενου επεισοδίου";
+"Play usenet versions" = "Αναπαραγωγή εκδόσεων usenet";
 "Playback" = "Αναπαραγωγή";
 "Player" = "Προβολή";
 "Playing" = "Γίνεται αναπαραγωγή";
@@ -393,6 +397,7 @@
 "Start page" = "Αρχική σελίδα";
 "Stereo" = "Στερεοφωνικός ήχος";
 "Stop" = "Διακοπή";
+"Streaming on this device" = "Ροή σε αυτή τη συσκευή";
 "Strong" = "Έντονο";
 "Subtitle language" = "Γλώσσα υποτίτλων";
 "Subtitle style" = "Στυλ υποτίτλων";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "Το ίδιο στυλ με της εφαρμογής web, σε κάθε συσκευή όπου συνδέεσαι.";
 "The server refused this." = "Ο διακομιστής το απέρριψε.";
 "The server sent something unexpected." = "Ο διακομιστής έστειλε κάτι απροσδόκητο.";
+"The stream was closed" = "Η ροή έκλεισε";
+"The usenet servers refused the sign-in" = "Οι διακομιστές usenet απέρριψαν τη σύνδεση";
 "Theme" = "Θέμα";
 "Thick" = "Παχύ";
 "Thin" = "Λεπτό";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "Έτσι θα εμφανίζονται οι υπότιτλοι.";
 "This trailer didn't load." = "Αυτό το τρέιλερ δεν φορτώθηκε.";
 "This version didn't play" = "Αυτή η έκδοση δεν αναπαράχθηκε";
+"This version didn't start." = "Αυτή η έκδοση δεν ξεκίνησε.";
 "This version has no address to play." = "Αυτή η έκδοση δεν έχει διεύθυνση για αναπαραγωγή.";
 "This version has one audio track." = "Αυτή η έκδοση έχει ένα κομμάτι ήχου.";
 "Time format" = "Μορφή ώρας";

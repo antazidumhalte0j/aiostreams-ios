@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Onaylandı. Diğer cihaz giriş yapıyor.";
 "Approving…" = "Onaylanıyor…";
 "Are you still watching?" = "Hâlâ izliyor musun?";
+"Articles the file can't play without are missing" = "Dosyanın oynatılması için gereken makaleler eksik";
 "Ask if you are still watching" = "Hâlâ izlenip izlenmediğini sor";
 "Ask when the app opens" = "Uygulama açıldığı zaman sor";
 "At the credits" = "Jenerikte";
@@ -196,6 +197,7 @@
 "Light grey" = "Açık gri";
 "Liquid glass" = "Sıvı cam";
 "List only my languages" = "Yalnızca dillerimi listele";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Bu cihazın usenet'ten kendisinin indirdiği sürümleri, yapılandırmanızın belirttiği sunuculardan listeler. Bağlantıları her sunucunun sınırına sayılır.";
 "Live" = "Canlı";
 "Live TV" = "Canlı TV";
 "Look and feel" = "Görünüm";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "%@ üzerinde bu koda sahip bir birlikte izleme oturumu yok.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Oynatılabilir sürüm bulunamadı. Yalnızca bağlantısı olan yayınlar oynatılır: debrid veya Usenet kullan.";
 "No results for “%@”." = "“%@” için sonuç yok.";
+"No usenet server could be reached" = "Hiçbir usenet sunucusuna ulaşılamadı";
 "No version of %@ plays here." = "%@ için hiçbir sürüm burada oynatılamıyor.";
 "None" = "Yok";
 "Normal" = "Normal";
@@ -284,6 +287,7 @@
 "Play straight away" = "Hemen oynat";
 "Play the first version when none matches" = "Eşleşme yoksa ilk sürümü oynat";
 "Play the next episode automatically" = "Sonraki bölümü otomatik oynat";
+"Play usenet versions" = "Usenet sürümlerini oynat";
 "Playback" = "Oynatma";
 "Player" = "Oynatıcı";
 "Playing" = "Oynatılıyor";
@@ -393,6 +397,7 @@
 "Start page" = "Başlangıç sayfası";
 "Stereo" = "Stereo";
 "Stop" = "Dur";
+"Streaming on this device" = "Bu cihazda akış";
 "Strong" = "Güçlü";
 "Subtitle language" = "Altyazı dili";
 "Subtitle style" = "Altyazı stili";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "Web uygulamasındakiyle aynı stil, giriş yaptığın her cihazda.";
 "The server refused this." = "Sunucu bunu reddetti.";
 "The server sent something unexpected." = "Sunucu beklenmedik bir şey gönderdi.";
+"The stream was closed" = "Akış kapatıldı";
+"The usenet servers refused the sign-in" = "Usenet sunucuları oturum açmayı reddetti";
 "Theme" = "Tema";
 "Thick" = "Kalın";
 "Thin" = "İnce";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "Altyazılar böyle görünecek.";
 "This trailer didn't load." = "Bu fragman yüklenemedi.";
 "This version didn't play" = "Bu sürüm oynatılamadı";
+"This version didn't start." = "Bu sürüm başlamadı.";
 "This version has no address to play." = "Bu sürümün oynatılacak bir adresi yok.";
 "This version has one audio track." = "Bu sürümün tek bir ses parçası var.";
 "Time format" = "Saat biçimi";

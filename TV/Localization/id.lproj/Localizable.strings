@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Disetujui. Perangkat lain sedang masuk.";
 "Approving…" = "Menyetujui…";
 "Are you still watching?" = "Apakah Anda masih menonton?";
+"Articles the file can't play without are missing" = "Artikel yang dibutuhkan agar file dapat diputar hilang";
 "Ask if you are still watching" = "Tanyakan apakah Anda masih menonton";
 "Ask when the app opens" = "Tanyakan saat aplikasi dibuka";
 "At the credits" = "Saat kredit";
@@ -196,6 +197,7 @@
 "Light grey" = "Abu-abu muda";
 "Liquid glass" = "Kaca cair";
 "List only my languages" = "Tampilkan hanya bahasa saya";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Menampilkan versi yang diunduh perangkat ini sendiri dari usenet, dari server yang disebut konfigurasi Anda. Koneksinya dihitung dalam batas setiap server.";
 "Live" = "Siaran langsung";
 "Live TV" = "Siaran TV langsung";
 "Look and feel" = "Tampilan";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "Tidak ada sesi nonton bersama dengan kode tersebut di %@.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Tidak ada versi yang dapat diputar. Hanya stream dengan tautan yang dapat diputar: gunakan debrid atau Usenet.";
 "No results for “%@”." = "Tidak ada hasil untuk “%@”.";
+"No usenet server could be reached" = "Tidak ada server usenet yang dapat dihubungi";
 "No version of %@ plays here." = "Tidak ada versi %@ yang dapat diputar di sini.";
 "None" = "Tidak ada";
 "Normal" = "Normal";
@@ -284,6 +287,7 @@
 "Play straight away" = "Langsung putar";
 "Play the first version when none matches" = "Putar versi pertama jika tidak ada yang cocok";
 "Play the next episode automatically" = "Putar episode berikutnya secara otomatis";
+"Play usenet versions" = "Putar versi usenet";
 "Playback" = "Pemutaran";
 "Player" = "Pemutar";
 "Playing" = "Sedang diputar";
@@ -393,6 +397,7 @@
 "Start page" = "Halaman awal";
 "Stereo" = "Stereo";
 "Stop" = "Hentikan";
+"Streaming on this device" = "Streaming di perangkat ini";
 "Strong" = "Kuat";
 "Subtitle language" = "Bahasa subtitel";
 "Subtitle style" = "Gaya subtitel";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "Gaya yang sama dengan aplikasi web, di setiap perangkat tempat kamu masuk.";
 "The server refused this." = "Server menolak ini.";
 "The server sent something unexpected." = "Server mengirim sesuatu yang tidak terduga.";
+"The stream was closed" = "Stream ditutup";
+"The usenet servers refused the sign-in" = "Server usenet menolak proses masuk";
 "Theme" = "Tema";
 "Thick" = "Tebal";
 "Thin" = "Tipis";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "Seperti inilah tampilan subtitel.";
 "This trailer didn't load." = "Cuplikan ini gagal dimuat.";
 "This version didn't play" = "Versi ini tidak dapat diputar";
+"This version didn't start." = "Versi ini tidak dimulai.";
 "This version has no address to play." = "Versi ini tidak punya alamat untuk diputar.";
 "This version has one audio track." = "Versi ini punya satu trek audio.";
 "Time format" = "Format waktu";

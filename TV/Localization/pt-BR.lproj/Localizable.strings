@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "Aprovado. O outro dispositivo está entrando.";
 "Approving…" = "Aprovando…";
 "Are you still watching?" = "Você ainda está assistindo?";
+"Articles the file can't play without are missing" = "Faltam artigos essenciais para reproduzir o arquivo";
 "Ask if you are still watching" = "Perguntar se você ainda está assistindo";
 "Ask when the app opens" = "Perguntar ao abrir o aplicativo";
 "At the credits" = "Nos créditos";
@@ -73,7 +74,7 @@
 "Background from artwork" = "Fundo com imagem do título";
 "Below zero plays the sound earlier, as for wireless headphones that lag behind the picture." = "Valores negativos antecipam o áudio, ideal para fones sem fio cujo som atrasa em relação à imagem.";
 "Binaural for headphones" = "Binaural para fones de ouvido";
-"Bitrate" = "Taxa de bits";
+"Bitrate" = "Bitrate";
 "Black" = "Preto";
 "Blue" = "Azul";
 "Blur episodes you haven't started" = "Desfocar episódios que você ainda não começou";
@@ -196,6 +197,7 @@
 "Light grey" = "Cinza-claro";
 "Liquid glass" = "Vidro líquido";
 "List only my languages" = "Mostrar apenas meus idiomas";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Lista versões que este dispositivo baixa diretamente da Usenet pelos servidores configurados. Suas conexões contam para o limite de cada servidor.";
 "Live" = "Ao vivo";
 "Live TV" = "TV ao vivo";
 "Look and feel" = "Aparência e interação";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "Nenhuma sessão em grupo possui esse código em %@.";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Nenhuma versão reproduzível encontrada. Só streams com link são reproduzidos: use debrid ou Usenet.";
 "No results for “%@”." = "Nenhum resultado para “%@”.";
+"No usenet server could be reached" = "Não foi possível conectar a nenhum servidor Usenet";
 "No version of %@ plays here." = "Não é possível reproduzir nenhuma versão de %@ aqui.";
 "None" = "Nenhum";
 "Normal" = "Normal";
@@ -284,6 +287,7 @@
 "Play straight away" = "Reproduzir diretamente";
 "Play the first version when none matches" = "Reproduzir a primeira versão quando nenhuma corresponder à atual";
 "Play the next episode automatically" = "Reproduzir o próximo episódio automaticamente";
+"Play usenet versions" = "Reproduzir versões de usenet";
 "Playback" = "Reprodução";
 "Player" = "Reprodutor";
 "Playing" = "Assistindo agora";
@@ -393,6 +397,7 @@
 "Start page" = "Página inicial";
 "Stereo" = "Estéreo";
 "Stop" = "Parar";
+"Streaming on this device" = "Streaming neste dispositivo";
 "Strong" = "Forte";
 "Subtitle language" = "Idioma das legendas";
 "Subtitle style" = "Estilo das legendas";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "O mesmo estilo do app web, em todos os dispositivos em que você entrar.";
 "The server refused this." = "O servidor recusou isso.";
 "The server sent something unexpected." = "O servidor enviou algo inesperado.";
+"The stream was closed" = "O stream foi fechado";
+"The usenet servers refused the sign-in" = "Os servidores de usenet recusaram o login";
 "Theme" = "Tema";
 "Thick" = "Grosso";
 "Thin" = "Fino";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "É assim que as legendas serão exibidas.";
 "This trailer didn't load." = "Este trailer não carregou.";
 "This version didn't play" = "Esta versão não foi reproduzida";
+"This version didn't start." = "Esta versão não começou.";
 "This version has no address to play." = "Esta versão não tem um endereço para reproduzir.";
 "This version has one audio track." = "Esta versão tem uma faixa de áudio.";
 "Time format" = "Formato de hora";

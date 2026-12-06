@@ -253,7 +253,12 @@ final class PlayerModel: ObservableObject {
         // A reader made for a source loaded before reads that source, not this one.
         if let frames { Task { await frames.shutdown() } }
         frames = nil
-        guard var url = client.streamURL(itemId: request.item.id, source: request.source) else {
+        // A usenet release is read through the engine's loopback address, opened first.
+        if request.source.aiostreams?.usenet != nil, engineURL == nil {
+            openThroughEngine()
+            return
+        }
+        guard var url = engineURL ?? client.streamURL(itemId: request.item.id, source: request.source) else {
             failure = L("This version has no address to play.")
             return
         }
@@ -379,6 +384,35 @@ final class PlayerModel: ObservableObject {
             } catch is CancellationError {
             } catch {
                 AppLog.warn("player", "load failed: \(error)")
+                self.failure = error.localizedDescription
+            }
+        }
+    }
+
+    /// The engine's stream of this version's usenet release, closed when the player stops.
+    private var engineStream: String?
+    private var engineURL: URL?
+
+    private func openThroughEngine() {
+        guard EngineHost.available else {
+            failure = L("This version has no address to play.")
+            return
+        }
+        loadTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let opened = try await EngineStreams.shared.open(self.request.source, itemId: self.request.item.id, client: self.client)
+                guard !self.stopped, !Task.isCancelled else {
+                    EngineStreams.shared.close(opened.id)
+                    return
+                }
+                self.engineStream = opened.id
+                self.engineURL = opened.url
+                self.loadTask = nil
+                self.start()
+            } catch is CancellationError {
+            } catch {
+                AppLog.warn("player", "usenet stream didn't open: \(error.localizedDescription)")
                 self.failure = error.localizedDescription
             }
         }
@@ -1051,6 +1085,8 @@ final class PlayerModel: ObservableObject {
         party = nil
         progressTimer?.invalidate()
         loadTask?.cancel()
+        if let engineStream { EngineStreams.shared.close(engineStream) }
+        engineStream = nil
         if reported {
             let payload = body()
             let client = client

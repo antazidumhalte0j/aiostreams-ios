@@ -4,8 +4,9 @@ import AIOStreamsEngine
 #endif
 
 /// AIOStreams' torrent and usenet engine (native/engine), run inside the app as upstream's
-/// Android and desktop apps run it: the page's stream messages go to it as JSON, and it answers
-/// with loopback addresses for the player, which plays them like any other stream.
+/// Android and desktop apps run it: stream messages go to it as JSON (the page's on iPhone, the
+/// app's own on Apple TV), and it answers with loopback addresses for the player, which plays
+/// them like any other stream.
 @MainActor
 final class EngineHost {
     static let shared = EngineHost()
@@ -24,7 +25,7 @@ final class EngineHost {
         type.hasPrefix("stream-") || type.hasPrefix("engine-") || type == "torrent-scrape"
     }
 
-    /// Where its answers go: the page, through the bridge, as JSON text.
+    /// Where its answers go, as JSON text: the page through the bridge, or the Apple TV's streams.
     var send: (String) -> Void = { _ in }
 
     private var started = false
@@ -39,7 +40,7 @@ final class EngineHost {
         #endif
     }
 
-    /// A page message, as the page sent it.
+    /// A message for it, as JSON.
     func receive(_ json: String) {
         #if canImport(AIOStreamsEngine)
         guard start() else { return }
@@ -49,8 +50,17 @@ final class EngineHost {
         #endif
     }
 
+    /// Its memory, peers and upload follow the device (the engine's `Phone` and `Tv` profiles).
+    private nonisolated static var profile: String {
+        #if os(tvOS)
+        "tv"
+        #else
+        "phone"
+        #endif
+    }
+
     #if canImport(AIOStreamsEngine)
-    /// Starts it on the page's first message for it; its engines start with their first stream.
+    /// Starts it on the first message for it; its engines start with their first stream.
     private func start() -> Bool {
         if started { return true }
         // Its state (what torrents it has seen, how they played) and its disk cache, which the
@@ -60,7 +70,7 @@ final class EngineHost {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let context = Unmanaged.passUnretained(self).toOpaque()
         started = dir.path.withCString { path in
-            aio_engine_start(path, "phone", { context, json in
+            aio_engine_start(path, Self.profile, { context, json in
                 guard let context, let json else { return }
                 let text = String(cString: json)
                 let host = Unmanaged<EngineHost>.fromOpaque(context).takeUnretainedValue()

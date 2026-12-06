@@ -232,6 +232,16 @@ struct SourceExtension: Decodable, Hashable {
     var size: Int64?
     var releaseGroup: String?
     var resolution: String?
+    /// A usenet release this device streams itself, through AIOStreams' engine (EngineStreams),
+    /// from the usenet servers the configuration names. Listed only when the request says
+    /// `EnableUsenet`.
+    var usenet: UsenetRelease?
+}
+
+struct UsenetRelease: Decodable, Hashable {
+    var nzbUrl: String
+    /// `nntps://user:password@host:port/connections` for each server.
+    var servers: [String]
 }
 
 /// A stretch of a title the server knows: an intro, recap, credits, preview or ad (Jellyfin's
@@ -619,7 +629,22 @@ struct JellyfinClient: Sendable {
         // version opens without waiting for them; `addonSubtitles` asks for them.
         if !addonSubtitles { body["SkipSubtitles"] = true }
         if refresh { body["Refresh"] = true }
+        // Usenet versions, which the app's own engine streams, as the web app asks for them where
+        // its host has one (playback-info.ts).
+        if EngineStreams.usenet { body["EnableUsenet"] = true }
         return try await post("/Items/\(itemId)/PlaybackInfo", ["userId": userId], body: body)
+    }
+
+    /// Which of a release's files plays, as the server picks it for the episode or film; nil
+    /// leaves it to the caller (the web app's `chooseFile`).
+    func chooseFile(itemId: String, sourceId: String, files: [(name: String, size: Int64)]) async -> Int? {
+        struct Answer: Decodable { var index: Int? }
+        let body: [String: Any] = [
+            "MediaSourceId": sourceId,
+            "Files": files.map { ["Name": $0.name, "Size": $0.size] },
+        ]
+        let answer: Answer? = try? await post("/Items/\(itemId)/ChooseFile", body: body)
+        return answer?.index
     }
 
     /// The version's own address where it has one, which outlives this session; the stream route otherwise.

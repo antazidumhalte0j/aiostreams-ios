@@ -52,6 +52,7 @@
 "Approved. The other device is signing in." = "已批准。另一台设备正在登录。";
 "Approving…" = "正在批准…";
 "Are you still watching?" = "你还在观看吗？";
+"Articles the file can't play without are missing" = "缺少文件播放所必需的文章";
 "Ask if you are still watching" = "询问是否仍在观看";
 "Ask when the app opens" = "应用打开时询问";
 "At the credits" = "片尾时";
@@ -196,6 +197,7 @@
 "Light grey" = "浅灰";
 "Liquid glass" = "液态玻璃";
 "List only my languages" = "仅列出我的语言";
+"Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "列出此设备自行从 Usenet 下载的版本，来自你的配置所列的服务器。其连接计入每个服务器的连接上限。";
 "Live" = "直播";
 "Live TV" = "电视直播";
 "Look and feel" = "外观";
@@ -238,6 +240,7 @@
 "No party has that code on %@." = "%@ 上没有使用此代码的房间。";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "没有找到可播放的版本。只有带链接的流才能播放：请使用 debrid 或 Usenet。";
 "No results for “%@”." = "没有找到“%@”的结果。";
+"No usenet server could be reached" = "无法连接任何 Usenet 服务器";
 "No version of %@ plays here." = "此处无法播放《%@》的任何版本。";
 "None" = "无";
 "Normal" = "普通";
@@ -284,6 +287,7 @@
 "Play straight away" = "立即播放";
 "Play the first version when none matches" = "没有匹配项时播放第一个版本";
 "Play the next episode automatically" = "自动播放下一集";
+"Play usenet versions" = "播放 Usenet 版本";
 "Playback" = "播放";
 "Player" = "播放器";
 "Playing" = "正在播放";
@@ -393,6 +397,7 @@
 "Start page" = "启动页面";
 "Stereo" = "立体声";
 "Stop" = "停止";
+"Streaming on this device" = "在此设备上串流";
 "Strong" = "浓";
 "Subtitle language" = "字幕语言";
 "Subtitle style" = "字幕样式";
@@ -428,6 +433,8 @@
 "The same style as the web app's, on every device you sign in to." = "与网页应用相同的样式，在你登录的每台设备上生效。";
 "The server refused this." = "服务器拒绝了此请求。";
 "The server sent something unexpected." = "服务器返回了意外的内容。";
+"The stream was closed" = "串流已关闭";
+"The usenet servers refused the sign-in" = "Usenet 服务器拒绝了登录";
 "Theme" = "主题";
 "Thick" = "粗";
 "Thin" = "细";
@@ -435,6 +442,7 @@
 "This is how subtitles will look." = "字幕将显示为此效果。";
 "This trailer didn't load." = "此预告片加载失败。";
 "This version didn't play" = "此版本无法播放";
+"This version didn't start." = "此版本未能开始播放。";
 "This version has no address to play." = "此版本没有可播放的地址。";
 "This version has one audio track." = "此版本只有一条音轨。";
 "Time format" = "时间格式";
