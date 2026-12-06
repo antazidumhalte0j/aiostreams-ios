@@ -18,6 +18,8 @@ for target in "${targets[@]}"; do
   cargo build --locked --release --manifest-path "$crate/Cargo.toml" --target "$target"
 done
 
+# The headers sit in a folder named after the module: Xcode copies every xcframework's headers
+# into one include folder, where a module.modulemap at the top would clash with LibDovi's.
 rm -rf "$out"
 mkdir -p "$here/build"
 xcodebuild -create-xcframework \
