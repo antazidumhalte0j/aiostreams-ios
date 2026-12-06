@@ -57,21 +57,26 @@ final class EngineStreams {
         ])
         AppLog.info("engine", "opening usenet stream \(id)")
         do {
-            let url = try await withTaskCancellationHandler {
-                try await withCheckedThrowingContinuation { continuation in
-                    if Task.isCancelled {
-                        continuation.resume(throwing: CancellationError())
-                    } else {
-                        waiting[id] = continuation
-                    }
-                }
-            } onCancel: {
-                Task { @MainActor [weak self] in self?.settle(id, .failure(CancellationError())) }
-            }
+            let url: URL = try await withTaskCancellationHandler(operation: {
+                try await self.ready(id)
+            }, onCancel: {
+                Task { @MainActor in EngineStreams.shared.settle(id, .failure(CancellationError())) }
+            })
             return (id, url)
         } catch {
             close(id)
             throw error
+        }
+    }
+
+    /// The stream's address once the engine has it.
+    private func ready(_ id: String) async throws -> URL {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
+            if Task.isCancelled {
+                continuation.resume(throwing: CancellationError())
+            } else {
+                waiting[id] = continuation
+            }
         }
     }
 
