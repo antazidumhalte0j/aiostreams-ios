@@ -273,7 +273,7 @@ index e54e44d1..c213dedf 100644
          />
          {artBackground.length > 0 && surface !== 'solid' && (
 diff --git a/packages/web/src/components/shell/glass-surface.tsx b/packages/web/src/components/shell/glass-surface.tsx
-index 577cebac..77ebb73a 100644
+index 577cebac..2a19a785 100644
 --- a/packages/web/src/components/shell/glass-surface.tsx
 +++ b/packages/web/src/components/shell/glass-surface.tsx
 @@ -1,5 +1,6 @@
@@ -297,7 +297,28 @@ index 577cebac..77ebb73a 100644
  interface Lens {
    start: string;
    end: string;
-@@ -141,6 +149,7 @@ export function GlassSurface({
+@@ -129,6 +137,20 @@ interface Shape {
+ const sameShape = (a: Shape, b: Shape) =>
+   a.width === b.width && a.height === b.height && a.radius === b.radius;
+ 
++/**
++ * Liquid glass where nothing behind can bend: clear, the page barely softened
++ * and a touch darker so labels stay readable, with no frost or grain.
++ */
++const CLEAR_GLASS: React.CSSProperties = {
++  backdropFilter: 'blur(1.5px) saturate(1.7) brightness(0.88)',
++  WebkitBackdropFilter: 'blur(1.5px) saturate(1.7) brightness(0.88)',
++  backgroundColor: 'rgb(255 255 255 / 0.03)',
++  backgroundImage:
++    'linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 45%)',
++  // Labels over a bright picture, as the system's own glass keeps them legible.
++  textShadow: '0 1px 3px rgb(0 0 0 / 0.55)',
++};
++
+ /**
+  * What a navigation bar sits on: the app's own background, or glass, frosted
+  * or with a bending rim where set and drawable.
+@@ -141,6 +163,7 @@ export function GlassSurface({
  }: React.HTMLAttributes<HTMLDivElement>) {
    const [look] = useSetting(settings.theme.glassSurface);
    const liquid = look === 'liquid' && canRefract;
@@ -305,7 +326,7 @@ index 577cebac..77ebb73a 100644
    const ref = React.useRef<HTMLDivElement>(null);
    const [shape, setShape] = React.useState<Shape>();
    const id = `lens-${React.useId().replace(/[^\w-]/g, '')}`;
-@@ -178,10 +187,16 @@ export function GlassSurface({
+@@ -178,10 +201,16 @@ export function GlassSurface({
    return (
      <div
        ref={ref}
@@ -319,7 +340,7 @@ index 577cebac..77ebb73a 100644
 +        map
 +          ? { ...style, backdropFilter: `blur(2px) url(#${id})` }
 +          : rimOnly
-+            ? { ...style, backdropFilter: 'blur(6px) saturate(1.8)' }
++            ? { ...style, ...CLEAR_GLASS }
 +            : style
        }
        {...props}
