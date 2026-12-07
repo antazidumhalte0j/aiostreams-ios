@@ -246,7 +246,7 @@ index 15b81ad2..78a73050 100644
            side="right"
            label={t`Only on Wi-Fi`}
 diff --git a/packages/web/src/app/settings/theme.tsx b/packages/web/src/app/settings/theme.tsx
-index e54e44d1..c213dedf 100644
+index ef07f67d..98f163eb 100644
 --- a/packages/web/src/app/settings/theme.tsx
 +++ b/packages/web/src/app/settings/theme.tsx
 @@ -22,7 +22,7 @@ import {
@@ -258,7 +258,7 @@ index e54e44d1..c213dedf 100644
  import { useServerInfo } from '@/lib/jellyfin/server-info';
  import { currentHost } from '@/lib/hosts';
  import { focusOn, keyboardFocus } from '@/lib/input';
-@@ -190,11 +190,11 @@ export function ThemeSection() {
+@@ -191,11 +191,11 @@ export function ThemeSection() {
            options={[
              { value: 'solid', label: t`Solid` },
              { value: 'frosted', label: t`Frosted glass` },
@@ -1043,10 +1043,10 @@ index a44eb510..6cfe8d10 100644
        this.seekStartedAt = null;
      }
 diff --git a/packages/web/src/lib/settings/index.ts b/packages/web/src/lib/settings/index.ts
-index 3b969c66..10d54738 100644
+index 937b14dc..f8a9b409 100644
 --- a/packages/web/src/lib/settings/index.ts
 +++ b/packages/web/src/lib/settings/index.ts
-@@ -803,6 +803,8 @@ export const settings = {
+@@ -851,6 +851,8 @@ export const settings = {
        undefined,
        ['aiostreams-app-night-mode']
      ),
@@ -1116,10 +1116,10 @@ index a8dabc65..e2b5df26 100644
 +msgid "iOS app"
 +msgstr "Εφαρμογή iOS"
 diff --git a/packages/web/src/locales/en-GB.po b/packages/web/src/locales/en-GB.po
-index 8744807f..9885e00e 100644
+index d79b2c84..4dea0169 100644
 --- a/packages/web/src/locales/en-GB.po
 +++ b/packages/web/src/locales/en-GB.po
-@@ -6463,3 +6463,15 @@ msgstr "Your watch history and totals."
+@@ -6610,3 +6610,15 @@ msgstr "Your watch history and totals."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr "YouTube video"
