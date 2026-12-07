@@ -236,6 +236,16 @@ struct SourceExtension: Decodable, Hashable {
     /// from the usenet servers the configuration names. Listed only when the request says
     /// `EnableUsenet`.
     var usenet: UsenetRelease?
+    /// A torrent this device streams itself from its peers, listed only when the request says
+    /// `EnableTorrents`.
+    var torrent: TorrentRelease?
+}
+
+struct TorrentRelease: Decodable, Hashable {
+    var infoHash: String
+    var fileIdx: Int?
+    /// Trackers and other places peers are found, besides the DHT.
+    var sources: [String]?
 }
 
 struct UsenetRelease: Decodable, Hashable {
@@ -629,9 +639,10 @@ struct JellyfinClient: Sendable {
         // version opens without waiting for them; `addonSubtitles` asks for them.
         if !addonSubtitles { body["SkipSubtitles"] = true }
         if refresh { body["Refresh"] = true }
-        // Usenet versions, which the app's own engine streams, as the web app asks for them where
-        // its host has one (playback-info.ts).
+        // Usenet and torrent versions, which the app's own engine streams, as the web app asks for
+        // them where its host has one (playback-info.ts).
         if EngineStreams.usenet { body["EnableUsenet"] = true }
+        if EngineStreams.torrents { body["EnableTorrents"] = true }
         return try await post("/Items/\(itemId)/PlaybackInfo", ["userId": userId], body: body)
     }
 

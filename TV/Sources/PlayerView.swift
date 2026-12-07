@@ -253,8 +253,8 @@ final class PlayerModel: ObservableObject {
         // A reader made for a source loaded before reads that source, not this one.
         if let frames { Task { await frames.shutdown() } }
         frames = nil
-        // A usenet release is read through the engine's loopback address, opened first.
-        if request.source.aiostreams?.usenet != nil, engineURL == nil {
+        // A usenet release or a torrent is read through the engine's loopback address, opened first.
+        if request.source.aiostreams?.usenet != nil || request.source.aiostreams?.torrent != nil, engineURL == nil {
             openThroughEngine()
             return
         }
@@ -389,7 +389,7 @@ final class PlayerModel: ObservableObject {
         }
     }
 
-    /// The engine's stream of this version's usenet release, closed when the player stops.
+    /// The engine's stream of this version's usenet release or torrent, closed when the player stops.
     private var engineStream: String?
     private var engineURL: URL?
 
@@ -401,7 +401,9 @@ final class PlayerModel: ObservableObject {
         loadTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let opened = try await EngineStreams.shared.open(self.request.source, itemId: self.request.item.id, client: self.client)
+                let opened = try await EngineStreams.shared.open(self.request.source, itemId: self.request.item.id, client: self.client) { [weak self] in
+                    self?.reloadFromEngine()
+                }
                 guard !self.stopped, !Task.isCancelled else {
                     EngineStreams.shared.close(opened.id)
                     return
@@ -412,10 +414,20 @@ final class PlayerModel: ObservableObject {
                 self.start()
             } catch is CancellationError {
             } catch {
-                AppLog.warn("player", "usenet stream didn't open: \(error.localizedDescription)")
+                AppLog.warn("player", "engine stream didn't open: \(error.localizedDescription)")
                 self.failure = error.localizedDescription
             }
         }
+    }
+
+    /// Bytes the engine already gave the player were wrong (a torrent piece that failed its check):
+    /// the stream is read again from where it is, as the web player does.
+    private func reloadFromEngine() {
+        guard !stopped, engineURL != nil else { return }
+        reopenAt = position
+        loadTask?.cancel()
+        loadTask = nil
+        start()
     }
 
     /// The segments and the next episode, alongside the load.

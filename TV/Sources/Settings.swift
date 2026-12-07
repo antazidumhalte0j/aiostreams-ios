@@ -184,6 +184,18 @@ final class Preferences: ObservableObject {
     @Published var losslessAudio: Bool = UserDefaults.standard.bool(forKey: "audio.lossless") {
         didSet { UserDefaults.standard.set(losslessAudio, forKey: "audio.lossless") }
     }
+    static let torrentsKey = "engine.torrents"
+    static let uploadKey = "engine.upload"
+    /// Torrent versions, streamed from their peers. Off until turned on, as the web app's: joining a
+    /// torrent shows this device's address to everyone in it.
+    @Published var torrents: Bool = UserDefaults.standard.bool(forKey: Preferences.torrentsKey) {
+        didSet { UserDefaults.standard.set(torrents, forKey: Preferences.torrentsKey) }
+    }
+    /// Bytes a second sent to peers while a torrent plays; -1 has no limit. None on a TV by default,
+    /// as the web app's.
+    @Published var torrentUpload: Int = UserDefaults.standard.object(forKey: Preferences.uploadKey) as? Int ?? 0 {
+        didSet { UserDefaults.standard.set(torrentUpload, forKey: Preferences.uploadKey) }
+    }
     static let usenetKey = "engine.usenet"
     /// Usenet versions, which this Apple TV streams itself through AIOStreams' engine (EngineStreams).
     /// On by default, as the web app's setting is.
@@ -465,6 +477,8 @@ struct SettingsView: View {
     /// A newer release than this copy, which a sideloaded copy doesn't update to by itself.
     @State private var newer: String?
     @State private var approving = false
+    /// Turning on torrents first says what joining one means, as the web app asks.
+    @State private var askingTorrents = false
 
     @State private var page: SettingsPage
     @State private var donating = false
@@ -523,6 +537,12 @@ struct SettingsView: View {
                 .environmentObject(session)
                 .presentationBackground(.clear)
         }
+        .alert(L("Play torrent versions?"), isPresented: $askingTorrents) {
+            Button(L("Turn on")) { prefs.torrents = true }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("Playing a torrent version joins the torrent. Everyone else in it, including anyone watching it, can see this device's address, and the device uploads to them while it plays. Whether that's allowed depends on where you live. A VPN on your router keeps your address out of it."))
+        }
         .fullScreenCover(item: $chooser) { chooser in
             ChooserPanel(chooser: chooser) { self.chooser = nil }
                 .presentationBackground(.clear)
@@ -548,9 +568,22 @@ struct SettingsView: View {
                     ? L("Play starts the first version, and resuming goes back to the version you were watching. Hold select on a title and choose Choose a version to pick instead.")
                     : L("Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first."))
             }
-            // The web app's Streaming on this device card, with usenet alone: torrents aren't listed here.
+            // The web app's Streaming on this device card, without what a TV has no use for (its disk
+            // cache, incoming connections) or no way to enter (a WireGuard file).
             if EngineHost.available {
                 section(L("Streaming on this device"), note: L("Kept on this Apple TV.")) {
+                    row(L("Play torrent versions"), value: prefs.torrents ? L("On") : L("Off")) {
+                        if prefs.torrents { prefs.torrents = false } else { askingTorrents = true }
+                    }
+                    note(L("Lists versions that play straight from a torrent's peers."))
+                    if prefs.torrents {
+                        row(L("Upload while playing"), value: uploadName(prefs.torrentUpload)) {
+                            chooser = Chooser(title: L("Upload while playing"),
+                                              options: [0, 250_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000, -1].map { (uploadName($0), String($0)) },
+                                              current: String(prefs.torrentUpload)) { prefs.torrentUpload = Int($0) ?? 0 }
+                        }
+                        note(L("What other peers may download from this device each second, while a torrent is open."))
+                    }
                     row(L("Play usenet versions"), value: prefs.usenet ? L("On") : L("Off")) { prefs.usenet.toggle() }
                     note(L("Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit."))
                 }
@@ -1074,6 +1107,15 @@ struct SettingsView: View {
     }
 
     /// Help under the row before it, in the same card, with no line between.
+    /// An upload limit as the web app names it: Nothing, a rate, or No limit.
+    private func uploadName(_ bytes: Int) -> String {
+        if bytes < 0 { return L("No limit") }
+        if bytes == 0 { return L("Nothing") }
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .decimal
+        return formatter.string(fromByteCount: Int64(bytes)) + "/s"
+    }
+
     private func note(_ text: String) -> some View {
         Text(text)
             .font(Theme.font(Theme.sm))

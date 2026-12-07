@@ -82,6 +82,7 @@
 "Born %@" = "Né(e) le %@";
 "Browsing" = "Navigation";
 "Buffered" = "En mémoire tampon";
+"Bytes already played were wrong" = "Des octets déjà lus étaient erronés";
 "Calendar" = "Calendrier";
 "Can't reach the server" = "Impossible de joindre le serveur";
 "Cancel" = "Annuler";
@@ -197,6 +198,7 @@
 "Light grey" = "Gris clair";
 "Liquid glass" = "Verre liquide";
 "List only my languages" = "Lister uniquement mes langues";
+"Lists versions that play straight from a torrent's peers." = "Liste les versions lues directement depuis les pairs d'un torrent.";
 "Lists versions this device downloads from usenet itself, from the servers your setup names. Its connections count toward each server's limit." = "Liste les versions que cet appareil télécharge lui-même depuis usenet, depuis les serveurs de votre configuration. Ses connexions comptent dans la limite de chaque serveur.";
 "Live" = "En direct";
 "Live TV" = "TV en direct";
@@ -236,8 +238,12 @@
 "Night mode" = "Mode nuit";
 "No channels in this group." = "Pas de canaux dans ce groupe.";
 "No guide for this channel" = "Pas de guide pour cette chaîne";
+"No limit" = "Aucune limite";
 "No messages yet." = "Aucun message pour l'instant.";
 "No party has that code on %@." = "Aucune session ne porte ce code sur %@.";
+"No peer has the part being played" = "Aucun pair n'a la partie en cours de lecture";
+"No peer sent the torrent's details" = "Aucun pair n'a envoyé les détails du torrent";
+"No peers found" = "Aucun pair trouvé";
 "No playable versions found. Only streams with a link play: use debrid or Usenet." = "Aucune version lisible trouvée. Seuls les flux avec un lien sont lus : utilisez un débrideur ou Usenet.";
 "No results for “%@”." = "Aucun résultat pour « %@ ».";
 "No usenet server could be reached" = "Aucun serveur usenet n'a pu être joint";
@@ -245,6 +251,7 @@
 "None" = "Aucun";
 "Normal" = "Normal";
 "Not found on this server." = "Introuvable sur ce serveur.";
+"Nothing" = "Rien";
 "Nothing airs this month from your shows or watchlist." = "Rien n'est diffusé ce mois-ci parmi vos séries ou votre liste de suivi.";
 "Nothing here yet. Add catalogs to your configuration." = "Rien pour l'instant. Ajoutez des catalogues à votre configuration.";
 "Nothing in this library." = "Rien dans cette bibliothèque.";
@@ -287,10 +294,13 @@
 "Play straight away" = "Lire immédiatement";
 "Play the first version when none matches" = "Lire la première version si aucune ne correspond";
 "Play the next episode automatically" = "Lire automatiquement l'épisode suivant";
+"Play torrent versions" = "Lire les versions torrent";
+"Play torrent versions?" = "Lire les versions torrent ?";
 "Play usenet versions" = "Lire les versions usenet";
 "Playback" = "Lecture";
 "Player" = "Lecteur";
 "Playing" = "Lecture en cours";
+"Playing a torrent version joins the torrent. Everyone else in it, including anyone watching it, can see this device's address, and the device uploads to them while it plays. Whether that's allowed depends on where you live. A VPN on your router keeps your address out of it." = "Lire une version torrent fait rejoindre le torrent. Tous les autres participants, y compris ceux qui le surveillent, voient l'adresse de cet appareil, et l'appareil leur envoie des données pendant la lecture. Que ce soit autorisé dépend de l'endroit où vous vivez. Un VPN sur votre routeur tient votre adresse à l'écart.";
 "Playing in %@s" = "Lecture dans %@ s";
 "Playlist" = "Playlist";
 "Playlists" = "Playlists";
@@ -434,6 +444,7 @@
 "The server refused this." = "Le serveur a refusé.";
 "The server sent something unexpected." = "Le serveur a envoyé quelque chose d'inattendu.";
 "The stream was closed" = "Le flux a été fermé";
+"The torrent has no such file" = "Le torrent ne contient pas ce fichier";
 "The usenet servers refused the sign-in" = "Les serveurs usenet ont refusé la connexion";
 "Theme" = "Thème";
 "Thick" = "Épais";
@@ -463,11 +474,13 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos et DTS:X sont lus avec leurs canaux de hauteur, rendus pour vos enceintes et envoyés à votre ampli en Dolby MAT. Nécessite tvOS 26. DTS:X nécessite du 7.1.4 ou du 9.1.6.";
 "Try again" = "Réessayer";
 "Try starting the party again." = "Essayez de relancer la session.";
+"Turn on" = "Activer";
 "Unwatched" = "Non vu";
 "Up next" = "À suivre";
 "Up to %@, mixed together. Left empty, your first movie and show libraries are featured." = "Jusqu'à %@, mélangés. Laissé vide, vos premières bibliothèques de films et de séries sont mises en avant.";
 "Upcoming" = "Prochainement";
 "Update" = "Mise à jour";
+"Upload while playing" = "Envoi pendant la lecture";
 "Use the address from your configure page: Save & Install → Jellyfin apps → Connect. With a share alias it's short, like your-instance/jellyfin/u/alias." = "Utilisez l'adresse de votre page de configuration : Save & Install → Jellyfin apps → Connect. Avec un alias de partage, elle est courte, comme your-instance/jellyfin/u/alias.";
 "User" = "Utilisateur";
 "Version" = "Version";
@@ -483,6 +496,7 @@
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "Regardez avec des amis, chacun sur son appareil : ce que l'un lance, met en pause ou saute, tout le monde le fait.";
 "Watched" = "Vu";
 "Watching" = "Visionnage";
+"What other peers may download from this device each second, while a torrent is open." = "Ce que les autres pairs peuvent télécharger depuis cet appareil chaque seconde, tant qu'un torrent est ouvert.";
 "What the navigation, and glass panels over the artwork, sit on: the app's own colour, or glass that shows the page through it. Liquid glass also bends what's behind the navigation's edges, which costs more on a slow device." = "Ce sur quoi reposent la navigation et les panneaux en verre au-dessus de l’illustration : la couleur de l’app, ou un verre qui laisse voir la page. Le verre liquide courbe aussi ce qui se trouve derrière les bords de la navigation, ce qui coûte plus sur un appareil lent.";
 "What you watch shows here." = "Ce que vous regardez s'affiche ici.";
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Ce que vos haut-parleurs ou votre ampli prennent en charge. Le son surround supérieur est mixé vers le bas tout en préservant les dialogues.";
