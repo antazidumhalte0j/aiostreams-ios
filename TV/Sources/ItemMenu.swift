@@ -41,6 +41,8 @@ struct ItemMenu: ViewModifier {
     @State private var adding = false
     /// On the title's own page, where Open would lead nowhere.
     var onPage = false
+    /// A Next up episode, whose show can be dropped from there.
+    var offerDrop = false
 
     private var played: Bool { item.userData?.played == true }
 
@@ -121,6 +123,17 @@ struct ItemMenu: ViewModifier {
                     }
                 }
             }
+            // Dropping a show takes it off Next up for good, on a server that keeps it (a
+            // dislike, which a like undoes).
+            if offerDrop, session.features["dropped"] ?? 0 > 0, let seriesId = item.seriesId {
+                Button {
+                    act { client, userId in
+                        try await client.call("POST", "/UserItems/\(seriesId)/Rating", ["userId": userId, "Likes": "false"])
+                    }
+                } label: {
+                    Label(L("Drop show"), systemImage: "hand.thumbsdown")
+                }
+            }
             if favourite || item.type == "Movie" || item.isSeries {
                 Button {
                     act { client, userId in
@@ -187,8 +200,8 @@ struct ItemMenu: ViewModifier {
 }
 
 extension View {
-    func itemMenu(_ item: Item, onPage: Bool = false) -> some View {
-        modifier(ItemMenu(item: item, onPage: onPage))
+    func itemMenu(_ item: Item, onPage: Bool = false, offerDrop: Bool = false) -> some View {
+        modifier(ItemMenu(item: item, onPage: onPage, offerDrop: offerDrop))
     }
 
     /// Loads again when a menu changes what's watched or favourite.

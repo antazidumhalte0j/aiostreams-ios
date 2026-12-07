@@ -40,6 +40,7 @@ struct HomeView: View {
     @State private var hero: [Item] = []
     @State private var resume: [Item] = []
     @State private var nextUp: [Item] = []
+    private var nextUpIds: Set<String> { Set(nextUp.map(\.id)) }
     /// Episodes of shows you follow airing soon (Jellyfin's Shows/Upcoming), as the web app's row.
     @State private var upcoming: [Item] = []
     @Environment(\.openRoute) private var openRoute
@@ -89,14 +90,14 @@ struct HomeView: View {
                     Color.clear.frame(height: Theme.px(16))
                 }
                 // With "Merge continue watching and next up" on, one row holds both, as the web app's.
-                let merging = prefs.flag("mergeNextUp", false)
+                let merging = prefs.flag("mergeNextUp", true)
                 let continuing = merging ? mergeRows(resume, nextUp) : resume
                 if !continuing.isEmpty {
                     // Activity is in the rail, so the row needs no button of its own.
-                    WideRow(title: L("Continue watching"), items: continuing, play: play) { EmptyView() }
+                    WideRow(title: L("Continue watching"), items: continuing, nextUp: nextUpIds, play: play) { EmptyView() }
                 }
                 if !merging && !nextUp.isEmpty {
-                    WideRow(title: L("Next up"), items: nextUp, play: play) { EmptyView() }
+                    WideRow(title: L("Next up"), items: nextUp, nextUp: nextUpIds, play: play) { EmptyView() }
                 }
                 if !channels.isEmpty && prefs.liveTv == "home" {
                     LiveRow(channels: channels, airing: airing, play: playChannel) {
@@ -255,7 +256,7 @@ struct HomeView: View {
                                            progress: progress.flatMap { $0 > 0 ? $0 : nil })
             }
         }
-        let sections: [TopShelfStore.Section] = prefs.flag("mergeNextUp", false)
+        let sections: [TopShelfStore.Section] = prefs.flag("mergeNextUp", true)
             ? [.init(title: L("Continue watching"), entries: entries(mergeRows(resume, nextUp)))]
             : [.init(title: L("Continue watching"), entries: entries(resume)), .init(title: L("Next up"), entries: entries(nextUp))]
         TopShelfStore.save(.init(sections: sections))
@@ -290,7 +291,7 @@ struct HomeView: View {
         if let chosen, !(chosen.isEmpty && !(prefs.featured ?? []).isEmpty) {
             sources = chosen.map { source in
                 switch source {
-                case "resume": return prefs.flag("mergeNextUp", false) ? mergeRows(resume, nextUp) : resume
+                case "resume": return prefs.flag("mergeNextUp", true) ? mergeRows(resume, nextUp) : resume
                 case "next-up": return nextUp
                 default: return lists.first { "view:\($0.0.id)" == source }?.1 ?? []
                 }
@@ -596,6 +597,8 @@ struct WideRow<Action: View>: View {
     let items: [Item]
     /// Cards with the day each airs, and how long until then.
     var upcoming = false
+    /// Next up's episodes, whose menus offer to drop their show.
+    var nextUp: Set<String> = []
     let play: (Item) -> Void
     @ViewBuilder let action: () -> Action
 
@@ -611,7 +614,7 @@ struct WideRow<Action: View>: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Theme.px(16)) {
                     ForEach(items) { item in
-                        WideCard(item: item, upcoming: upcoming) { play(item) }
+                        WideCard(item: item, upcoming: upcoming, offerDrop: nextUp.contains(item.id)) { play(item) }
                     }
                 }
                 .pagePadding()
@@ -632,6 +635,8 @@ struct WideCard: View {
     let item: Item
     /// Not out yet: the air day over the still, and how long until it beside the name.
     var upcoming = false
+    /// Its menu offers Drop show, as Next up's episodes' do.
+    var offerDrop = false
     let action: () -> Void
 
     private var airs: Date? { upcoming ? parseDate(item.premiereDate) : nil }
@@ -674,7 +679,7 @@ struct WideCard: View {
             .buttonStyle(CardStyle())
             .focused($focused)
             .onChange(of: focused) { _, on in if on { cardFocused(item) } }
-            .itemMenu(item)
+            .itemMenu(item, offerDrop: offerDrop)
             VStack(alignment: .leading, spacing: Theme.px(2)) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.isEpisode ? (item.seriesName ?? "") : (item.name ?? ""))

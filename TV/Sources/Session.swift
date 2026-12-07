@@ -41,6 +41,8 @@ final class Session: ObservableObject {
     /// A plain Jellyfin server rather than AIOStreams, as the web app tells: its libraries sort and
     /// filter as asked, where an AIOStreams catalog keeps its own order.
     @Published private(set) var isStock = false
+    /// What the AIOStreams server offers, by the web app's feature names (`dropped`, `parties`…).
+    @Published private(set) var features: [String: Int] = [:]
     @Published private(set) var userName: String?
     /// Who's watching is asked before the pages show (Ask when the app opens).
     @Published private(set) var asking = false
@@ -83,6 +85,7 @@ final class Session: ObservableObject {
         guard let client else { return }
         if let info: PublicSystemInfo = try? await client.get("/System/Info/Public") {
             isStock = info.aiostreams == nil
+            features = info.aiostreams?.features ?? [:]
         }
     }
 
@@ -114,6 +117,7 @@ final class Session: ObservableObject {
         defaults.set(server.base, forKey: Keys.server)
         serverName = server.name
         isStock = false
+        features = [:]
         if client.token != nil, let user = server.userId {
             userId = user
             userName = server.userName

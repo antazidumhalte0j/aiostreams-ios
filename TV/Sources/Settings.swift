@@ -798,7 +798,7 @@ struct SettingsView: View {
                                  (L("Follows the selected card, compact"), "corner")])
                 synced(L("Hero turns every"), key: "heroSeconds", fallback: "9",
                        options: [5, 7, 9, 12, 15, 20, 30].map { (L("%ld seconds", $0), String($0)) })
-                toggle(L("Merge continue watching and next up"), key: "mergeNextUp", fallback: false)
+                toggle(L("Merge continue watching and next up"), key: "mergeNextUp", fallback: true)
                 if hasLiveTv {
                     synced(L("Live TV"), key: "liveTv", fallback: "home",
                            options: [(L("On home and in the navigation"), "home"), (L("In the navigation only"), "nav"),
