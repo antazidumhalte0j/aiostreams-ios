@@ -382,6 +382,8 @@ struct PublicSystemInfo: Decodable {
 /// relay it suggests otherwise.
 struct ServerExtension: Decodable {
     var features: [String: Int]?
+    /// The configuration's picture, which the server picker shows on its card.
+    var logo: String?
     var parties: Parties?
 
     struct Parties: Decodable {

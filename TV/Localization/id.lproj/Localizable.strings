@@ -28,6 +28,7 @@
 "Accent colour" = "Warna aksen";
 "Account" = "Akun";
 "Activity" = "Aktivitas";
+"Add a server" = "Tambah server";
 "Add favourite" = "Tambah favorit";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "Tambahkan judul ke daftar putar dari menunya: tahan tombol pilih pada judul dan pilih Tambahkan ke daftar putar.";
 "Add to playlist" = "Tambahkan ke daftar putar";
@@ -86,6 +87,7 @@
 "Calendar" = "Kalender";
 "Can't reach the server" = "Tidak dapat terhubung ke server";
 "Cancel" = "Batal";
+"Can’t reach" = "Tidak dapat terhubung";
 "Card previews" = "Pratinjau kartu";
 "Cast" = "Pemeran";
 "Casual" = "Santai";
@@ -96,6 +98,7 @@
 "Charcoal" = "Arang";
 "Chat" = "Obrolan";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "Pilih acara yang sedang tayang untuk menonton salurannya, atau acara sebelumnya bertanda ↺ untuk menontonnya dari awal. Memilih acara yang akan datang mengingatkanmu saat dimulai.";
+"Choose a server" = "Pilih server";
 "Choose a version" = "Pilih versi";
 "Close" = "Tutup";
 "Code" = "Kode";
@@ -167,6 +170,7 @@
 "Hidden" = "Disembunyikan";
 "Hidden, channels also leave search and favourites." = "Jika disembunyikan, saluran juga hilang dari pencarian dan favorit.";
 "High" = "Tinggi";
+"Hold Select on a server for its options." = "Tahan tombol pilih di server untuk melihat opsinya.";
 "Home" = "Beranda";
 "Home, posters, trailers and episodes" = "Beranda, poster, trailer, dan episode";
 "Home, search and catalogs" = "Beranda, pencarian, dan katalog";
@@ -326,9 +330,12 @@
 "Release date" = "Tanggal rilis";
 "Remember picks per show" = "Ingat pilihan untuk setiap serial";
 "Reminder" = "Pengingat";
+"Remove" = "Hapus";
+"Remove %@ from this device? You will need to add it and sign in again." = "Hapus %@ dari perangkat ini? Anda perlu menambahkannya dan masuk lagi.";
 "Remove favourite" = "Hapus favorit";
 "Remove from continue watching" = "Hapus dari Lanjutkan menonton";
 "Remove from playlist" = "Hapus dari daftar putar";
+"Remove server" = "Hapus server";
 "Report a problem" = "Laporkan masalah";
 "Request failed (%@)" = "Permintaan gagal (%@)";
 "Reset" = "Atur ulang";
@@ -371,7 +378,9 @@
 "Shuffle" = "Acak urutan";
 "Sign in" = "Masuk";
 "Sign out" = "Keluar";
+"Sign out of %@?" = "Keluar dari %@?";
 "Signed in as" = "Masuk sebagai";
+"Signed out" = "Berhasil keluar";
 "Signed out. Sign in again." = "Keluar. Masuk lagi.";
 "Signing in…" = "Masuk…";
 "Signs and songs" = "Teks di layar dan lagu";

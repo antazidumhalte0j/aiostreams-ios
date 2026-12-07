@@ -2,7 +2,32 @@ import Foundation
 import Security
 import SwiftUI
 
-/// The server this Apple TV signed in to, kept across launches; the token stays in the Keychain.
+/// A server this Apple TV has connected to, as the web app's standalone build keeps them
+/// (lib/jellyfin/servers.ts): each keeps its own sign-in, whose token is in the Keychain.
+struct SavedServer: Codable, Identifiable, Equatable {
+    var base: String
+    var name: String?
+    var logo: String?
+    var lastUsed: Date
+    var userId: String?
+    var userName: String?
+
+    var id: String { base }
+
+    /// The address without its scheme, as the picker's cards show it.
+    var address: String {
+        base.replacingOccurrences(of: #"^https?://"#, with: "", options: .regularExpression)
+    }
+
+    var title: String { name ?? URL(string: base)?.host ?? address }
+
+    var logoURL: URL? {
+        guard let logo, !logo.isEmpty, let base = URL(string: base) else { return nil }
+        return URL(string: logo, relativeTo: base)?.absoluteURL
+    }
+}
+
+/// The servers this Apple TV signed in to, kept across launches, and the one it's on.
 @MainActor
 final class Session: ObservableObject {
     enum Stage: Equatable {
@@ -19,6 +44,8 @@ final class Session: ObservableObject {
     @Published private(set) var userName: String?
     /// Who's watching is asked before the pages show (Ask when the app opens).
     @Published private(set) var asking = false
+    /// Every server connected to, the latest first.
+    @Published private(set) var servers: [SavedServer] = []
     private var leftAt: Date?
 
     /// Ask when the app opens, and when it's come back to after half an hour, as the web app's
@@ -33,23 +60,22 @@ final class Session: ObservableObject {
     private let defaults = UserDefaults.standard
 
     init() {
-        guard let saved = defaults.string(forKey: Keys.server), let base = URL(string: saved) else { return }
-        serverName = defaults.string(forKey: Keys.serverName)
-        var client = Self.makeClient(base)
-        if let token = Keychain.read(Keys.token), let user = defaults.string(forKey: Keys.userId) {
-            client.token = token
-            userId = user
-            userName = defaults.string(forKey: Keys.userName)
-            stage = .signedIn
-            asking = Self.askWho
-        } else {
-            stage = .needsSignIn
-        }
-        self.client = client
+        servers = Self.load()
+        migrate()
+        guard let current = defaults.string(forKey: Keys.server),
+              let server = servers.first(where: { $0.base == current }) else { return }
+        enter(server, asking: Self.askWho)
     }
 
     private static func makeClient(_ base: URL) -> JellyfinClient {
         JellyfinClient(base: base, token: nil, deviceId: AppInfo.deviceId, deviceName: AppInfo.deviceName)
+    }
+
+    static func client(for server: SavedServer) -> JellyfinClient? {
+        guard let base = URL(string: server.base) else { return nil }
+        var client = makeClient(base)
+        client.token = Keychain.read(Keys.token(server.base))
+        return client
     }
 
     /// Reads whether the server is AIOStreams or plain Jellyfin.
@@ -60,45 +86,87 @@ final class Session: ObservableObject {
         }
     }
 
-    /// Checks the address answers as this kind of server before keeping it.
+    /// Checks the address answers as this kind of server before keeping it, then goes to it:
+    /// signed in already where this Apple TV has been before.
     func connect(to address: String) async throws {
         guard let base = JellyfinClient.normalize(address) else {
             throw JellyfinError(status: 0, message: L("That is not a valid address."))
         }
-        let client = Self.makeClient(base)
-        let info: PublicSystemInfo = try await client.get("/System/Info/Public")
-        self.client = client
-        serverName = info.serverName
-        defaults.set(base.absoluteString, forKey: Keys.server)
-        defaults.set(info.serverName, forKey: Keys.serverName)
-        stage = .needsSignIn
+        let info: PublicSystemInfo = try await Self.makeClient(base).get("/System/Info/Public")
+        var server = servers.first(where: { $0.base == base.absoluteString })
+            ?? SavedServer(base: base.absoluteString, lastUsed: Date())
+        server.name = info.serverName
+        server.logo = info.aiostreams?.logo
         AppLog.info("session", "connected to \(base.host ?? "?") (\(info.serverName ?? "unnamed"))")
+        enter(server, asking: false)
+    }
+
+    /// Goes to a saved server, signed in as whoever was last there.
+    func choose(_ server: SavedServer) {
+        enter(server, asking: false)
+    }
+
+    private func enter(_ server: SavedServer, asking: Bool) {
+        guard var client = Self.client(for: server) else { return }
+        var server = server
+        server.lastUsed = Date()
+        save(server)
+        defaults.set(server.base, forKey: Keys.server)
+        serverName = server.name
+        isStock = false
+        if client.token != nil, let user = server.userId {
+            userId = user
+            userName = server.userName
+            stage = .signedIn
+            self.asking = asking
+        } else {
+            client.token = nil
+            userId = nil
+            userName = nil
+            stage = .needsSignIn
+            self.asking = false
+        }
+        self.client = client
     }
 
     func signIn(_ result: AuthResult) {
-        guard var client else { return }
+        guard var client, var server = current else { return }
         client.token = result.accessToken
         self.client = client
         userId = result.user.id
         userName = result.user.name
-        Keychain.write(Keys.token, result.accessToken)
-        defaults.set(result.user.id, forKey: Keys.userId)
-        defaults.set(result.user.name, forKey: Keys.userName)
+        Keychain.write(Keys.token(server.base), result.accessToken)
+        server.userId = result.user.id
+        server.userName = result.user.name
+        save(server)
         stage = .signedIn
         asking = false
     }
 
     func signOut() {
-        if let client, client.token != nil {
+        guard let server = current else {
+            stage = .needsServer
+            return
+        }
+        signOut(of: server)
+    }
+
+    /// Ends a server's sign-in, this one's or another's from the picker.
+    func signOut(of server: SavedServer) {
+        if let client = Self.client(for: server), client.token != nil {
             Task { await client.fire("/Sessions/Logout", body: [:]) }
         }
+        Keychain.delete(Keys.token(server.base))
+        var signedOut = server
+        signedOut.userId = nil
+        signedOut.userName = nil
+        save(signedOut)
+        guard server.base == current?.base else { return }
         client?.token = nil
         userId = nil
         userName = nil
-        Keychain.delete(Keys.token)
-        defaults.removeObject(forKey: Keys.userId)
-        defaults.removeObject(forKey: Keys.userName)
-        stage = client == nil ? .needsServer : .needsSignIn
+        asking = false
+        stage = .needsSignIn
     }
 
     /// Whoever was watching carries on, without signing in again.
@@ -121,13 +189,28 @@ final class Session: ObservableObject {
         asking = true
     }
 
-    func forgetServer() {
-        signOut()
-        client = nil
-        serverName = nil
+    /// Back to the servers, keeping this one's sign-in for when it's chosen again.
+    func leaveServer() {
         defaults.removeObject(forKey: Keys.server)
-        defaults.removeObject(forKey: Keys.serverName)
+        client = nil
+        userId = nil
+        userName = nil
+        serverName = nil
+        asking = false
         stage = .needsServer
+    }
+
+    /// Removes a server from this Apple TV, signing out of it.
+    func forget(_ server: SavedServer) {
+        signOut(of: server)
+        servers.removeAll { $0.base == server.base }
+        store()
+        if server.base == defaults.string(forKey: Keys.server) { leaveServer() }
+    }
+
+    /// Removes the server this Apple TV is on.
+    func forgetServer() {
+        if let current { forget(current) } else { leaveServer() }
     }
 
     /// The token expired or was revoked on the configure page.
@@ -136,12 +219,102 @@ final class Session: ObservableObject {
         signOut()
     }
 
+    /// Where a saved server stands, as its card shows it: who's signed in there, signed out, or
+    /// not answering. Its name and logo now are saved over the old ones.
+    enum Status: Equatable {
+        case signedIn(String)
+        case signedOut
+        case unreachable
+    }
+
+    func check(_ server: SavedServer) async -> Status {
+        guard let client = Self.client(for: server) else { return .unreachable }
+        async let info = Self.publicInfo(client)
+        async let me = Self.me(client)
+        let (answer, user) = await (info, me)
+        if let answer, var saved = servers.first(where: { $0.base == server.base }) {
+            let before = saved
+            saved.name = answer.serverName ?? saved.name
+            saved.logo = answer.aiostreams?.logo
+            if saved != before { save(saved) }
+        }
+        switch user {
+        case .success(let user)?: return .signedIn(user.name ?? server.userName ?? "")
+        // As the session reads it: only a refused token means signed out.
+        case .failure(let error)? where error.status == 401: return .signedOut
+        case .failure?: return .unreachable
+        case nil: return answer == nil ? .unreachable : .signedOut
+        }
+    }
+
+    private nonisolated static func publicInfo(_ client: JellyfinClient) async -> PublicSystemInfo? {
+        try? await client.get("/System/Info/Public")
+    }
+
+    /// Who the server's token is, or why not; nil without one.
+    private nonisolated static func me(_ client: JellyfinClient) async -> Result<AuthResult.User, JellyfinError>? {
+        guard client.token != nil else { return nil }
+        do {
+            return .success(try await client.get("/Users/Me"))
+        } catch let error as JellyfinError {
+            return .failure(error)
+        } catch {
+            return .failure(JellyfinError(status: 0, message: error.localizedDescription))
+        }
+    }
+
+    private var current: SavedServer? {
+        guard let base = defaults.string(forKey: Keys.server) else { return nil }
+        return servers.first { $0.base == base }
+    }
+
+    /// Keeps a server's details, in the order they were last used.
+    private func save(_ server: SavedServer) {
+        if let index = servers.firstIndex(where: { $0.base == server.base }) {
+            servers[index] = server
+        } else {
+            servers.append(server)
+        }
+        servers.sort { $0.lastUsed > $1.lastUsed }
+        store()
+    }
+
+    private func store() {
+        if let data = try? JSONEncoder().encode(servers) { defaults.set(data, forKey: Keys.servers) }
+    }
+
+    private static func load() -> [SavedServer] {
+        guard let data = UserDefaults.standard.data(forKey: Keys.servers),
+              let servers = try? JSONDecoder().decode([SavedServer].self, from: data) else { return [] }
+        return servers.sorted { $0.lastUsed > $1.lastUsed }
+    }
+
+    /// The one server earlier versions kept becomes the first saved one, still signed in.
+    private func migrate() {
+        guard servers.isEmpty, let base = defaults.string(forKey: Keys.server) else { return }
+        var server = SavedServer(base: base, name: defaults.string(forKey: Keys.oldServerName), lastUsed: Date())
+        if let token = Keychain.read(Keys.oldToken) {
+            Keychain.write(Keys.token(base), token)
+            Keychain.delete(Keys.oldToken)
+            server.userId = defaults.string(forKey: Keys.oldUserId)
+            server.userName = defaults.string(forKey: Keys.oldUserName)
+        }
+        for key in [Keys.oldServerName, Keys.oldUserId, Keys.oldUserName] { defaults.removeObject(forKey: key) }
+        servers = [server]
+        store()
+        AppLog.info("session", "kept the server from before as the first of several")
+    }
+
     private enum Keys {
+        /// The server this Apple TV is on.
         static let server = "server.base"
-        static let serverName = "server.name"
-        static let userId = "user.id"
-        static let userName = "user.name"
-        static let token = "user.token"
+        static let servers = "servers"
+        static func token(_ base: String) -> String { "token \(base)" }
+        // Where earlier versions kept their one server's sign-in.
+        static let oldServerName = "server.name"
+        static let oldUserId = "user.id"
+        static let oldUserName = "user.name"
+        static let oldToken = "user.token"
     }
 }
 

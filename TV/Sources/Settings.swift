@@ -868,7 +868,7 @@ struct SettingsView: View {
                 HStack(spacing: Theme.px(8)) {
                     Button(L("Switch user")) { session.ask() }.buttonStyle(SoftPillStyle())
                     Button(L("Sign out")) { session.signOut() }.buttonStyle(SoftPillStyle())
-                    Button(L("Change server")) { session.forgetServer() }.buttonStyle(SoftPillStyle())
+                    Button(L("Change server")) { session.leaveServer() }.buttonStyle(SoftPillStyle())
                 }
                 .padding(.top, Theme.px(4))
             }

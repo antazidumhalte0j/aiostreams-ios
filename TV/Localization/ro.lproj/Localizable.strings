@@ -28,6 +28,7 @@
 "Accent colour" = "Culoare de accent";
 "Account" = "Cont";
 "Activity" = "Activitate";
+"Add a server" = "Adaugă un server";
 "Add favourite" = "Adaugă la favorite";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "Adaugă titluri într-un playlist din meniul lor: ține apăsat pe selectare pe un titlu și alege Adaugă în playlist.";
 "Add to playlist" = "Adaugă în lista de redare";
@@ -86,6 +87,7 @@
 "Calendar" = "Calendar";
 "Can't reach the server" = "Nu se poate conecta la server";
 "Cancel" = "Anulează";
+"Can’t reach" = "Nu se poate conecta";
 "Card previews" = "Previzualizări carduri";
 "Cast" = "Distribuție";
 "Casual" = "Lejer";
@@ -96,6 +98,7 @@
 "Charcoal" = "Cărbune";
 "Chat" = "Chat";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "Alege un program difuzat acum pentru a-i viziona canalul sau unul anterior marcat cu ↺ pentru a-l viziona de la început. Dacă alegi unul care urmează, ți se amintește când începe.";
+"Choose a server" = "Alege un server";
 "Choose a version" = "Alege o versiune";
 "Close" = "Închide";
 "Code" = "Cod";
@@ -167,6 +170,7 @@
 "Hidden" = "Ascuns";
 "Hidden, channels also leave search and favourites." = "Ascuns, canalele dispar și din căutare și favorite.";
 "High" = "Sus";
+"Hold Select on a server for its options." = "Ține apăsat pe selectare pe un server pentru opțiunile lui.";
 "Home" = "Acasă";
 "Home, posters, trailers and episodes" = "Acasă, postere, trailere și episoade";
 "Home, search and catalogs" = "Acasă, căutare și cataloage";
@@ -326,9 +330,12 @@
 "Release date" = "Data lansării";
 "Remember picks per show" = "Reține alegerile pe serial";
 "Reminder" = "Memento";
+"Remove" = "Elimină";
+"Remove %@ from this device? You will need to add it and sign in again." = "Elimini %@ de pe acest dispozitiv? Va trebui să îl adaugi din nou și să te conectezi.";
 "Remove favourite" = "Elimină din favorite";
 "Remove from continue watching" = "Elimină din Continuă vizionarea";
 "Remove from playlist" = "Elimină din lista de redare";
+"Remove server" = "Elimină serverul";
 "Report a problem" = "Raportează o problemă";
 "Request failed (%@)" = "Cererea a eșuat (%@)";
 "Reset" = "Resetează";
@@ -371,7 +378,9 @@
 "Shuffle" = "Amestecă";
 "Sign in" = "Conectează-te";
 "Sign out" = "Deconectează-te";
+"Sign out of %@?" = "Te deconectezi de la %@?";
 "Signed in as" = "Conectat ca";
+"Signed out" = "Deconectat";
 "Signed out. Sign in again." = "Deconectat. Conectează-te din nou.";
 "Signing in…" = "Se conectează…";
 "Signs and songs" = "Semne și cântece";

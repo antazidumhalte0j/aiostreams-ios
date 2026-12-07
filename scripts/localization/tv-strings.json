@@ -3840,6 +3840,22 @@
       "zh-Hans": "已播放的字节有误",
       "ar": "كانت البايتات التي شُغّلت خاطئة",
       "ro": "Octeții deja redați erau greșiți"
+    },
+    "Hold Select on a server for its options.": {
+      "de": "Halte auf einem Server die Auswahltaste gedrückt, um seine Optionen zu sehen.",
+      "el": "Κράτα πατημένο το κουμπί επιλογής σε έναν διακομιστή για τις επιλογές του.",
+      "es": "Mantén pulsado seleccionar sobre un servidor para ver sus opciones.",
+      "fr": "Maintenez la sélection sur un serveur pour voir ses options.",
+      "id": "Tahan tombol pilih di server untuk melihat opsinya.",
+      "it": "Tieni premuto seleziona su un server per le sue opzioni.",
+      "ms": "Tahan pilih pada pelayan untuk pilihannya.",
+      "pl": "Przytrzymaj wybór na serwerze, aby zobaczyć jego opcje.",
+      "pt-BR": "Segure selecionar em um servidor para ver as opções dele.",
+      "pt": "Mantenha premido selecionar num servidor para ver as opções.",
+      "tr": "Seçeneklerini görmek için bir sunucuda seçme tuşunu basılı tutun.",
+      "zh-Hans": "在服务器上按住选择键以查看其选项。",
+      "ar": "اضغط مطولًا على زر التحديد فوق خادم لعرض خياراته.",
+      "ro": "Ține apăsat pe selectare pe un server pentru opțiunile lui."
     }
   },
   "plurals": {

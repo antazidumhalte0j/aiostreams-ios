@@ -28,6 +28,7 @@
 "Accent colour" = "Warna aksen";
 "Account" = "Akaun";
 "Activity" = "Aktiviti";
+"Add a server" = "Tambah pelayan";
 "Add favourite" = "Tambah kegemaran";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "Tambah tajuk ke senarai main dari menunya: tahan pilih pada tajuk dan pilih Tambah ke senarai main.";
 "Add to playlist" = "Tambah ke senarai main";
@@ -86,6 +87,7 @@
 "Calendar" = "Kalendar";
 "Can't reach the server" = "Tidak dapat mencapai pelayan";
 "Cancel" = "Batal";
+"Can’t reach" = "Tidak dapat mencapai";
 "Card previews" = "Pratonton kad";
 "Cast" = "Pelakon";
 "Casual" = "Santai";
@@ -96,6 +98,7 @@
 "Charcoal" = "Arang";
 "Chat" = "Sembang";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "Pilih rancangan yang sedang bersiaran untuk menonton salurannya, atau yang lebih awal bertanda ↺ untuk menontonnya dari awal. Memilih rancangan yang akan datang mengingatkan anda apabila ia bermula.";
+"Choose a server" = "Pilih pelayan";
 "Choose a version" = "Pilih versi";
 "Close" = "Tutup";
 "Code" = "Kod";
@@ -167,6 +170,7 @@
 "Hidden" = "Tersembunyi";
 "Hidden, channels also leave search and favourites." = "Tersembunyi, saluran juga dialih keluar daripada carian dan kegemaran.";
 "High" = "Tinggi";
+"Hold Select on a server for its options." = "Tahan pilih pada pelayan untuk pilihannya.";
 "Home" = "Laman utama";
 "Home, posters, trailers and episodes" = "Laman utama, poster, treler dan episod";
 "Home, search and catalogs" = "Laman utama, carian dan katalog";
@@ -326,9 +330,12 @@
 "Release date" = "Tarikh keluaran";
 "Remember picks per show" = "Ingat pilihan mengikut rancangan";
 "Reminder" = "Peringatan";
+"Remove" = "Keluarkan";
+"Remove %@ from this device? You will need to add it and sign in again." = "Keluarkan %@ daripada peranti ini? Anda perlu menambah dan log masuk semula.";
 "Remove favourite" = "Keluarkan kegemaran";
 "Remove from continue watching" = "Keluarkan daripada teruskan menonton";
 "Remove from playlist" = "Keluarkan daripada senarai main";
+"Remove server" = "Keluarkan pelayan";
 "Report a problem" = "Laporkan masalah";
 "Request failed (%@)" = "Permintaan gagal (%@)";
 "Reset" = "Tetap semula";
@@ -371,7 +378,9 @@
 "Shuffle" = "Rawak";
 "Sign in" = "Log masuk";
 "Sign out" = "Log keluar";
+"Sign out of %@?" = "Log keluar daripada %@?";
 "Signed in as" = "Log masuk sebagai";
+"Signed out" = "Telah log keluar";
 "Signed out. Sign in again." = "Telah log keluar. Log masuk semula.";
 "Signing in…" = "Log masuk…";
 "Signs and songs" = "Tanda dan lagu";

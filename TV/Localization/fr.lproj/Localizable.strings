@@ -28,6 +28,7 @@
 "Accent colour" = "Couleur d'accent";
 "Account" = "Compte";
 "Activity" = "Activité";
+"Add a server" = "Ajouter un serveur";
 "Add favourite" = "Ajouter aux favoris";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "Ajoutez des titres à une playlist depuis leur menu : maintenez la sélection sur un titre et choisissez Ajouter à la playlist.";
 "Add to playlist" = "Ajouter à la playlist";
@@ -86,6 +87,7 @@
 "Calendar" = "Calendrier";
 "Can't reach the server" = "Impossible de joindre le serveur";
 "Cancel" = "Annuler";
+"Can’t reach" = "Inaccessible";
 "Card previews" = "Aperçus des cartes";
 "Cast" = "Distribution";
 "Casual" = "Décontracté";
@@ -96,6 +98,7 @@
 "Charcoal" = "Anthracite";
 "Chat" = "Chat";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "Choisissez un programme en cours pour regarder sa chaîne, ou un précédent marqué ↺ pour le regarder depuis le début. Choisir un programme à venir vous le rappelle à son début.";
+"Choose a server" = "Choisir un serveur";
 "Choose a version" = "Choisir une version";
 "Close" = "Fermer";
 "Code" = "Code";
@@ -167,6 +170,7 @@
 "Hidden" = "Masqué";
 "Hidden, channels also leave search and favourites." = "Masqués, les chaînes disparaissent aussi de la recherche et des favoris.";
 "High" = "Haut";
+"Hold Select on a server for its options." = "Maintenez la sélection sur un serveur pour voir ses options.";
 "Home" = "Accueil";
 "Home, posters, trailers and episodes" = "Accueil, affiches, bandes-annonces et épisodes";
 "Home, search and catalogs" = "Accueil, recherche et catalogues";
@@ -326,9 +330,12 @@
 "Release date" = "Date de sortie";
 "Remember picks per show" = "Mémoriser les choix par série";
 "Reminder" = "Rappel";
+"Remove" = "Supprimer";
+"Remove %@ from this device? You will need to add it and sign in again." = "Supprimer %@ de cet appareil ? Vous devrez l'ajouter et vous reconnecter.";
 "Remove favourite" = "Retirer des favoris";
 "Remove from continue watching" = "Retirer de Reprendre la lecture";
 "Remove from playlist" = "Retirer de la playlist";
+"Remove server" = "Supprimer le serveur";
 "Report a problem" = "Signaler un problème";
 "Request failed (%@)" = "Échec de la requête (%@)";
 "Reset" = "Réinitialiser";
@@ -371,7 +378,9 @@
 "Shuffle" = "Lecture aléatoire";
 "Sign in" = "Se connecter";
 "Sign out" = "Se déconnecter";
+"Sign out of %@?" = "Se déconnecter de %@ ?";
 "Signed in as" = "Connecté en tant que";
+"Signed out" = "Déconnecté";
 "Signed out. Sign in again." = "Déconnecté. Reconnectez-vous.";
 "Signing in…" = "Connexion…";
 "Signs and songs" = "Panneaux et chansons";

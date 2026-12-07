@@ -28,6 +28,7 @@
 "Accent colour" = "Χρώμα έμφασης";
 "Account" = "Λογαριασμός";
 "Activity" = "Δραστηριότητα";
+"Add a server" = "Προσθήκη διακομιστή";
 "Add favourite" = "Προσθήκη στα αγαπημένα";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "Πρόσθεσε τίτλους σε λίστα από το μενού τους: κράτα πατημένο το κουμπί επιλογής σε έναν τίτλο και διάλεξε «Προσθήκη σε λίστα».";
 "Add to playlist" = "Προσθήκη σε λίστα αναπαραγωγής";
@@ -86,6 +87,7 @@
 "Calendar" = "Ημερολόγιο";
 "Can't reach the server" = "Αδυναμία επικοινωνίας με τον διακομιστή";
 "Cancel" = "Ακύρωση";
+"Can’t reach" = "Αδυναμία επικοινωνίας";
 "Card previews" = "Προεπισκοπήσεις καρτών";
 "Cast" = "Ηθοποιοί";
 "Casual" = "Χειρόγραφη";
@@ -96,6 +98,7 @@
 "Charcoal" = "Ανθρακί";
 "Chat" = "Συνομιλία";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "Επίλεξε ένα πρόγραμμα που προβάλλεται τώρα για να δεις το κανάλι του, ή ένα προηγούμενο με ↺ για να το δεις από την αρχή. Αν επιλέξεις ένα που έρχεται, θα σου το θυμίσει όταν ξεκινήσει.";
+"Choose a server" = "Επίλεξε διακομιστή";
 "Choose a version" = "Επίλεξε έκδοση";
 "Close" = "Κλείσιμο";
 "Code" = "Κωδικός";
@@ -167,6 +170,7 @@
 "Hidden" = "Κρυφό";
 "Hidden, channels also leave search and favourites." = "Αν κρύψεις τα κανάλια, δεν εμφανίζονται ούτε στην αναζήτηση ούτε στα αγαπημένα.";
 "High" = "Ψηλά";
+"Hold Select on a server for its options." = "Κράτα πατημένο το κουμπί επιλογής σε έναν διακομιστή για τις επιλογές του.";
 "Home" = "Αρχική";
 "Home, posters, trailers and episodes" = "Αρχική, αφίσες, τρέιλερ και επεισόδια";
 "Home, search and catalogs" = "Αρχική, αναζήτηση και κατάλογοι";
@@ -326,9 +330,12 @@
 "Release date" = "Ημερομηνία κυκλοφορίας";
 "Remember picks per show" = "Απομνημόνευση επιλογών ανά σειρά";
 "Reminder" = "Υπενθύμιση";
+"Remove" = "Αφαίρεση";
+"Remove %@ from this device? You will need to add it and sign in again." = "Να αφαιρεθεί το %@ από αυτή τη συσκευή; Θα χρειαστεί να το προσθέσεις και να συνδεθείς ξανά.";
 "Remove favourite" = "Αφαίρεση από τα αγαπημένα";
 "Remove from continue watching" = "Αφαίρεση από τη συνέχεια παρακολούθησης";
 "Remove from playlist" = "Αφαίρεση από τη λίστα αναπαραγωγής";
+"Remove server" = "Αφαίρεση διακομιστή";
 "Report a problem" = "Αναφορά προβλήματος";
 "Request failed (%@)" = "Το αίτημα απέτυχε (%@)";
 "Reset" = "Επαναφορά";
@@ -371,7 +378,9 @@
 "Shuffle" = "Τυχαία σειρά";
 "Sign in" = "Σύνδεση";
 "Sign out" = "Αποσύνδεση";
+"Sign out of %@?" = "Να γίνει αποσύνδεση από το %@;";
 "Signed in as" = "Συνδεδεμένος ως";
+"Signed out" = "Έγινε αποσύνδεση";
 "Signed out. Sign in again." = "Αποσυνδέθηκες. Συνδέσου ξανά.";
 "Signing in…" = "Σύνδεση…";
 "Signs and songs" = "Επιγραφές και τραγούδια";

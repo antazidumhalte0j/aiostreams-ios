@@ -28,6 +28,7 @@
 "Accent colour" = "Vurgu rengi";
 "Account" = "Hesap";
 "Activity" = "Faaliyet";
+"Add a server" = "Bir sunucu ekle";
 "Add favourite" = "Favori ekle";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "Menülerinden oynatma listesine içerik ekle: bir içerikte seçme tuşunu basılı tut ve Oynatma listesine ekle'yi seç.";
 "Add to playlist" = "Oynatma listesine ekle";
@@ -86,6 +87,7 @@
 "Calendar" = "Takvim";
 "Can't reach the server" = "Sunucuya ulaşılamıyor";
 "Cancel" = "İptal et";
+"Can’t reach" = "Ulaşılamıyor";
 "Card previews" = "Kart önizlemeleri";
 "Cast" = "Oyuncular";
 "Casual" = "Normal";
@@ -96,6 +98,7 @@
 "Charcoal" = "Kömür";
 "Chat" = "Sohbet";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "Kanalını izlemek için şu an yayında olan bir programı, baştan izlemek için ↺ işaretli daha önceki bir programı seç. Henüz başlamamış birini seçmek, başladığında sana hatırlatır.";
+"Choose a server" = "Sunucu seç";
 "Choose a version" = "Sürüm seç";
 "Close" = "Kapat";
 "Code" = "Kod";
@@ -167,6 +170,7 @@
 "Hidden" = "Gizli";
 "Hidden, channels also leave search and favourites." = "Gizlendiğinde kanallar aramadan ve favorilerden de çıkar.";
 "High" = "Yüksek";
+"Hold Select on a server for its options." = "Seçeneklerini görmek için bir sunucuda seçme tuşunu basılı tutun.";
 "Home" = "Ana sayfa";
 "Home, posters, trailers and episodes" = "Ana sayfa, posterler, fragmanlar ve bölümler";
 "Home, search and catalogs" = "Ana sayfa, arama ve kataloglar";
@@ -326,9 +330,12 @@
 "Release date" = "Çıkış tarihi";
 "Remember picks per show" = "Dil seçimini diziye göre hatırla";
 "Reminder" = "Hatırlatıcı";
+"Remove" = "Kaldır";
+"Remove %@ from this device? You will need to add it and sign in again." = "%@ bu cihazdan kaldırılsın mı? Yeniden ekleyip oturum açman gerekecek.";
 "Remove favourite" = "Favorilerden kaldır";
 "Remove from continue watching" = "İzlemeye devam et listesinden kaldır";
 "Remove from playlist" = "Oynatma listesinden kaldır";
+"Remove server" = "Sunucuyu kaldır";
 "Report a problem" = "Sorun bildir";
 "Request failed (%@)" = "İstek başarısız (%@)";
 "Reset" = "Sıfırla";
@@ -371,7 +378,9 @@
 "Shuffle" = "Karıştır";
 "Sign in" = "Oturum aç";
 "Sign out" = "Oturumu kapat";
+"Sign out of %@?" = "%@ oturumu kapatılsın mı?";
 "Signed in as" = "Giriş yapan";
+"Signed out" = "Oturum kapatıldı";
 "Signed out. Sign in again." = "Oturum kapandı. Tekrar giriş yap.";
 "Signing in…" = "Giriş yapılıyor…";
 "Signs and songs" = "Yazılar ve şarkılar";

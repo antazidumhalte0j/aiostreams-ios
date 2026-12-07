@@ -28,6 +28,7 @@
 "Accent colour" = "لون التمييز";
 "Account" = "الحساب";
 "Activity" = "النشاط";
+"Add a server" = "إضافة خادم";
 "Add favourite" = "إضافة إلى المفضلة";
 "Add titles to a playlist from their menu: hold Select on a title and choose Add to playlist." = "أضف عناوين إلى قائمة تشغيل من قائمتها: اضغط مطولًا على زر التحديد في عنوان واختر «إضافة إلى قائمة التشغيل».";
 "Add to playlist" = "إضافة إلى قائمة التشغيل";
@@ -86,6 +87,7 @@
 "Calendar" = "التقويم";
 "Can't reach the server" = "تعذّر الوصول إلى الخادم";
 "Cancel" = "إلغاء";
+"Can’t reach" = "تعذّر الوصول";
 "Card previews" = "معاينات البطاقات";
 "Cast" = "طاقم التمثيل";
 "Casual" = "عادي";
@@ -96,6 +98,7 @@
 "Charcoal" = "فحمي";
 "Chat" = "الدردشة";
 "Choose a programme on now to watch its channel, or an earlier one marked ↺ to watch it from the start. Choosing one still to come reminds you as it starts." = "اختر برنامجًا يُعرض الآن لمشاهدة قناته، أو برنامجًا سابقًا عليه ↺ لمشاهدته من البداية. واختيار برنامج قادم يذكّرك به عند بدايته.";
+"Choose a server" = "اختر خادمًا";
 "Choose a version" = "اختر نسخة";
 "Close" = "إغلاق";
 "Code" = "الرمز";
@@ -167,6 +170,7 @@
 "Hidden" = "مخفي";
 "Hidden, channels also leave search and favourites." = "عند الإخفاء، تختفي القنوات أيضًا من البحث والمفضلة.";
 "High" = "مرتفع";
+"Hold Select on a server for its options." = "اضغط مطولًا على زر التحديد فوق خادم لعرض خياراته.";
 "Home" = "الرئيسية";
 "Home, posters, trailers and episodes" = "الصفحة الرئيسية والملصقات والمقاطع الدعائية والحلقات";
 "Home, search and catalogs" = "الصفحة الرئيسية والبحث والكتالوجات";
@@ -326,9 +330,12 @@
 "Release date" = "تاريخ الإصدار";
 "Remember picks per show" = "تذكّر الاختيارات لكل مسلسل";
 "Reminder" = "تذكير";
+"Remove" = "إزالة";
+"Remove %@ from this device? You will need to add it and sign in again." = "هل تريد إزالة %@ من هذا الجهاز؟ ستحتاج إلى إضافته وتسجيل الدخول مرة أخرى.";
 "Remove favourite" = "إزالة من المفضلة";
 "Remove from continue watching" = "إزالة من متابعة المشاهدة";
 "Remove from playlist" = "إزالة من قائمة التشغيل";
+"Remove server" = "إزالة الخادم";
 "Report a problem" = "الإبلاغ عن مشكلة";
 "Request failed (%@)" = "فشل الطلب (%@)";
 "Reset" = "إعادة ضبط";
@@ -371,7 +378,9 @@
 "Shuffle" = "تشغيل عشوائي";
 "Sign in" = "تسجيل الدخول";
 "Sign out" = "تسجيل الخروج";
+"Sign out of %@?" = "هل تريد تسجيل الخروج من %@؟";
 "Signed in as" = "مسجّل الدخول باسم";
+"Signed out" = "تم تسجيل الخروج";
 "Signed out. Sign in again." = "تم تسجيل الخروج. سجّل الدخول مجددًا.";
 "Signing in…" = "جارٍ تسجيل الدخول…";
 "Signs and songs" = "اللافتات والأغاني";
