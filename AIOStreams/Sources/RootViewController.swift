@@ -19,6 +19,8 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
     private let levels = Levels()
     private let bridge = Bridge()
     private var webView: WKWebView!
+    /// The bottom bar as the system's Liquid glass, over the page's own unseen one.
+    private var nativeBar: NativeBar!
     private var player: PlayerChannel!
     private var pictureInPicture: PictureInPicture!
     /// The web app's logo, covering the page until its own splash has drawn.
@@ -97,6 +99,11 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
                 view.bottomAnchor.constraint(equalTo: root.bottomAnchor),
             ])
         }
+        let bar = NativeBar(webView: webView)
+        bar.frame = root.bounds
+        bar.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        root.addSubview(bar)
+        nativeBar = bar
         let cover = LaunchLogo(frame: root.bounds)
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         root.addSubview(cover)
@@ -345,6 +352,8 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
             // The page's Picture in Picture button; `value: false` asks to leave it.
             if JSON.flag(message["value"]) == false { pictureInPicture.stopForRestore() }
             else { pictureInPicture.toggle() }
+        case "nav-bar":
+            nativeBar.update(message)
         case "fullscreen":
             setFullscreen(JSON.flag(message["value"]) ?? !fullscreen)
         case "update-check":
@@ -422,6 +431,7 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
 
     private func setFullscreen(_ on: Bool) {
         fullscreen = on
+        nativeBar.suspended = on
         // Landscape for the player only with the whole screen; beside another app, the window stays as it is.
         let turns = on && ownsScreen
         AppDelegate.orientations = turns ? .landscape : .allButUpsideDown
@@ -509,6 +519,7 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        nativeBar.reset()
         bridge.pageLoading()
         linksReady = false
         stuckSince = nil
@@ -518,6 +529,7 @@ final class RootViewController: UIViewController, WKNavigationDelegate, WKUIDele
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        nativeBar.reset()
         AppLog.warn("app", "the page's process ended; loading it again")
         player?.pageLoading()
         webView.reload()

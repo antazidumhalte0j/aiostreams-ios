@@ -95,6 +95,8 @@ final class Bridge: NSObject {
             // Torrents and usenet releases, streamed by AIOStreams' engine inside the app.
             torrents: \(EngineHost.available ? "true" : "false"),
             usenet: \(EngineHost.available ? "true" : "false"),
+            // The bottom bar drawn as the system's Liquid glass, where that's the chosen glass (iOS 26).
+            nativeBar: \(NativeBar.available ? "true" : "false"),
             hours24: \(Self.uses24HourClock ? "true" : "false"),
             device: \(literal(AppInfo.deviceName)),
             deviceId: \(literal(AppInfo.deviceId)),
