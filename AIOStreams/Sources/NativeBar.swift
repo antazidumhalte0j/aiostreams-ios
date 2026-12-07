@@ -101,11 +101,14 @@ final class NativeBar: UIView {
     private func layoutBar(_ next: [Item], animated: Bool) {
         guard let webView, rest.width > 0 else { return }
         let frame = webView.convert(rest, to: self)
+        // Where it is now, slid or not, is kept: the slide away and back is animated by
+        // applyVisibility, which a jump here would leave nothing to move.
         UIView.performWithoutAnimation {
+            let slid = glass.transform
             glass.transform = .identity
             glass.frame = frame
             glass.layer.cornerRadius = min(frame.height, frame.width) / 2
-            glass.transform = awayTransform
+            glass.transform = slid
         }
         for id in Set(tabs.keys).subtracting(next.map(\.id)) {
             tabs.removeValue(forKey: id)?.removeFromSuperview()
@@ -153,14 +156,19 @@ final class NativeBar: UIView {
 
     private func applyVisibility(animated: Bool) {
         let visible = shown && !covered && !suspended
-        let change = {
-            self.glass.alpha = visible ? 1 : 0
-            self.glass.transform = self.awayTransform
+        let fade = { self.glass.alpha = visible ? 1 : 0 }
+        let slide = { self.glass.transform = self.awayTransform }
+        guard animated else {
+            fade()
+            slide()
+            return
         }
-        if animated {
-            UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseOut], animations: change)
-        } else {
-            change()
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseOut], animations: fade)
+        // Down below the screen as the page scrolls on, and back as it scrolls up, as the web
+        // app's bar slides; with a spring, as the system's own bars move.
+        if glass.transform != awayTransform {
+            UIView.animate(withDuration: 0.4, delay: 0, usingSpringWithDamping: 0.88, initialSpringVelocity: 0,
+                           options: [.beginFromCurrentState, .allowUserInteraction], animations: slide)
         }
     }
 
