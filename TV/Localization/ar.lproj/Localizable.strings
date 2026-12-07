@@ -91,6 +91,7 @@
 "Card previews" = "معاينات البطاقات";
 "Cast" = "طاقم التمثيل";
 "Casual" = "عادي";
+"Catalog" = "الكتالوج";
 "Change server" = "تغيير الخادم";
 "Channels" = "القنوات";
 "Chapter %@" = "الفصل %@";
@@ -102,6 +103,7 @@
 "Choose a version" = "اختر نسخة";
 "Close" = "إغلاق";
 "Code" = "الرمز";
+"Collections" = "المجموعات";
 "Colours and background" = "الألوان والخلفية";
 "Combine movie and show results" = "دمج نتائج الأفلام والمسلسلات";
 "Coming in a later build." = "قادم في إصدار لاحق.";
@@ -113,6 +115,7 @@
 "Continuing" = "مستمر";
 "Controls" = "عناصر التحكم";
 "Could not load the calendar" = "تعذّر تحميل التقويم";
+"Could not load this catalog" = "تعذّر تحميل هذا الكتالوج";
 "Couldn't open %@." = "تعذّر فتح %@.";
 "Couldn't reach %@." = "تعذّر الوصول إلى %@.";
 "Countdown" = "العد التنازلي";
@@ -258,6 +261,7 @@
 "Nothing" = "لا شيء";
 "Nothing airs this month from your shows or watchlist." = "لا يُعرض شيء هذا الشهر من مسلسلاتك أو قائمة المشاهدة.";
 "Nothing here yet. Add catalogs to your configuration." = "لا شيء هنا بعد. أضف كتالوجات إلى إعداداتك.";
+"Nothing here." = "لا شيء هنا.";
 "Nothing in this library." = "لا شيء في هذه المكتبة.";
 "Nothing in this playlist yet." = "لا شيء في قائمة التشغيل هذه بعد.";
 "Nothing with %@ on this server." = "لا شيء مع %@ على هذا الخادم.";

@@ -91,6 +91,7 @@
 "Card previews" = "Kart önizlemeleri";
 "Cast" = "Oyuncular";
 "Casual" = "Normal";
+"Catalog" = "Katalog";
 "Change server" = "Sunucuyu değiştir";
 "Channels" = "Kanallar";
 "Chapter %@" = "Bölüm %@";
@@ -102,6 +103,7 @@
 "Choose a version" = "Sürüm seç";
 "Close" = "Kapat";
 "Code" = "Kod";
+"Collections" = "Koleksiyonlar";
 "Colours and background" = "Renkler ve arka plan";
 "Combine movie and show results" = "Film ve dizi sonuçlarını birleştir";
 "Coming in a later build." = "Sonraki bir sürümde geliyor.";
@@ -113,6 +115,7 @@
 "Continuing" = "Devam ediyor";
 "Controls" = "Kontroller";
 "Could not load the calendar" = "Takvim yüklenemedi";
+"Could not load this catalog" = "Bu katalog yüklenemedi";
 "Couldn't open %@." = "%@ açılamadı.";
 "Couldn't reach %@." = "%@ adresine ulaşılamadı.";
 "Countdown" = "Geri sayım";
@@ -258,6 +261,7 @@
 "Nothing" = "Hiçbiri";
 "Nothing airs this month from your shows or watchlist." = "Takip ettiğin dizilerde veya izleme listende bu ay yayınlanacak içerik yok.";
 "Nothing here yet. Add catalogs to your configuration." = "Henüz burada bir şey yok. Yapılandırmana katalog ekle.";
+"Nothing here." = "Burada içerik yok.";
 "Nothing in this library." = "Bu kütüphanede hiçbir şey yok.";
 "Nothing in this playlist yet." = "Bu oynatma listesinde henüz bir şey yok.";
 "Nothing with %@ on this server." = "Bu sunucuda %@ ile ilgili hiçbir şey yok.";

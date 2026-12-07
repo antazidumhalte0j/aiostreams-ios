@@ -227,7 +227,7 @@ struct MainView: View {
     @ViewBuilder private func page(_ place: Place) -> some View {
         switch place {
         case .home: HomeView()
-        case .discover: LibrariesView()
+        case .discover: DiscoverView()
         case .live:
             if let liveView { LiveTVView(view: liveView) } else { ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity) }
         case .search: SearchView()

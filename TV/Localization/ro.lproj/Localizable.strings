@@ -91,6 +91,7 @@
 "Card previews" = "Previzualizări carduri";
 "Cast" = "Distribuție";
 "Casual" = "Lejer";
+"Catalog" = "Catalog";
 "Change server" = "Schimbă serverul";
 "Channels" = "Canale";
 "Chapter %@" = "Capitolul %@";
@@ -102,6 +103,7 @@
 "Choose a version" = "Alege o versiune";
 "Close" = "Închide";
 "Code" = "Cod";
+"Collections" = "Colecții";
 "Colours and background" = "Culori și fundal";
 "Combine movie and show results" = "Combină rezultatele pentru filme și seriale";
 "Coming in a later build." = "Vine într-o versiune ulterioară.";
@@ -113,6 +115,7 @@
 "Continuing" = "În desfășurare";
 "Controls" = "Comenzi";
 "Could not load the calendar" = "Nu s-a putut încărca calendarul";
+"Could not load this catalog" = "Nu s-a putut încărca acest catalog";
 "Couldn't open %@." = "Nu s-a putut deschide %@.";
 "Couldn't reach %@." = "Nu s-a putut conecta la %@.";
 "Countdown" = "Numărătoare inversă";
@@ -258,6 +261,7 @@
 "Nothing" = "Nimic";
 "Nothing airs this month from your shows or watchlist." = "Nimic din serialele sau lista ta de urmărire nu are difuzare luna aceasta.";
 "Nothing here yet. Add catalogs to your configuration." = "Încă nimic aici. Adaugă cataloage în configurația ta.";
+"Nothing here." = "Nimic aici.";
 "Nothing in this library." = "Nimic în această bibliotecă.";
 "Nothing in this playlist yet." = "Încă nimic în acest playlist.";
 "Nothing with %@ on this server." = "Nimic cu %@ pe acest server.";

@@ -91,6 +91,7 @@
 "Card previews" = "Pratinjau kartu";
 "Cast" = "Pemeran";
 "Casual" = "Santai";
+"Catalog" = "Katalog";
 "Change server" = "Ganti server";
 "Channels" = "Saluran";
 "Chapter %@" = "Bab %@";
@@ -102,6 +103,7 @@
 "Choose a version" = "Pilih versi";
 "Close" = "Tutup";
 "Code" = "Kode";
+"Collections" = "Koleksi";
 "Colours and background" = "Warna dan latar";
 "Combine movie and show results" = "Gabungkan hasil film dan serial";
 "Coming in a later build." = "Hadir di build berikutnya.";
@@ -113,6 +115,7 @@
 "Continuing" = "Berlanjut";
 "Controls" = "Kontrol";
 "Could not load the calendar" = "Tidak dapat memuat kalender";
+"Could not load this catalog" = "Tidak dapat memuat katalog ini";
 "Couldn't open %@." = "Tidak dapat membuka %@.";
 "Couldn't reach %@." = "Tidak dapat terhubung ke %@.";
 "Countdown" = "Hitung mundur";
@@ -258,6 +261,7 @@
 "Nothing" = "Tidak ada";
 "Nothing airs this month from your shows or watchlist." = "Tidak ada tayangan bulan ini dari serial atau daftar tontonan Anda.";
 "Nothing here yet. Add catalogs to your configuration." = "Belum ada apa pun. Tambahkan katalog ke konfigurasimu.";
+"Nothing here." = "Tidak ada apa pun di sini.";
 "Nothing in this library." = "Tidak ada apa pun di pustaka ini.";
 "Nothing in this playlist yet." = "Belum ada apa pun di daftar putar ini.";
 "Nothing with %@ on this server." = "Tidak ada apa pun dengan %@ di server ini.";

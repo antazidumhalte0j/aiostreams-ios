@@ -91,6 +91,7 @@
 "Card previews" = "Kartenvorschau";
 "Cast" = "Besetzung";
 "Casual" = "Locker";
+"Catalog" = "Katalog";
 "Change server" = "Server wechseln";
 "Channels" = "Kanäle";
 "Chapter %@" = "Kapitel %@";
@@ -102,6 +103,7 @@
 "Choose a version" = "Version auswählen";
 "Close" = "Schließen";
 "Code" = "Code";
+"Collections" = "Sammlungen";
 "Colours and background" = "Farben und Hintergrund";
 "Combine movie and show results" = "Film- und Serienergebnisse zusammenführen";
 "Coming in a later build." = "Kommt in einem späteren Build.";
@@ -113,6 +115,7 @@
 "Continuing" = "Laufend";
 "Controls" = "Steuerung";
 "Could not load the calendar" = "Kalender konnte nicht geladen werden";
+"Could not load this catalog" = "Katalog konnte nicht geladen werden";
 "Couldn't open %@." = "\"%@\" konnte nicht geöffnet werden.";
 "Couldn't reach %@." = "Verbindung zu %@ fehlgeschlagen.";
 "Countdown" = "Countdown";
@@ -258,6 +261,7 @@
 "Nothing" = "Nichts";
 "Nothing airs this month from your shows or watchlist." = "Diesen Monat wird nichts aus deinen Serien oder deiner Merkliste ausgestrahlt.";
 "Nothing here yet. Add catalogs to your configuration." = "Hier ist noch nichts. Füge Kataloge zu deiner Konfiguration hinzu.";
+"Nothing here." = "Hier ist noch nichts.";
 "Nothing in this library." = "Nichts in dieser Mediathek.";
 "Nothing in this playlist yet." = "Noch nichts in dieser Playlist.";
 "Nothing with %@ on this server." = "Nichts mit %@ auf diesem Server.";

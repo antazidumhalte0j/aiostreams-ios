@@ -91,6 +91,7 @@
 "Card previews" = "Προεπισκοπήσεις καρτών";
 "Cast" = "Ηθοποιοί";
 "Casual" = "Χειρόγραφη";
+"Catalog" = "Κατάλογος";
 "Change server" = "Αλλαγή διακομιστή";
 "Channels" = "Κανάλια";
 "Chapter %@" = "Κεφάλαιο %@";
@@ -102,6 +103,7 @@
 "Choose a version" = "Επίλεξε έκδοση";
 "Close" = "Κλείσιμο";
 "Code" = "Κωδικός";
+"Collections" = "Συλλογές";
 "Colours and background" = "Χρώματα και φόντο";
 "Combine movie and show results" = "Ενιαία αποτελέσματα για ταινίες και σειρές";
 "Coming in a later build." = "Έρχεται σε επόμενη έκδοση.";
@@ -113,6 +115,7 @@
 "Continuing" = "Συνεχίζεται";
 "Controls" = "Στοιχεία ελέγχου";
 "Could not load the calendar" = "Δεν ήταν δυνατή η φόρτωση του ημερολογίου";
+"Could not load this catalog" = "Δεν ήταν δυνατή η φόρτωση αυτού του καταλόγου";
 "Couldn't open %@." = "Δεν ήταν δυνατό το άνοιγμα του %@.";
 "Couldn't reach %@." = "Δεν ήταν δυνατή η επικοινωνία με τον διακομιστή αναμετάδοσης %@.";
 "Countdown" = "Αντίστροφη μέτρηση";
@@ -258,6 +261,7 @@
 "Nothing" = "Τίποτα";
 "Nothing airs this month from your shows or watchlist." = "Δεν προβάλλεται κάτι αυτόν τον μήνα από τις σειρές σου ή τη λίστα παρακολούθησης.";
 "Nothing here yet. Add catalogs to your configuration." = "Δεν υπάρχει τίποτα ακόμα. Πρόσθεσε καταλόγους στη διαμόρφωσή σου.";
+"Nothing here." = "Δεν υπάρχει τίποτα εδώ.";
 "Nothing in this library." = "Δεν υπάρχει τίποτα σε αυτή τη βιβλιοθήκη.";
 "Nothing in this playlist yet." = "Δεν υπάρχει τίποτα ακόμα σε αυτή τη λίστα.";
 "Nothing with %@ on this server." = "Δεν υπάρχει τίποτα με %@ σε αυτόν τον διακομιστή.";

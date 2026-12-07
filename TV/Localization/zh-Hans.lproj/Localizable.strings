@@ -91,6 +91,7 @@
 "Card previews" = "卡片预览";
 "Cast" = "投放";
 "Casual" = "休闲";
+"Catalog" = "目录";
 "Change server" = "更改服务器";
 "Channels" = "频道";
 "Chapter %@" = "第 %@ 章";
@@ -102,6 +103,7 @@
 "Choose a version" = "选择版本";
 "Close" = "关闭";
 "Code" = "代码";
+"Collections" = "合集";
 "Colours and background" = "颜色和背景";
 "Combine movie and show results" = "合并电影和剧集的搜索结果";
 "Coming in a later build." = "将在后续版本中推出。";
@@ -113,6 +115,7 @@
 "Continuing" = "连载中";
 "Controls" = "控制项";
 "Could not load the calendar" = "无法加载日历";
+"Could not load this catalog" = "无法加载此目录";
 "Couldn't open %@." = "无法打开《%@》。";
 "Couldn't reach %@." = "无法连接到 %@。";
 "Countdown" = "倒计时";
@@ -258,6 +261,7 @@
 "Nothing" = "无";
 "Nothing airs this month from your shows or watchlist." = "本月你关注的剧集或追剧清单中没有内容播出。";
 "Nothing here yet. Add catalogs to your configuration." = "这里还没有内容。请在配置中添加目录。";
+"Nothing here." = "这里没有内容。";
 "Nothing in this library." = "此媒体库中没有内容。";
 "Nothing in this playlist yet." = "此播放列表中还没有内容。";
 "Nothing with %@ on this server." = "此服务器上没有与 %@ 相关的内容。";
