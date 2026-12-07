@@ -97,15 +97,17 @@ struct ItemRow: View {
             Text(row.title)
                 .font(Theme.font(Theme.xl, .semibold))
                 .pagePadding()
+            // Landscape when most of its art is, as a row of collections may be.
+            let landscape = !row.wide && Item.landscape(row.items)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Theme.px(16)) {
                     ForEach(row.items) { item in
                         // Posters in a row open into a preview; a grid's would push its columns out.
-                        PosterLink(item: item, wide: row.wide, previews: !row.wide)
+                        PosterLink(item: item, wide: row.wide, landscape: landscape, previews: !row.wide)
                     }
                     // The whole library, from the end of its row.
                     if let library = row.library {
-                        SeeAllCard(library: library, wide: row.wide)
+                        SeeAllCard(library: library, wide: row.wide || landscape)
                     }
                 }
                 .pagePadding()
@@ -188,6 +190,9 @@ struct PosterLink: View {
     @EnvironmentObject private var prefs: Preferences
     let item: Item
     var wide: Bool = false
+    /// One of a row or grid drawn landscape, whose art is mostly landscape: its own landscape art
+    /// in a 16:9 card, without the name and year a still has.
+    var landscape: Bool = false
     /// Opens into a card preview when focus rests on it (Settings > Interface > Card previews).
     var previews = false
     @State private var opened = false
@@ -198,9 +203,12 @@ struct PosterLink: View {
     }
 
     private var stillWide: Bool { wide || item.isEpisode }
+    /// The card's shape where it isn't a still: the row's landscape, else its own art's.
+    private var shape: Item.CardShape { landscape ? .landscape : item.cardShape }
     private var size: CGSize {
         let width = Self.width(prefs.posterSize)
-        let base = stillWide ? WideCard.size : CGSize(width: width, height: width * 1.5)
+        let base = stillWide || shape == .landscape ? WideCard.size
+            : CGSize(width: width, height: shape == .square ? width : width * 1.5)
         // Opened, the card is as tall as the poster and as wide as a 16:9 picture that tall.
         return opened ? CGSize(width: base.height * 16 / 9, height: base.height) : base
     }
@@ -212,7 +220,8 @@ struct PosterLink: View {
 
     private var imageURL: URL? {
         guard let client = session.client else { return nil }
-        return stillWide ? client.still(item, height: Int(size.height * 2)) : client.poster(item, height: Int(size.height * 2))
+        return stillWide ? client.still(item, height: Int(size.height * 2))
+            : client.card(item, shape: shape, height: Int(size.height * 2))
     }
 
     var body: some View {
@@ -347,14 +356,25 @@ struct PosterGrid: View {
         return Array(repeating: GridItem(.fixed(size), spacing: Theme.px(16)), count: max(count, 1))
     }
 
+    /// Landscape when most of its art is, as a grid of collections may be.
+    private var landscape: Bool { Item.landscape(items) }
+
+    /// Stills' width, as many as the poster columns' width holds.
+    private var wideColumns: [GridItem] {
+        let size = WideCard.size.width
+        if fitting { return [GridItem(.adaptive(minimum: size, maximum: size), spacing: Theme.px(16))] }
+        let count = Int((Theme.px(168) * 6 + Theme.px(16) * 6) / (size + Theme.px(16)))
+        return Array(repeating: GridItem(.fixed(size), spacing: Theme.px(16)), count: max(count, 1))
+    }
+
     var body: some View {
         LazyVGrid(
-            columns: columns,
+            columns: landscape ? wideColumns : columns,
             alignment: .leading,
             spacing: Theme.px(28)
         ) {
             ForEach(items) { item in
-                PosterLink(item: item)
+                PosterLink(item: item, landscape: landscape)
                     .onAppear { if item.id == items.last?.id { onLast?() } }
             }
         }

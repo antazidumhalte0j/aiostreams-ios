@@ -51,6 +51,8 @@ struct Item: Decodable, Identifiable, Hashable {
     var parentBackdropItemId: String?
     var parentBackdropImageTags: [String]?
     var seriesPrimaryImageTag: String?
+    /// Width over height of its primary image, which tells a collection with landscape art.
+    var primaryImageAspectRatio: Double?
     var parentThumbItemId: String?
     var parentThumbImageTag: String?
     var parentLogoItemId: String?
@@ -81,6 +83,21 @@ struct Item: Decodable, Identifiable, Hashable {
     /// letter of dictionary keys, so `ImageTags.Primary` arrives as `primary`.
     func tag(_ kind: String) -> String? {
         imageTags?[kind.prefix(1).lowercased() + kind.dropFirst()] ?? imageTags?[kind]
+    }
+
+    /// The shape its art was made for, as the web app tells it (lib/artwork/urls.ts cardShape).
+    enum CardShape { case poster, landscape, square }
+
+    var cardShape: CardShape {
+        let ratio = primaryImageAspectRatio ?? 0.6666
+        if ratio > 1.2 { return .landscape }
+        return ratio > 0.85 ? .square : .poster
+    }
+
+    /// Whether most of a row's or grid's cards are landscape, which makes them all landscape
+    /// (components/media/items-row.tsx, mixed-grid.tsx).
+    static func landscape(_ items: [Item]) -> Bool {
+        !items.isEmpty && items.filter { $0.cardShape == .landscape }.count * 2 > items.count
     }
 
     var isEpisode: Bool { type == "Episode" }
@@ -587,6 +604,15 @@ struct JellyfinClient: Sendable {
             return nil
         }
         return image(item.id, .primary, tag: item.tag("Primary"), height: height)
+    }
+
+    /// A card's picture in its shape: a landscape card takes the thumb made for it before the
+    /// primary image (lib/artwork/urls.ts cardImages).
+    func card(_ item: Item, shape: Item.CardShape, height: Int) -> URL? {
+        if shape == .landscape, !item.isEpisode, let tag = item.tag("Thumb") {
+            return image(item.id, .thumb, tag: tag, height: height)
+        }
+        return poster(item, height: height)
     }
 
     /// A title's logo artwork, or its show's, where it has one.
