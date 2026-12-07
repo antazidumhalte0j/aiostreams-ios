@@ -1356,20 +1356,72 @@ index 7bb3d1f1..c3c54e74 100644
 +msgid "iOS app"
 +msgstr "iOS 应用"
 diff --git a/packages/web/src/styles.css b/packages/web/src/styles.css
-index 44d50a36..942a4cb0 100644
+index 44d50a36..ba07d24a 100644
 --- a/packages/web/src/styles.css
 +++ b/packages/web/src/styles.css
-@@ -509,6 +509,17 @@ html[data-art-wash][data-art-glass='liquid']:not(.playing)
+@@ -509,6 +509,69 @@ html[data-art-wash][data-art-glass='liquid']:not(.playing)
      inset -12px -12px 24px -16px rgb(0 0 0 / 0.32),
      0 12px 32px -12px rgb(0 0 0 / 0.6);
  }
++/*
++ * Liquid glass in the iOS app, where nothing behind can bend: clear rather than
++ * frosted, lit at the rim. Cards, tabs and fields sit over the artwork, which is
++ * already blurred, so they barely soften it; menus and sheets over the page
++ * soften more, to stay readable.
++ */
++html[data-host='ios-app'][data-art-wash][data-art-glass='liquid']:not(.playing)
++  :is(
++    .UI-Popover__root,
++    .UI-DropdownMenu__root,
++    .UI-DropdownMenu__subContent,
++    .UI-ContextMenu__root,
++    .UI-Select__content,
++    .UI-Tooltip__root,
++    .UI-Modal__content,
++    .UI-Drawer__content,
++    [data-ui='settings-card-body'],
++    [data-ui='settings-tab-group'],
++    [data-ui='pill-tabs']
++  ) {
++  background-color: rgb(255 255 255 / 0.04);
++  background-image: linear-gradient(
++    to bottom,
++    rgb(255 255 255 / 0.09),
++    rgb(255 255 255 / 0) 40%
++  );
++  border-color: rgb(255 255 255 / 0.16);
++  box-shadow:
++    inset 1px 1px 0.5px rgb(255 255 255 / 0.32),
++    inset -1px -1px 0.5px rgb(255 255 255 / 0.1),
++    inset 10px 10px 22px -16px rgb(255 255 255 / 0.12),
++    inset -10px -10px 22px -16px rgb(0 0 0 / 0.25),
++    0 12px 32px -12px rgb(0 0 0 / 0.5);
++  backdrop-filter: blur(3px) saturate(1.6) brightness(0.9);
++}
++html[data-host='ios-app'][data-art-wash][data-art-glass='liquid']:not(.playing)
++  :is(
++    .UI-Popover__root,
++    .UI-DropdownMenu__root,
++    .UI-DropdownMenu__subContent,
++    .UI-ContextMenu__root,
++    .UI-Select__content,
++    .UI-Tooltip__root,
++    .UI-Modal__content,
++    .UI-Drawer__content
++  ) {
++  background-color: rgb(20 20 26 / 0.3);
++  backdrop-filter: blur(14px) saturate(1.8) brightness(0.85);
++}
++html[data-host='ios-app'][data-art-wash][data-art-glass='liquid']:not(.playing)
++  .UI-Input__root {
++  --paper: rgb(0 0 0 / 0.18);
++}
 +/* The iOS app draws this bar as the system's glass; the page's stays, unseen, to be tapped. */
 +[data-ui='mobile-nav'][data-native] .glass-surface {
 +  background: none !important;
 +  border-color: transparent !important;
 +  box-shadow: none !important;
 +  backdrop-filter: none !important;
-+  -webkit-backdrop-filter: none !important;
 +}
 +[data-ui='mobile-nav'][data-native] .glass-surface * {
 +  opacity: 0 !important;
