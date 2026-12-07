@@ -245,6 +245,85 @@ index 15b81ad2..78a73050 100644
          <Switch
            side="right"
            label={t`Only on Wi-Fi`}
+diff --git a/packages/web/src/app/settings/theme.tsx b/packages/web/src/app/settings/theme.tsx
+index e54e44d1..c213dedf 100644
+--- a/packages/web/src/app/settings/theme.tsx
++++ b/packages/web/src/app/settings/theme.tsx
+@@ -22,7 +22,7 @@ import {
+   type ArtPage,
+   type GlassSurface,
+ } from '@/lib/settings';
+-import { canRefract } from '@/components/shell/glass-surface';
++import { offersLiquid } from '@/components/shell/glass-surface';
+ import { useServerInfo } from '@/lib/jellyfin/server-info';
+ import { currentHost } from '@/lib/hosts';
+ import { focusOn, keyboardFocus } from '@/lib/input';
+@@ -190,11 +190,11 @@ export function ThemeSection() {
+           options={[
+             { value: 'solid', label: t`Solid` },
+             { value: 'frosted', label: t`Frosted glass` },
+-            ...(canRefract
++            ...(offersLiquid()
+               ? [{ value: 'liquid', label: t`Liquid glass` }]
+               : []),
+           ]}
+-          value={surface === 'liquid' && !canRefract ? 'frosted' : surface}
++          value={surface === 'liquid' && !offersLiquid() ? 'frosted' : surface}
+           onValueChange={(value) => setSurface(value as GlassSurface)}
+         />
+         {artBackground.length > 0 && surface !== 'solid' && (
+diff --git a/packages/web/src/components/shell/glass-surface.tsx b/packages/web/src/components/shell/glass-surface.tsx
+index 577cebac..77ebb73a 100644
+--- a/packages/web/src/components/shell/glass-surface.tsx
++++ b/packages/web/src/components/shell/glass-surface.tsx
+@@ -1,5 +1,6 @@
+ import React from 'react';
+ import { cn } from '@aiostreams/ui/core/styling';
++import { currentHost } from '@/lib/hosts';
+ import { settings, useSetting } from '@/lib/settings';
+ 
+ /** Only Chromium draws an SVG filter over what's behind an element. */
+@@ -8,6 +9,13 @@ export const canRefract =
+   CSS.supports('backdrop-filter', 'url(#a)') &&
+   /Chrome\//.test(navigator.userAgent);
+ 
++/**
++ * Where Liquid glass is offered: drawn in full where it can bend, and in the
++ * iOS app with its rim and clear tint, as WebKit draws no filter behind.
++ */
++export const offersLiquid = () =>
++  canRefract || currentHost().name === 'ios-app';
++
+ interface Lens {
+   start: string;
+   end: string;
+@@ -141,6 +149,7 @@ export function GlassSurface({
+ }: React.HTMLAttributes<HTMLDivElement>) {
+   const [look] = useSetting(settings.theme.glassSurface);
+   const liquid = look === 'liquid' && canRefract;
++  const rimOnly = look === 'liquid' && !canRefract && offersLiquid();
+   const ref = React.useRef<HTMLDivElement>(null);
+   const [shape, setShape] = React.useState<Shape>();
+   const id = `lens-${React.useId().replace(/[^\w-]/g, '')}`;
+@@ -178,10 +187,16 @@ export function GlassSurface({
+   return (
+     <div
+       ref={ref}
+-      data-surface={map ? 'liquid' : look === 'solid' ? 'solid' : 'frosted'}
++      data-surface={
++        map || rimOnly ? 'liquid' : look === 'solid' ? 'solid' : 'frosted'
++      }
+       className={cn('glass-surface', className)}
+       style={
+-        map ? { ...style, backdropFilter: `blur(2px) url(#${id})` } : style
++        map
++          ? { ...style, backdropFilter: `blur(2px) url(#${id})` }
++          : rimOnly
++            ? { ...style, backdropFilter: 'blur(6px) saturate(1.8)' }
++            : style
+       }
+       {...props}
+     >
 diff --git a/packages/web/src/components/shell/page-stack.tsx b/packages/web/src/components/shell/page-stack.tsx
 index 9c95cb32..1c7414c5 100644
 --- a/packages/web/src/components/shell/page-stack.tsx

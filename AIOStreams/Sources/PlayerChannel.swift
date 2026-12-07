@@ -485,6 +485,9 @@ final class PlayerChannel {
         // Anime upscaling: the page asks for it on a title it knows is anime, with its setting on.
         options.upscalesLowResolutionVideo = upscaling
         options.upscaleScaler = .lineArt
+        // AV1, VP9, VC-1 and the rest the device decodes itself reach an AirPlay TV as sound alone;
+        // with this, they're re-encoded with the hardware encoder so the picture goes too.
+        options.transcodesVideoForAirPlayReceiver = true
         // Forced-only and none leave full subtitles off; the page picks forced ones itself.
         if mode == "default" || mode == "always" || mode == "smart" {
             options.preferredSubtitleLanguages = JSON.strings(message["subtitleLanguages"])
