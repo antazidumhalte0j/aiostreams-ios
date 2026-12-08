@@ -58,7 +58,7 @@ struct PlayFlow: ViewModifier {
     /// The one flow, the app's own, that opens the player again from Picture in Picture.
     var restoresPictureInPicture = false
 
-    @State private var playing: PlayRequest?
+    @State private var playing: PlayerCover?
     /// The model Picture in Picture hands back, for the player opened again on it.
     @State private var restored: PlayerModel?
     @ObservedObject private var pictureInPicture = TVPictureInPicture.shared
@@ -108,13 +108,13 @@ struct PlayFlow: ViewModifier {
             .onChange(of: pictureInPicture.restoring?.request.id) { _, _ in
                 guard restoresPictureInPicture, let model = pictureInPicture.restoring, playing == nil else { return }
                 restored = model
-                playing = model.request
+                playing = PlayerCover(request: model.request)
             }
             // A watch party's title, which the party opens on this Apple TV.
             .onChange(of: follow.open?.id) { _, _ in
                 guard restoresPictureInPicture, let request = follow.open else { return }
                 follow.open = nil
-                if playing == nil { playing = request } else { partyNext = request }
+                if playing == nil { playing = PlayerCover(request: request) } else { partyNext = request }
             }
             .onChange(of: choice?.id) { _, _ in
                 guard let choice, straight(choice) else { return }
@@ -142,15 +142,19 @@ struct PlayFlow: ViewModifier {
                 restored = nil
                 if let next = partyNext {
                     partyNext = nil
-                    playing = next
+                    playing = PlayerCover(request: next)
                     return
                 }
                 if let next = listAfterPlayer {
                     listAfterPlayer = nil
                     choice = next
                 }
-            }) { request in
-                PlayerScreen(request: request, existing: restored?.request.id == request.id ? restored : nil, close: {
+            }) { cover in
+                PlayerLauncher(cover: cover, existing: restored, resolve: { await resolve($0) }, unavailable: { choice in
+                    // Nothing to play straight away: its versions are listed once the player has closed.
+                    listAfterPlayer = VersionChoice(item: choice.item, startMs: choice.startMs, mode: .list)
+                    playing = nil
+                }, close: {
                     playing = nil
                     finished()
                 }, listVersions: { item in
@@ -167,22 +171,34 @@ struct PlayFlow: ViewModifier {
         if WatchParty.shared.live, !request.isTrailer, !request.item.isChannel, request.partyEntry == nil {
             PartyFollow.shared.playForParty(request)
         } else {
-            playing = request
+            playing = PlayerCover(request: request)
         }
     }
 
-    /// The version that was playing, else the first; the list where there's none to play.
+    /// The version that was playing, else the first; the list where there's none to play. The
+    /// player opens on the title's splash at once and finds it there, as the web app's does; in a
+    /// watch party it's found first, as the party starts it for everyone.
     private func playStraight(_ choice: VersionChoice) async {
-        guard let client = session.client, let userId = session.userId else { return }
+        guard WatchParty.shared.live, !choice.item.isChannel else {
+            playing = PlayerCover(choice: choice)
+            return
+        }
         finding = choice.item
         defer { finding = nil }
+        if let request = await resolve(choice) {
+            present(request)
+        } else {
+            self.choice = VersionChoice(item: choice.item, startMs: choice.startMs, mode: .list)
+        }
+    }
+
+    /// The version to play straight away, named again for its subtitles; nil where there's none.
+    private func resolve(_ choice: VersionChoice) async -> PlayRequest? {
+        guard let client = session.client, let userId = session.userId else { return nil }
         let info = try? await client.playbackInfo(userId: userId, itemId: choice.item.id)
         let sources = (info?.mediaSources ?? []).filter { $0.aiostreams?.ytId == nil }
         let last = (choice.startMs ?? 0) > 0 ? LastVersions.find(choice.item.id, in: sources) : nil
-        guard let source = last ?? sources.first else {
-            self.choice = VersionChoice(item: choice.item, startMs: choice.startMs, mode: .list)
-            return
-        }
+        guard let source = last ?? sources.first else { return nil }
         // Named again, the version brings its subtitles from the configuration's subtitle addons.
         var chosen = source
         var playSession = info?.playSessionId
@@ -192,10 +208,47 @@ struct PlayFlow: ViewModifier {
             chosen = match
             playSession = named.playSessionId ?? playSession
         }
+        guard !Task.isCancelled else { return nil }
         LastVersions.set(choice.item.id, chosen)
-        present(PlayRequest(item: choice.item, source: chosen, playSessionId: playSession, startMs: choice.startMs, queue: choice.queue))
+        return PlayRequest(item: choice.item, source: chosen, playSessionId: playSession, startMs: choice.startMs, queue: choice.queue)
     }
+}
 
+/// What the player opens on: a version already chosen, or a title whose version it finds first.
+struct PlayerCover: Identifiable {
+    let id = UUID()
+    var request: PlayRequest?
+    var choice: VersionChoice?
+
+    init(request: PlayRequest) { self.request = request }
+    init(choice: VersionChoice) { self.choice = choice }
+}
+
+/// The player, or, while its version is found, the title's splash, which the player carries on.
+private struct PlayerLauncher: View {
+    let cover: PlayerCover
+    let existing: PlayerModel?
+    let resolve: (VersionChoice) async -> PlayRequest?
+    let unavailable: (VersionChoice) -> Void
+    let close: () -> Void
+    let listVersions: (Item) -> Void
+    @State private var resolved: PlayRequest?
+
+    var body: some View {
+        if let request = cover.request ?? resolved {
+            PlayerScreen(request: request, existing: existing?.request.id == request.id ? existing : nil,
+                         close: close, listVersions: listVersions)
+        } else if let choice = cover.choice {
+            LoadingSplash(item: choice.item)
+                .task {
+                    let found = await resolve(choice)
+                    guard !Task.isCancelled else { return }
+                    if let found { resolved = found } else { unavailable(choice) }
+                }
+                // Back leaves before it has started.
+                .onExitCommand(perform: close)
+        }
+    }
 }
 
 extension View {
