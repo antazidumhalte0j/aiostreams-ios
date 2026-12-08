@@ -4,6 +4,7 @@
 # accounts.
 #
 #   scripts/screenshots.sh      # writes build/screenshots/*.png
+#   ONLY=tv scripts/screenshots.sh   # the Apple TV's only
 #
 # Needs macOS with Xcode and its iOS and tvOS simulators, XcodeGen, ffmpeg and Pillow, and the web
 # app built into AIOStreams/Resources/web (scripts/build-web.sh).
@@ -47,7 +48,7 @@ build() {
   }
   tail -1 "$here/build/xcodebuild-$1.log"
 }
-build AIOStreams "iOS Simulator"
+[ "${ONLY:-}" = tv ] || build AIOStreams "iOS Simulator"
 build AIOStreamsTV "tvOS Simulator"
 ios_app="$derived/Build/Products/Debug-iphonesimulator/AIOStreams.app"
 tv_app="$derived/Build/Products/Debug-appletvsimulator/AIOStreamsTV.app"
@@ -99,7 +100,9 @@ shot "$tv" $tvid tv-movie 14 -demoScreen movie -demoItem "$movie"
 shot "$tv" $tvid tv-versions 14 -demoScreen versions -demoItem "$movie"
 shot "$tv" $tvid tv-player 20 -demoScreen player -demoItem "$movie"
 shot "$tv" $tvid tv-settings 12 -demoScreen settings
+shot "$tv" $tvid tv-collections 14 -demoScreen discover -demoItem "$(id view collections)"
 xcrun simctl shutdown "$tv" || true
+[ "${ONLY:-}" = tv ] && { ls -l "$out"; exit 0; }
 
 # iPhone and iPad: the web app, signed in to the demo server.
 web() {

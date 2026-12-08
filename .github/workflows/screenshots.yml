@@ -5,6 +5,11 @@ name: Screenshots
 # pictures come back as an artifact.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Only the Apple TV's pictures (tv), which is quicker
+        required: false
+        default: ''
 
 permissions:
   # Pushes the pictures to the screenshots branch, where they can be looked at and picked from.
@@ -56,6 +61,8 @@ jobs:
           python3 -m pip install --break-system-packages pillow
 
       - name: Take the screenshots
+        env:
+          ONLY: ${{ inputs.only }}
         run: scripts/screenshots.sh
 
       - name: Demo server log

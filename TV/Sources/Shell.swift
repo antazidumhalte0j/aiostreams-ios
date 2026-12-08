@@ -271,6 +271,10 @@ struct MainView: View {
             railFocus = .home
         case "settings":
             place = .settings
+        case "discover":
+            // The catalog Discover opens with: -demoItem names it.
+            if let id = DemoMode.itemId { UserDefaults.standard.set(id, forKey: "discover.catalog") }
+            place = .discover
         case "title", "movie":
             if let item { paths[.home] = { var path = NavigationPath(); path.append(Route.item(item)); return path }() }
         case "versions":
