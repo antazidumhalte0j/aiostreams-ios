@@ -217,6 +217,17 @@ struct PosterLink: View {
         return opened ? CGSize(width: base.height * 16 / 9, height: base.height) : base
     }
 
+    /// The card as the web app's Custom CSS matches it.
+    private var cssCard: CardCSS.Card {
+        CardCSS.Card(
+            type: item.type, shape: shape, watched: item.userData?.played == true,
+            favourite: item.userData?.isFavorite == true,
+            inProgress: (item.userData?.playedPercentage ?? 0) > 0
+        )
+    }
+
+    private var hiddenByCSS: CardCSS { CardCSS.of(prefs.text("customCss", "")) }
+
     /// Movies, shows and episodes preview; a collection's card already shows all it has.
     private var previewable: Bool {
         previews && prefs.cardPreviews && (item.type == "Movie" || item.isSeries || item.isEpisode)
@@ -281,8 +292,11 @@ struct PosterLink: View {
                 withAnimation(.easeOut(duration: 0.3)) { opened = true }
             }
             .itemMenu(item)
-            // What the web app's Poster text asks for: the title, the year, both or neither.
-            let lines = stillWide ? ["title", "year"] : prefs.posterLines
+            // What the web app's Poster text asks for: the title, the year, both or neither; and
+            // for a poster, what the Custom CSS hides of it.
+            let lines = stillWide ? ["title", "year"] : prefs.posterLines.filter { line in
+                !hiddenByCSS.hides(line == "title" ? .title : .subtitle, of: cssCard)
+            }
             VStack(alignment: .leading, spacing: Theme.px(2)) {
                 if lines.contains("title") {
                     Text(item.isEpisode ? (item.seriesName ?? item.displayTitle) : (item.name ?? ""))
