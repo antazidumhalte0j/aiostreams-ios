@@ -351,6 +351,8 @@ struct PosterGrid: View {
     var onLast: (() -> Void)? = nil
     /// As many columns as fit, rather than six, for a page that may be narrower than the screen.
     var fitting = false
+    /// The width the page gives the grid, edges included, as it lays out.
+    @State private var pageWidth: CGFloat = 0
 
     private var columns: [GridItem] {
         let size = PosterLink.width(prefs.posterSize)
@@ -367,11 +369,13 @@ struct PosterGrid: View {
     /// poster size (components/media/media-row.tsx GRID_COLUMNS): five, four or three.
     private var wideCount: Int { prefs.posterSize == "small" ? 5 : prefs.posterSize == "large" ? 3 : 4 }
 
-    /// Each landscape card's width: the page's, shared between them.
+    /// Each landscape card's width: the page's, shared between them. Measured, as the room a page
+    /// gives the grid is less than the screen beside the rail; a guess would push the grid past it.
     private var wideWidth: CGFloat? {
         if fitting { return nil }
-        let page = UIScreen.main.bounds.width - Theme.railInset - pageInset - pageMargin
-        return (page - Theme.px(16) * CGFloat(wideCount - 1)) / CGFloat(wideCount)
+        guard pageWidth > 0 else { return WideCard.size.width }
+        let page = pageWidth - pageInset - pageMargin
+        return max((page - Theme.px(16) * CGFloat(wideCount - 1)) / CGFloat(wideCount), Theme.px(120))
     }
 
     private var wideColumns: [GridItem] {
@@ -395,6 +399,9 @@ struct PosterGrid: View {
         }
         .pagePadding()
         .padding(.vertical, Theme.px(16))
+        // The width offered, not the grid's own, which the cards' widths follow.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
     }
 }
 
