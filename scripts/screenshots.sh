@@ -40,7 +40,12 @@ xcodegen generate
 build() {
   xcodebuild build -project AIOStreams.xcodeproj -scheme "$1" -configuration Debug \
     -destination "generic/platform=$2" -derivedDataPath "$derived" \
-    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO | tail -3
+    ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO > "$here/build/xcodebuild-$1.log" 2>&1 || {
+    # The compiler's own errors, which the end of the log leaves out.
+    grep -E "error:|BUILD FAILED" "$here/build/xcodebuild-$1.log" | head -40
+    return 1
+  }
+  tail -1 "$here/build/xcodebuild-$1.log"
 }
 build AIOStreams "iOS Simulator"
 build AIOStreamsTV "tvOS Simulator"
