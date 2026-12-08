@@ -386,8 +386,8 @@ struct PosterGrid: View {
     /// Each landscape card's width: the page's, shared between them. Measured, as the room a page
     /// gives the grid is less than the screen beside the rail; a guess would push the grid past it.
     private var wideWidth: CGFloat? {
-        if fitting { return nil }
-        guard pageWidth > 0 else { return WideCard.size.width }
+        // Until measured, the columns fit as many stills as there's room for.
+        if fitting || pageWidth <= 0 { return nil }
         let page = pageWidth - pageInset - pageMargin
         return max((page - Theme.px(16) * CGFloat(wideCount - 1)) / CGFloat(wideCount), Theme.px(120))
     }
@@ -401,6 +401,17 @@ struct PosterGrid: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Nothing to see: takes the width the page offers, whatever the grid's own, so the
+            // cards' widths can't feed back into it.
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: 0)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
+            grid
+        }
+    }
+
+    private var grid: some View {
         LazyVGrid(
             columns: landscape ? wideColumns : columns,
             alignment: .leading,
@@ -413,9 +424,6 @@ struct PosterGrid: View {
         }
         .pagePadding()
         .padding(.vertical, Theme.px(16))
-        // The width offered, not the grid's own, which the cards' widths follow.
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
     }
 }
 
