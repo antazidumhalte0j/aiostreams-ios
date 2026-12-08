@@ -35,7 +35,7 @@ Questions, help and release announcements: **[join the Discord](https://discord.
 
 The iPhone and iPad app resizes: Split View and Slide Over on iPad, and iPhone Duo's inner and outer displays and Split View. To use all of the Duo's inner display, it needs building with Xcode 27.1 or later: the workflow builds on GitHub's `xcode-27` runner image for that, and Run workflow can still choose `macos-26`.
 
-The screenshots come from Apple's simulators connected to a demo server with a made-up catalogue. Every title, poster and video in them is drawn by `tools/demo-server`. To retake them, run the **Screenshots** workflow from the Actions tab, or `scripts/screenshots.sh` on a Mac.
+The screenshots come from Apple's simulators connected to a demo server, `tools/demo-server`. Its catalogue is real films and shows that anyone may show: public domain classics and the Blender Foundation's Creative Commons open movies. Their artwork is credited in [`tools/demo-server/CREDITS.md`](tools/demo-server/CREDITS.md). To retake them, run the **Screenshots** workflow from the Actions tab, or `scripts/screenshots.sh` on a Mac.
 
 It follows the design of the official Android and desktop apps, which are a web view over a native player. Their source is public under AGPL-3.0, so this port builds from that source rather than from the APK.
 

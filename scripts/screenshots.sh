@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Photographs both apps in Apple's simulators against the demo server (tools/demo-server), whose
-# catalogue and artwork are made up, so the pictures show no one's films, servers or accounts.
+# catalogue is real films and shows that anyone may show, so the pictures show no one's servers or
+# accounts.
 #
 #   scripts/screenshots.sh      # writes build/screenshots/*.png
 #
@@ -17,6 +18,8 @@ mkdir -p "$out"
 
 port=8096
 server="http://127.0.0.1:$port/jellyfin"
+# The catalogue's artwork, from Wikimedia Commons (not kept in the repository).
+python3 tools/demo-server/fetch-artwork.py
 tools/demo-server/make-video.sh
 python3 tools/demo-server/server.py --port "$port" > "$here/build/demo-server.log" 2>&1 &
 server_pid=$!
@@ -25,8 +28,8 @@ for _ in $(seq 1 30); do curl -sf "$server/System/Info/Public" >/dev/null && bre
 
 # The demo catalogue's ids, as the server makes them.
 id() { python3 -c "import sys; sys.path.insert(0, 'tools/demo-server'); import server; print(server.make_id(*sys.argv[1:]))" "$@"; }
-show=$(id show "Signal & Noise")
-movie=$(id movie "Northern Lights")
+show=$(id show Caminandes)
+movie=$(id movie Sintel)
 source=$(id src 0 "$movie")
 user=$(id user Alex)
 server_id=$(python3 -c "import sys; sys.path.insert(0, 'tools/demo-server'); import server; print(server.SERVER_ID)")

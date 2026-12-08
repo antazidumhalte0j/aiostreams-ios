@@ -1,7 +1,8 @@
 name: Screenshots
 
-# Photographs both apps in the simulators against the demo server, whose catalogue and artwork are
-# made up (tools/demo-server). Run by hand from the Actions tab; the pictures come back as an artifact.
+# Photographs both apps in the simulators against the demo server, whose catalogue is public domain
+# and Creative Commons films and shows (tools/demo-server). Run by hand from the Actions tab; the
+# pictures come back as an artifact.
 on:
   workflow_dispatch:
 
