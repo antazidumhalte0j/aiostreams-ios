@@ -4,7 +4,7 @@ import SwiftUI
 /// the demo server (tools/demo-server) and opens one screen, so a simulator can photograph it
 /// without anyone holding a remote.
 ///
-///     -demoServer http://127.0.0.1:8096/jellyfin -demoScreen home|rail|title|movie|versions|player|settings|signin|discover
+///     -demoServer http://127.0.0.1:8096/jellyfin -demoScreen home|rail|title|movie|versions|player|settings|signin|discover|loading
 ///     -demoItem <id>        the title a screen opens, or the catalog Discover does
 ///     -demoUser Alex        who signs in
 ///

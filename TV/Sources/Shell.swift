@@ -67,6 +67,8 @@ struct MainView: View {
     @FocusState private var railFocus: Place?
     /// What a card's menu asked to play, from any page.
     @State private var choice: VersionChoice?
+    /// Screenshot mode only: the player's loading splash, for the title it would load.
+    @State private var demoSplash: Item?
     @Namespace private var railScope
     /// The whole screen, rail and page, which focus is re-picked within after a rail choice.
     @Namespace private var shellScope
@@ -165,6 +167,7 @@ struct MainView: View {
         .font(Theme.font(Theme.base))
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: open)
+        .overlay { if let demoSplash { LoadingSplash(item: demoSplash) } }
         .playFlow($choice, restoresPictureInPicture: true) { NotificationCenter.default.post(name: .watchStateChanged, object: nil) }
         .task { await findLiveTV() }
         // Back in the app: the server may have gained or lost channels, or answered nothing at launch.
@@ -279,6 +282,8 @@ struct MainView: View {
             if let item { paths[.home] = { var path = NavigationPath(); path.append(Route.item(item)); return path }() }
         case "versions":
             if let item { choice = VersionChoice(item: item, startMs: item.resumeMs, mode: .list) }
+        case "loading":
+            demoSplash = item
         case "player":
             if let item { choice = VersionChoice(item: item, startMs: nil, mode: .straight) }
         default:

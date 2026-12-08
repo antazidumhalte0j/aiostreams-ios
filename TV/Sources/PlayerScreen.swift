@@ -27,7 +27,7 @@ struct PlayerScreen: View {
                     // A new title starts the controls over.
                     .id(model.request.id)
             } else {
-                Color.black
+                LoadingSplash(item: request.item)
             }
         }
         .ignoresSafeArea()
@@ -364,7 +364,11 @@ private struct PlayerChrome: View {
                     .allowsHitTesting(false)
             }
 
-            if model.waiting && model.failure == nil {
+            // Until the first picture, the title's splash; after it, a spinner while it waits.
+            if !model.started && model.failure == nil {
+                LoadingSplash(item: model.request.item)
+                    .transition(.opacity)
+            } else if model.waiting && model.failure == nil {
                 ProgressView().scaleEffect(1.6)
             }
             if let failure = model.failure { failureCard(failure) }
@@ -433,6 +437,7 @@ private struct PlayerChrome: View {
         .font(Theme.font(Theme.base))
         .foregroundStyle(.white)
         .animation(.easeOut(duration: 0.2), value: shown)
+        .animation(.easeOut(duration: 0.4), value: model.started)
         .animation(.easeOut(duration: 0.2), value: panel)
         .onPlayPauseCommand {
             if model.pending { return goToPicked() }

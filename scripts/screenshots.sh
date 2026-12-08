@@ -100,6 +100,7 @@ shot "$tv" $tvid tv-movie 14 -demoScreen movie -demoItem "$movie"
 shot "$tv" $tvid tv-versions 14 -demoScreen versions -demoItem "$movie"
 shot "$tv" $tvid tv-player 20 -demoScreen player -demoItem "$movie"
 shot "$tv" $tvid tv-settings 12 -demoScreen settings
+shot "$tv" $tvid tv-loading 12 -demoScreen loading -demoItem "$(id ep Caminandes 1 2)"
 shot "$tv" $tvid tv-collections 14 -demoScreen discover -demoItem "$(id view collections)"
 xcrun simctl shutdown "$tv" || true
 [ "${ONLY:-}" = tv ] && { ls -l "$out"; exit 0; }
