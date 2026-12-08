@@ -202,6 +202,10 @@ struct HomeView: View {
             let viewsResult: ItemsResult = try await client.get("/UserViews", ["userId": userId])
             let allViews = viewsResult.items ?? []
             let views = allViews.filter(isBrowsable)
+            // A catalog that needs a genre stays off Home, as the web app's does: AIOMetadata's
+            // "Show on home" turned off makes a catalog need one.
+            let hidesGenreRequired = (session.features["genreRequired"] ?? 0) > 0
+            let onHome = Set(views.filter { !hidesGenreRequired || $0.aiostreams?.genreRequired != true }.map(\.id))
             if allViews.contains(where: { $0.collectionType == "livetv" }) {
                 Task { await loadChannels(client: client, userId: userId) }
             }
@@ -209,7 +213,9 @@ struct HomeView: View {
             // Each library's head, in the configuration's order, as each arrives.
             var heads: [Int: (Item, [Item])] = [:]
             await withTaskGroup(of: (Int, Item, [Item]).self) { group in
-                for (index, view) in views.enumerated() {
+                // One kept off Home is fetched only when Featured draws from it.
+                for (index, view) in views.enumerated()
+                where onHome.contains(view.id) || prefs.featured?.contains("view:\(view.id)") == true {
                     group.addTask {
                         let genre = await openingGenre(client, userId: userId, view: view)
                         let result: ItemsResult? = try? await client.get("/Items", [
@@ -230,12 +236,12 @@ struct HomeView: View {
                 let refreshing = !libraries.isEmpty
                 for await (index, view, items) in group {
                     heads[index] = (view, items)
-                    if !refreshing { libraries = homeRows(heads) }
+                    if !refreshing { libraries = homeRows(heads, onHome: onHome) }
                 }
             }
-            let rows = homeRows(heads)
+            let rows = homeRows(heads, onHome: onHome)
             if !sameRows(rows, libraries) { libraries = rows }
-            let picks = heroPicks(views: views, heads: heads, client: client)
+            let picks = heroPicks(views: views, heads: heads, onHome: onHome, client: client)
             if hero.isEmpty || picks.map(\.id) != hero.map(\.id) { hero = picks }
         } catch let failure as JellyfinError where failure.status == 401 {
             session.expired()
@@ -266,9 +272,10 @@ struct HomeView: View {
     /// What the web app's Featured on home names (`resume`, `next-up`, `view:<id>`), taking turns;
     /// on Automatic, the Movies and Shows libraries' heads, or the first library's. Only titles with
     /// a backdrop.
-    private func homeRows(_ heads: [Int: (Item, [Item])]) -> [HomeRow] {
+    /// Each library's row, in order; those kept off Home are loaded only for Featured.
+    private func homeRows(_ heads: [Int: (Item, [Item])], onHome: Set<String>) -> [HomeRow] {
         heads.keys.sorted().compactMap { key in
-            guard let entry = heads[key], !entry.1.isEmpty else { return nil }
+            guard let entry = heads[key], !entry.1.isEmpty, onHome.contains(entry.0.id) else { return nil }
             return HomeRow(id: entry.0.id, title: entry.0.name ?? L("Library"), items: entry.1, library: entry.0)
         }
     }
@@ -281,7 +288,8 @@ struct HomeView: View {
         }
     }
 
-    private func heroPicks(views: [Item], heads: [Int: (Item, [Item])], client: JellyfinClient) -> [Item] {
+    private func heroPicks(views: [Item], heads: [Int: (Item, [Item])], onHome: Set<String>,
+                           client: JellyfinClient) -> [Item] {
         let lists = heads.keys.sorted().compactMap { heads[$0] }
         var sources: [[Item]]
         // A removed library is skipped, and a list left without any is automatic, as the web app has it.
@@ -297,8 +305,10 @@ struct HomeView: View {
                 }
             }
         } else {
-            sources = ["movies", "tvshows"].compactMap { kind in lists.first { $0.0.collectionType == kind }?.1 }
-            if sources.isEmpty, let first = lists.first?.1 { sources = [first] }
+            // Automatic picks from what's on Home; a catalog chosen in Featured is used wherever it is.
+            let shown = lists.filter { onHome.contains($0.0.id) }
+            sources = ["movies", "tvshows"].compactMap { kind in shown.first { $0.0.collectionType == kind }?.1 }
+            if sources.isEmpty, let first = shown.first?.1 { sources = [first] }
         }
         let candidates = sources.map { Array($0.prefix(heroPerLibrary)) }
         var picks: [Item] = []
