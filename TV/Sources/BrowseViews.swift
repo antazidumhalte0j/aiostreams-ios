@@ -193,8 +193,8 @@ struct PosterLink: View {
     /// One of a row or grid drawn landscape, whose art is mostly landscape: its own landscape art
     /// in a 16:9 card, without the name and year a still has.
     var landscape: Bool = false
-    /// A landscape card's width where a grid's columns set it.
-    var landscapeWidth: CGFloat? = nil
+    /// A landscape card as wide as a grid's column, whatever that is, and 16:9.
+    var fill = false
     /// Opens into a card preview when focus rests on it (Settings > Interface > Card previews).
     var previews = false
     @State private var opened = false
@@ -209,9 +209,7 @@ struct PosterLink: View {
     private var shape: Item.CardShape { landscape ? .landscape : item.cardShape }
     private var size: CGSize {
         let width = Self.width(prefs.posterSize)
-        let base = shape == .landscape && !stillWide && landscapeWidth != nil
-            ? CGSize(width: landscapeWidth!, height: landscapeWidth! * 9 / 16)
-            : stillWide || shape == .landscape ? WideCard.size
+        let base = stillWide || shape == .landscape ? WideCard.size
             : CGSize(width: width, height: shape == .square ? width : width * 1.5)
         // Opened, the card is as tall as the poster and as wide as a 16:9 picture that tall.
         return opened ? CGSize(width: base.height * 16 / 9, height: base.height) : base
@@ -245,6 +243,8 @@ struct PosterLink: View {
                 ZStack(alignment: .topTrailing) {
                     if opened {
                         CardPreview(item: item, size: size)
+                    } else if fill {
+                        RemoteImage(url: imageURL)
                     } else {
                         RemoteImage(url: imageURL)
                             .frame(width: size.width, height: size.height)
@@ -275,7 +275,7 @@ struct PosterLink: View {
                         .frame(height: Theme.px(4))
                     }
                 }
-                .frame(width: size.width, height: size.height)
+                .cardFrame(fill ? nil : size)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous))
             }
             .buttonStyle(CardStyle())
@@ -312,7 +312,19 @@ struct PosterLink: View {
                 }
             }
             .padding(.horizontal, Theme.px(2))
-            .frame(width: size.width, alignment: .leading)
+            .frame(width: fill ? nil : size.width, alignment: .leading)
+            .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
+        }
+    }
+}
+
+private extension View {
+    /// A card's set size, or, with none, the width it's offered at 16:9.
+    @ViewBuilder func cardFrame(_ size: CGSize?) -> some View {
+        if let size {
+            frame(width: size.width, height: size.height)
+        } else {
+            frame(maxWidth: .infinity).aspectRatio(16 / 9, contentMode: .fit)
         }
     }
 }
@@ -365,8 +377,6 @@ struct PosterGrid: View {
     var onLast: (() -> Void)? = nil
     /// As many columns as fit, rather than six, for a page that may be narrower than the screen.
     var fitting = false
-    /// The width the page gives the grid, edges included, as it lays out.
-    @State private var pageWidth: CGFloat = 0
 
     private var columns: [GridItem] {
         let size = PosterLink.width(prefs.posterSize)
@@ -380,45 +390,25 @@ struct PosterGrid: View {
     private var landscape: Bool { Item.landscape(items) }
 
     /// Landscape cards across the page, as many as the web app's grid at a large screen for the
-    /// poster size (components/media/media-row.tsx GRID_COLUMNS): five, four or three.
-    private var wideCount: Int { prefs.posterSize == "small" ? 5 : prefs.posterSize == "large" ? 3 : 4 }
-
-    /// Each landscape card's width: the page's, shared between them. Measured, as the room a page
-    /// gives the grid is less than the screen beside the rail; a guess would push the grid past it.
-    private var wideWidth: CGFloat? {
-        // Until measured, the columns fit as many stills as there's room for.
-        if fitting || pageWidth <= 0 { return nil }
-        let page = pageWidth - pageInset - pageMargin
-        return max((page - Theme.px(16) * CGFloat(wideCount - 1)) / CGFloat(wideCount), Theme.px(120))
-    }
-
+    /// poster size (components/media/media-row.tsx GRID_COLUMNS): five, four or three. The columns
+    /// share whatever width the page gives the grid, which is less than the screen beside the rail.
     private var wideColumns: [GridItem] {
-        guard let width = wideWidth else {
+        if fitting {
             let size = WideCard.size.width
             return [GridItem(.adaptive(minimum: size, maximum: size), spacing: Theme.px(16))]
         }
-        return Array(repeating: GridItem(.fixed(width), spacing: Theme.px(16)), count: wideCount)
+        let count = prefs.posterSize == "small" ? 5 : prefs.posterSize == "large" ? 3 : 4
+        return Array(repeating: GridItem(.flexible(), spacing: Theme.px(16), alignment: .top), count: count)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Nothing to see: takes the width the page offers, whatever the grid's own, so the
-            // cards' widths can't feed back into it.
-            Color.clear
-                .frame(maxWidth: .infinity, maxHeight: 0)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
-            grid
-        }
-    }
-
-    private var grid: some View {
         LazyVGrid(
             columns: landscape ? wideColumns : columns,
             alignment: .leading,
             spacing: Theme.px(28)
         ) {
             ForEach(items) { item in
-                PosterLink(item: item, landscape: landscape, landscapeWidth: landscape ? wideWidth : nil)
+                PosterLink(item: item, landscape: landscape, fill: landscape && !fitting)
                     .onAppear { if item.id == items.last?.id { onLast?() } }
             }
         }
