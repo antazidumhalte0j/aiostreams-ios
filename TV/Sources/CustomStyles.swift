@@ -62,6 +62,9 @@ final class CustomStyles: ObservableObject {
         }
     }
 
+    /// The page's root, for what shows over the pages as the web app's dialogs do.
+    var pageRoot: StyleNode { rootNode }
+
     /// The root while the player fills the screen: `html.playing`.
     var playingRoot: StyleNode {
         var node = rootNode
@@ -208,6 +211,16 @@ extension View {
     func css(_ ui: String, _ attributes: [String: String?] = [:], focused: Bool = false,
              index: Int? = nil, count: Int? = nil, clip: CGFloat? = nil) -> some View {
         modifier(CSSElement(node: StyleNode(ui: ui, attributes, focused: focused, index: index, count: count), clip: clip))
+    }
+
+    /// A part the web app marks only by `data-name`, such as each fact in a line of them.
+    func cssNamed(_ name: String) -> some View {
+        modifier(CSSElement(node: StyleNode(tag: "span", attributes: ["data-name": name])))
+    }
+
+    /// A page's container, `[data-page]`, as the web app's page stack marks each page.
+    func cssPage(_ name: String) -> some View {
+        modifier(CSSElement(node: StyleNode(tag: "div", attributes: ["data-page": name])))
     }
 
     /// The root element: `html.playing` under the player.

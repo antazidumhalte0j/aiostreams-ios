@@ -283,7 +283,7 @@ struct MetaLine: View {
         HStack(spacing: Theme.px(10)) {
             ForEach(Array(parts.enumerated()), id: \.offset) { index, part in
                 if index > 0 {
-                    Circle().fill(Theme.gray500).frame(width: Theme.px(4), height: Theme.px(4))
+                    Circle().fill(Theme.gray500).frame(width: Theme.px(4), height: Theme.px(4)).css("meta-separator")
                 }
                 part
             }

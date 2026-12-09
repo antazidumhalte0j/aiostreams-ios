@@ -97,7 +97,7 @@ struct HomeView: View {
                     WideRow(title: L("Continue watching"), items: continuing, nextUp: nextUpIds, play: play) { EmptyView() }
                 }
                 if !merging && !nextUp.isEmpty {
-                    WideRow(title: L("Next up"), items: nextUp, nextUp: nextUpIds, play: play) { EmptyView() }
+                    WideRow(id: "next-up", title: L("Next up"), items: nextUp, nextUp: nextUpIds, play: play) { EmptyView() }
                 }
                 if !channels.isEmpty && prefs.liveTv == "home" {
                     LiveRow(channels: channels, airing: airing, play: playChannel) {
@@ -109,7 +109,7 @@ struct HomeView: View {
                 }
                 if !upcoming.isEmpty {
                     // Nothing to play yet, so a card opens its show.
-                    WideRow(title: L("Upcoming"), items: upcoming, upcoming: true, play: openShow) { EmptyView() }
+                    WideRow(id: "upcoming", title: L("Upcoming"), items: upcoming, upcoming: true, play: openShow) { EmptyView() }
                 }
                 ForEach(libraries) { row in
                     ItemRow(row: row)
@@ -362,6 +362,7 @@ struct HeroCarousel: View {
         }
         .frame(height: height + Theme.topBarInset)
         .frame(maxWidth: .infinity)
+        .css("hero", ["data-follow": cssFlag(followed != nil)])
         // Under the rail, or up under the top bar, as the web app's hero is: no band of the page's
         // colour between the bar and the art.
         .padding(.leading, -Theme.railInset)
@@ -417,6 +418,7 @@ struct HeroCarousel: View {
         GeometryReader { geometry in
             let width = min(geometry.size.width, height * 2.6)
             RemoteImage(url: session.client?.backdrop(item, height: 1080))
+                .css("hero-backdrop")
                 .frame(width: width, height: height)
                 .mask(
                     LinearGradient(
@@ -462,6 +464,7 @@ struct HeroCarousel: View {
                 startPoint: .start,
                 endPoint: .end
             )
+            .css("hero-shade", ["data-name": "side"])
             LinearGradient(
                 stops: [
                     .init(color: Theme.background, location: 0),
@@ -472,6 +475,7 @@ struct HeroCarousel: View {
                 endPoint: .top
             )
             .frame(height: height * 2 / 3)
+            .css("hero-shade", ["data-name": "bottom"])
             }
         }
         .allowsHitTesting(false)
@@ -480,9 +484,12 @@ struct HeroCarousel: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: Theme.px(16)) {
             TitleLogo(item: item, maxHeight: Theme.px(112), maxWidth: Theme.px(384), titleSize: 48)
+                .css("hero-logo")
             HeroMeta(item: item)
+                .css("hero-meta")
             if let overview = item.overview, !overview.isEmpty {
                 Text(overview)
+                    .css("hero-overview")
                     .font(Theme.font(Theme.base))
                     .foregroundStyle(Theme.gray300)
                     .lineLimit(3)
@@ -497,19 +504,23 @@ struct HeroCarousel: View {
                     }
                     .buttonStyle(PrimaryPillStyle())
                     .focused($focus, equals: .play)
+                    .css("hero-action", ["data-name": "play"], focused: focus == .play)
                 }
                 NavigationLink(value: Route.item(item)) {
                     Label(L("More info"), systemImage: "info.circle")
                 }
                 .buttonStyle(item.playable ? AnyButtonStyle(SecondaryPillStyle()) : AnyButtonStyle(PrimaryPillStyle()))
                 .focused($focus, equals: .info)
+                .css("hero-action", ["data-name": "info"], focused: focus == .info)
                 slip(.next, enabled: items.count > 1 && followed == nil)
             }
+            .css("hero-actions")
             // The left slip and its gap sit out past the edge, keeping the buttons under the title.
             .padding(.leading, -Theme.px(16))
             .focusSection()
         }
         .frame(maxWidth: Theme.px(768), alignment: .leading)
+        .css("hero-content")
         .padding(.leading, Theme.railInset + pageInset)
         .padding(.bottom, Theme.px(56))
     }
@@ -520,8 +531,10 @@ struct HeroCarousel: View {
                 Capsule()
                     .fill(at == index ? Color.white : Color.white.opacity(0.35))
                     .frame(width: at == index ? Theme.px(24) : Theme.px(6), height: Theme.px(6))
+                    .css("hero-dot", ["data-current": cssFlag(at == index)], index: at + 1, count: items.count)
             }
         }
+        .css("hero-dots")
         .padding(.trailing, Theme.px(16))
         .padding(.bottom, Theme.px(56))
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -580,18 +593,18 @@ struct HeroMeta: View {
     var body: some View {
         var parts: [AnyView] = []
         if item.isEpisode {
-            parts.append(AnyView(Text(item.displayTitle)))
+            parts.append(AnyView(Text(item.displayTitle).cssNamed("episode")))
         } else if let year = item.productionYear {
-            parts.append(AnyView(Text(String(year))))
+            parts.append(AnyView(Text(String(year)).cssNamed("year")))
         }
         if let score = item.communityRating, score > 0 {
             parts.append(AnyView(HStack(spacing: Theme.px(4)) {
                 Image(systemName: "star.fill").foregroundStyle(Theme.star).font(.system(size: Theme.px(12)))
                 Text(String(format: "%.1f", score))
-            }))
+            }.cssNamed("score")))
         }
         if let genres = item.genres, !genres.isEmpty {
-            parts.append(AnyView(Text(genres.prefix(3).joined(separator: ", "))))
+            parts.append(AnyView(Text(genres.prefix(3).joined(separator: ", ")).cssNamed("genres")))
         }
         return MetaLine(parts: parts)
             .font(Theme.font(Theme.sm))
@@ -603,6 +616,8 @@ struct HeroMeta: View {
 
 /// What's under way, as stills that play from the row: the web app's EpisodeRow.
 struct WideRow<Action: View>: View {
+    /// The row's name, `data-row`: `resume`, `next-up` or `upcoming`.
+    var id = "resume"
     let title: String
     let items: [Item]
     /// Cards with the day each airs, and how long until then.
@@ -615,16 +630,17 @@ struct WideRow<Action: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.px(12)) {
             HStack {
-                Text(title).font(Theme.font(Theme.xl, .semibold))
+                Text(title).css("media-row-title").font(Theme.font(Theme.xl, .semibold))
                 Spacer()
-                action()
+                action().css("media-row-action")
             }
             .pagePadding()
             .focusSection()
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Theme.px(16)) {
-                    ForEach(items) { item in
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         WideCard(item: item, upcoming: upcoming, offerDrop: nextUp.contains(item.id)) { play(item) }
+                            .css("media-row-item", index: index + 1, count: items.count)
                     }
                 }
                 .pagePadding()
@@ -633,6 +649,7 @@ struct WideRow<Action: View>: View {
             .edgeToEdge()
         }
         .focusSection()
+        .css("media-row", ["data-row": id, "data-shape": "wide"])
     }
 }
 
@@ -660,6 +677,7 @@ struct WideCard: View {
             Button(action: action) {
                 ZStack(alignment: .bottom) {
                     RemoteImage(url: session.client?.still(item, height: Int(Self.size.height * 2)))
+                        .css("artwork")
                         .frame(width: Self.size.width, height: Self.size.height)
                         .blur(radius: hidden ? Theme.px(12) : 0, opaque: true)
                         .animation(.easeOut(duration: 0.3), value: hidden)
@@ -670,6 +688,7 @@ struct WideCard: View {
                                     .padding(.horizontal, Theme.px(8))
                                     .padding(.vertical, Theme.px(3))
                                     .background(Capsule().fill(.black.opacity(0.75)))
+                                    .css("wide-card-badge")
                                     .padding(Theme.px(8))
                             }
                         }
@@ -677,14 +696,15 @@ struct WideCard: View {
                         GeometryReader { geometry in
                             ZStack(alignment: .leading) {
                                 Rectangle().fill(.white.opacity(0.25))
-                                Rectangle().fill(Theme.brand500).frame(width: geometry.size.width * progress / 100)
+                                Rectangle().fill(Theme.brand500).css("progress-bar-fill").frame(width: geometry.size.width * progress / 100)
                             }
                         }
                         .frame(height: Theme.px(4))
+                        .css("progress-bar")
                     }
                 }
                 .frame(width: Self.size.width, height: Self.size.height)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous))
+                .css("wide-card-image", clip: Theme.px(8))
             }
             .buttonStyle(CardStyle())
             .focused($focused)
@@ -693,23 +713,29 @@ struct WideCard: View {
             VStack(alignment: .leading, spacing: Theme.px(2)) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.isEpisode ? (item.seriesName ?? "") : (item.name ?? ""))
+                        .css("wide-card-title")
                         .font(Theme.font(15, .semibold))
                         .lineLimit(1)
                     Spacer(minLength: Theme.px(8))
                     if let until = airs.map(untilLabel) ?? item.timeLeft {
-                        Text(until).font(Theme.font(Theme.xs)).foregroundStyle(Theme.gray400)
+                        Text(until).css("wide-card-meta").font(Theme.font(Theme.xs)).foregroundStyle(Theme.gray400)
                     }
                 }
                 Text(item.isEpisode ? item.displayTitle : item.productionYear.map(String.init) ?? "")
+                    .css("wide-card-subtitle")
                     .font(Theme.font(13))
                     .foregroundStyle(Theme.gray400)
                     .lineLimit(1)
                     .blur(radius: hidden ? Theme.px(5) : 0)
                     .animation(.easeOut(duration: 0.3), value: hidden)
             }
+            .css("wide-card-text")
             .padding(.horizontal, Theme.px(2))
             .frame(width: Self.size.width, alignment: .leading)
         }
+        .css("wide-card", ["data-watched": cssFlag(item.userData?.played == true),
+                           "data-in-progress": cssFlag((item.userData?.playedPercentage ?? 0) > 0)],
+             focused: focused)
     }
 }
 

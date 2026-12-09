@@ -11,6 +11,24 @@ enum Place: String, CaseIterable, Identifiable {
     /// What the start page setting offers, as the web app's (lib/start-page.ts).
     static let startPages: [Place] = [.home, .discover, .live, .favourites, .calendar, .activity]
 
+    /// The web app's name for the page, `[data-page]`.
+    var cssName: String {
+        switch self {
+        case .account, .settings: return "settings"
+        case .activity: return "history"
+        case .together: return "party"
+        default: return rawValue
+        }
+    }
+
+    /// The web app's name for its navigation item, `data-name`.
+    var navName: String {
+        switch self {
+        case .together: return "party"
+        default: return rawValue
+        }
+    }
+
     /// The kind of page, for the background from artwork (the web app's `artPageOf`).
     var artPage: String {
         switch self {
@@ -102,6 +120,7 @@ struct MainView: View {
 
             NavigationStack(path: path(place)) {
                 page(place)
+                    .cssPage(place.cssName)
                     .artPage(place.artPage)
                     .routes()
                     .toolbar(.hidden, for: .navigationBar)
@@ -380,6 +399,7 @@ struct MainView: View {
     private var topTabs: some View {
         HStack(spacing: Theme.px(6)) {
             BrandLogo(height: Theme.px(22))
+                .css("brand-logo")
                 .frame(height: Theme.px(22))
             // The places centred between the logo and Settings and you: every place named where they
             // fit, else only the one you're on, the rest by their icons.
@@ -388,6 +408,7 @@ struct MainView: View {
                 places(named: true)
                 places(named: false)
             }
+            .css("top-tabs-pages")
             .layoutPriority(1)
             Spacer(minLength: Theme.px(12))
             tab(.settings)
@@ -431,11 +452,13 @@ struct MainView: View {
         }
         .buttonStyle(RailButtonStyle())
         .focused($railFocus, equals: item)
+        .css("nav-item", ["data-name": item.navName, "aria-current": item == place ? "page" : nil], focused: railFocus == item)
     }
 
     private var rail: some View {
         VStack(alignment: .leading, spacing: Theme.px(4)) {
             BrandLogo(height: Theme.px(32))
+                .css("brand-logo")
                 .frame(width: Theme.px(24), height: Theme.px(32))
                 .padding(.horizontal, Theme.px(14))
                 .padding(.bottom, Theme.px(24))
@@ -447,6 +470,7 @@ struct MainView: View {
             Spacer(minLength: 0)
             entry(.settings)
         }
+        .css("tv-rail")
         .padding(.horizontal, Theme.px(12))
         .padding(.vertical, Theme.px(32))
         // The rail keeps its icons' width when it opens: its names are drawn beside the buttons,
@@ -498,6 +522,7 @@ struct MainView: View {
         .buttonStyle(RailButtonStyle())
         .focused($railFocus, equals: item)
         .prefersDefaultFocus(current, in: railScope)
+        .css("nav-item", ["data-name": item.navName, "aria-current": current ? "page" : nil], focused: railFocus == item)
     }
 
     private var avatarURL: URL? {

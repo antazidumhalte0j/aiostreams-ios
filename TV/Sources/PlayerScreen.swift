@@ -31,6 +31,9 @@ struct PlayerScreen: View {
             }
         }
         .ignoresSafeArea()
+        // `html.playing`, as the web app's root is while its player fills the window.
+        .cssPage("player")
+        .cssRoot(CustomStyles.shared.playingRoot)
         // The next title's splash while its version is found.
         .overlay {
             if let finding { LoadingSplash(item: finding) }

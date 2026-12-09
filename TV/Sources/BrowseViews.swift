@@ -13,10 +13,10 @@ extension View {
         navigationDestination(for: Route.self) { route in
             Group {
                 switch route {
-                case .item(let item): DetailView(item: item).artPage("item")
-                case .library(let view): LibraryView(view: view).artPage("browse")
-                case .person(let person): PersonView(person: person).artPage("browse")
-                case .playlist(let playlist): PlaylistView(playlist: playlist).artPage("other")
+                case .item(let item): DetailView(item: item).cssPage("item").artPage("item")
+                case .library(let view): LibraryView(view: view).cssPage("library").artPage("browse")
+                case .person(let person): PersonView(person: person).cssPage("person").artPage("browse")
+                case .playlist(let playlist): PlaylistView(playlist: playlist).cssPage("playlists").artPage("other")
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -93,17 +93,19 @@ struct ItemRow: View {
     let row: HomeRow
 
     var body: some View {
+        // Landscape when most of its art is, as a row of collections may be.
+        let landscape = !row.wide && Item.landscape(row.items)
         VStack(alignment: .leading, spacing: Theme.px(12)) {
             Text(row.title)
+                .css("media-row-title")
                 .font(Theme.font(Theme.xl, .semibold))
                 .pagePadding()
-            // Landscape when most of its art is, as a row of collections may be.
-            let landscape = !row.wide && Item.landscape(row.items)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Theme.px(16)) {
-                    ForEach(row.items) { item in
+                    ForEach(Array(row.items.enumerated()), id: \.element.id) { index, item in
                         // Posters in a row open into a preview; a grid's would push its columns out.
                         PosterLink(item: item, wide: row.wide, landscape: landscape, previews: !row.wide)
+                            .css("media-row-item", index: index + 1, count: row.items.count)
                     }
                     // The whole library, from the end of its row.
                     if let library = row.library {
@@ -116,6 +118,9 @@ struct ItemRow: View {
             .edgeToEdge()
         }
         .focusSection()
+        // A catalog's row is `view:` and its id, as on the web app's home page.
+        .css("media-row", ["data-row": row.library != nil ? "view:" + row.id : row.id,
+                           "data-shape": row.wide ? "wide" : landscape ? "landscape" : "poster"])
     }
 }
 
@@ -424,6 +429,7 @@ struct PosterGrid: View {
                     .onAppear { if item.id == items.last?.id { onLast?() } }
             }
         }
+        .css("card-grid", ["data-shape": landscape ? "wide" : "poster", "data-size": prefs.posterSize])
         .pagePadding()
         .padding(.vertical, Theme.px(16))
     }
