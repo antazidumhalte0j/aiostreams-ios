@@ -31,17 +31,9 @@ struct PlayerScreen: View {
             }
         }
         .ignoresSafeArea()
-        .overlay(alignment: .bottom) {
-            if let finding {
-                HStack(spacing: Theme.px(12)) {
-                    ProgressView()
-                    Text(L("Finding a version of %@…", "\(finding.displayTitle)")).font(Theme.font(Theme.base, .medium))
-                }
-                .padding(.horizontal, Theme.px(20))
-                .padding(.vertical, Theme.px(12))
-                .background(Capsule().fill(Color(white: 17 / 255).opacity(0.95)))
-                .padding(.bottom, Theme.px(40))
-            }
+        // The next title's splash while its version is found.
+        .overlay {
+            if let finding { LoadingSplash(item: finding) }
         }
         // The party stopped this title, or moved on: its player closes.
         .onReceive(PartyFollow.shared.$bound) { bound in

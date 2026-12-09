@@ -91,20 +91,14 @@ struct PlayFlow: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) {
+            // The title's splash while its version is found before the player opens.
+            .overlay {
                 if let finding {
-                    HStack(spacing: Theme.px(12)) {
-                        ProgressView()
-                        Text(L("Finding a version of %@…", finding.isEpisode ? finding.displayTitle : finding.name ?? L("this")))
-                            .font(Theme.font(Theme.base, .medium))
-                    }
-                    .padding(.horizontal, Theme.px(20))
-                    .padding(.vertical, Theme.px(12))
-                    .background(Capsule().fill(Color(white: 17 / 255).opacity(0.95)))
-                    .padding(.bottom, Theme.px(40))
-                    .transition(.opacity)
+                    LoadingSplash(item: finding)
+                        .transition(.opacity)
                 }
             }
+            .animation(.easeOut(duration: 0.2), value: finding?.id)
             .onChange(of: pictureInPicture.restoring?.request.id) { _, _ in
                 guard restoresPictureInPicture, let model = pictureInPicture.restoring, playing == nil else { return }
                 restored = model
@@ -180,9 +174,11 @@ struct PlayFlow: ViewModifier {
     /// watch party it's found first, as the party starts it for everyone.
     private func playStraight(_ choice: VersionChoice) async {
         guard WatchParty.shared.live, !choice.item.isChannel else {
+            AppLog.info("play", "opening the player on \(choice.item.id) to find its version")
             playing = PlayerCover(choice: choice)
             return
         }
+        AppLog.info("play", "finding a version of \(choice.item.id) for the watch party")
         finding = choice.item
         defer { finding = nil }
         if let request = await resolve(choice) {
