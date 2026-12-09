@@ -24,6 +24,7 @@
 "24-hour" = "24 jam";
 "5.1 surround" = "Suara surround 5.1";
 "7.1 surround" = "Suara surround 7.1";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "Versi yang berhenti di tengah jalan atau macet dibuka ulang sekali. Jika itu juga gagal, atau sebuah versi tidak dimuat sama sekali, versi berikutnya dalam daftar diputar dari titik yang sama.";
 "About" = "Tentang";
 "Accent colour" = "Warna aksen";
 "Account" = "Akun";
@@ -134,6 +135,7 @@
 "Dismiss" = "Tutup";
 "Documentation" = "Dokumentasi";
 "Don't skip" = "Jangan lewati";
+"Don't wait" = "Jangan tunggu";
 "Donate" = "Donasi";
 "Drop show" = "Berhenti mengikuti serial";
 "Earlier" = "Sebelumnya";
@@ -146,7 +148,6 @@
 "Favourites" = "Favorit";
 "Featured on home" = "Unggulan di beranda";
 "Find versions when a title opens" = "Cari versi saat judul dibuka";
-"Finding a version of %@…" = "Mencari versi %@…";
 "Finding versions" = "Mencari versi";
 "Follows the selected card" = "Mengikuti kartu yang dipilih";
 "Follows the selected card, compact" = "Mengikuti kartu yang dipilih, ringkas";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "Beranda, poster, trailer, dan episode";
 "Home, search and catalogs" = "Beranda, pencarian, dan katalog";
 "How fast playback runs while you hold Select on the video." = "Kecepatan pemutaran saat kamu menahan tombol pilih di video.";
+"How long a later version that is ready waits for an earlier one still starting." = "Berapa lama versi berikutnya yang sudah siap menunggu versi sebelumnya yang masih dimulai.";
 "How to use the app and what each setting does." = "Cara menggunakan aplikasi dan fungsi setiap pengaturan.";
 "Huge" = "Sangat besar";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "Jika pengguna punya PIN, tambahkan setelah kata sandi dengan /, seperti password/1234.";
@@ -276,6 +278,7 @@
 "On" = "Aktif";
 "On home and in the navigation" = "Di beranda dan navigasi";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "Di halaman konfigurasimu, buka Save & Install → Jellyfin apps → Connect, ketik kode ini di kotak Quick Connect, lalu setujui.";
+"One at a time" = "Satu per satu";
 "Only forced" = "Hanya subtitel paksa";
 "Only the host controls playback." = "Hanya penyelenggara yang mengontrol pemutaran.";
 "Open" = "Buka";
@@ -419,6 +422,8 @@
 "Speed" = "Kecepatan";
 "Start a party" = "Mulai sesi nonton bersama";
 "Start page" = "Halaman awal";
+"Start the next after" = "Mulai berikutnya setelah";
+"Starting playback" = "Memulai pemutaran";
 "Stereo" = "Stereo";
 "Stop" = "Hentikan";
 "Streaming on this device" = "Streaming di perangkat ini";
@@ -488,6 +493,7 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos dan DTS:X diputar dengan kanal ketinggiannya, dirender untuk speakermu dan dikirim ke receiver sebagai Dolby MAT. Memerlukan tvOS 26. DTS:X memerlukan 7.1.4 atau 9.1.6.";
 "Try again" = "Coba lagi";
 "Try starting the party again." = "Coba mulai kembali sesi nonton bersama.";
+"Try the next version when one doesn't start" = "Coba versi berikutnya jika satu tidak dimulai";
 "Turn on" = "Aktifkan";
 "Unwatched" = "Belum ditonton";
 "Up next" = "Berikutnya ditonton";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "Versi %@ sudah rilis. Pasang dengan cara yang sama seperti salinan ini.";
 "Versions" = "Versi";
 "Versions and links" = "Versi dan tautan";
+"Versions starting at once" = "Versi yang dimulai bersamaan";
 "Versions, next episode and skipping" = "Versi, episode berikutnya, dan lewati";
 "Video" = "Video";
 "Violet" = "Violet";
 "Wait for episodes to air" = "Tunggu episode tayang";
+"Wait for the one chosen" = "Tunggu yang dipilih";
 "Watch" = "Tonton";
 "Watch together" = "Tonton bersama";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "Nonton bareng teman, masing-masing di perangkatnya: apa yang diputar, dijeda, atau dilewati satu orang, terjadi untuk semua.";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Format yang didukung speaker atau penerima audio Anda. Audio surround dengan lebih banyak saluran akan dicampur ke jumlah saluran yang didukung, dengan dialog tetap dipertahankan.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Jika suatu versi memiliki lebih dari satu jenis trek audio, jenis pertama dalam daftar ini yang tersedia akan diputar.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Jika suatu versi memiliki lebih dari satu subtitel dalam bahasa Anda, jenis pertama dalam daftar ini yang tersedia akan ditampilkan. Subtitel komentar ditempatkan paling akhir.";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "Jika sebuah versi lambat dimulai, versi berikutnya dimulai di sampingnya, dan yang pertama siap akan diputar. Versi dari tautan addon dianggap siap begitu addon menemukan berkasnya, yang dapat menambahkannya ke layanan debrid Anda.";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Titik awal subtitel setiap judul. Di bawah nol menampilkannya lebih awal. Panel Waktu di pemutar tetap bisa menggesernya saat menonton.";
 "Where the app is made, and where to report a problem." = "Tempat aplikasi dikembangkan dan tempat melaporkan masalah.";
 "White" = "Putih";
@@ -531,8 +540,8 @@
 "away" = "pergi";
 "loading" = "memuat";
 "something this device cannot read" = "sesuatu yang tidak dapat dibaca perangkat ini";
+"the stream stalled" = "streaming macet";
 "them" = "orang ini";
-"this" = "ini";
 "this user" = "pengguna ini";
 "today" = "hari ini";
 "tomorrow" = "besok";

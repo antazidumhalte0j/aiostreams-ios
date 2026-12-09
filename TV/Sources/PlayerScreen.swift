@@ -48,15 +48,42 @@ struct PlayerScreen: View {
                 model = existing
                 TVPictureInPicture.shared.restored()
             } else {
-                await start(request)
+                await start(request, racing: true)
             }
         }
     }
 
-    private func start(_ request: PlayRequest) async {
+    private func start(_ request: PlayRequest, racing: Bool = false) async {
         guard let client = session.client else { return }
         // A title in Picture in Picture gives way to this one.
         TVPictureInPicture.shared.stop()
+        var request = request
+        var opened: (id: String, url: URL)?
+        // Versions starting at once, where the settings ask for more than one.
+        if racing, prefs.failover, prefs.failoverParallel > 1, !request.isTrailer, !request.item.isChannel,
+           request.partyEntry == nil, request.source.isInfiniteStream != true {
+            let item = request.item
+            let first = request.source
+            let race = VersionRace(client: client, itemId: item.id, first: first, parallel: prefs.failoverParallel,
+                                   stagger: Double(prefs.failoverStagger), grace: Double(prefs.failoverGrace)) { [session] in
+                guard let userId = session.userId,
+                      let info = try? await client.playbackInfo(userId: userId, itemId: item.id) else { return [] }
+                let sources = (info.mediaSources ?? []).filter { $0.aiostreams?.ytId == nil }
+                return FailedVersions.after(first, in: sources, itemId: item.id)
+            }
+            let won = await race.run()
+            if Task.isCancelled {
+                if let stream = won?.stream { EngineStreams.shared.close(stream.id) }
+                return
+            }
+            // None got ready: the first plays as usual, and fails over from there.
+            if let won {
+                opened = won.stream
+                if won.source.ownId != first.ownId {
+                    request = await named(request, won.source)
+                }
+            }
+        }
         // The show's pick, as the web app keeps it, over the account's rules.
         if let userId = session.userId { await ShowPicks.shared.load(client: client, userId: userId) }
         let base = prefs.trackRules(audioLanguages: request.audioLanguages)
@@ -81,8 +108,53 @@ struct PlayerScreen: View {
             rules: prefs.playerRules
         )
         player.scrubPreviews = prefs.seekPreviews
+        player.failover = prefs.failover
+        player.nextVersion = { [weak player] at in
+            guard let player else { return false }
+            return await moveOn(from: player, at: at)
+        }
+        if let opened { player.adopt(opened) }
         model = player
         player.start()
+    }
+
+    /// The request for another version of the same title, named again for its subtitles, which
+    /// resuming then goes back to.
+    private func named(_ request: PlayRequest, _ source: MediaSource) async -> PlayRequest {
+        var chosen = source
+        var playSession = request.playSessionId
+        if let client = session.client, let userId = session.userId,
+           let info = try? await client.playbackInfo(userId: userId, itemId: request.item.id, sourceId: source.ownId),
+           let match = info.mediaSources?.first(where: { $0.ownId == source.ownId }) ?? info.mediaSources?.first {
+            chosen = match
+            playSession = info.playSessionId ?? playSession
+        }
+        LastVersions.set(request.item.id, chosen)
+        var next = PlayRequest(item: request.item, source: chosen, playSessionId: playSession, startMs: request.startMs, queue: request.queue)
+        next.audioLanguages = request.audioLanguages
+        return next
+    }
+
+    /// A version that failed gives way to the next one in the list that hasn't, from `at` seconds.
+    private func moveOn(from current: PlayerModel, at: Double) async -> Bool {
+        guard model === current, let client = session.client, let userId = session.userId else { return false }
+        let item = current.request.item
+        guard let info = try? await client.playbackInfo(userId: userId, itemId: item.id) else { return false }
+        let sources = (info.mediaSources ?? []).filter { $0.aiostreams?.ytId == nil }
+        guard let next = FailedVersions.after(current.request.source, in: sources, itemId: item.id).first else {
+            AppLog.info("player", "failover: no version left")
+            return false
+        }
+        var request = current.request
+        request = PlayRequest(item: item, source: request.source, playSessionId: request.playSessionId,
+                              startMs: at > 0 ? at * 1000 : request.startMs, queue: request.queue)
+        request.audioLanguages = current.request.audioLanguages
+        let moved = await named(request, next)
+        guard model === current else { return false }
+        AppLog.info("player", "failover: playing the next version")
+        current.stop()
+        await start(moved)
+        return true
     }
 
     /// Plays the next episode here, in the version that carries on from this one: the same binge

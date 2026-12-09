@@ -24,6 +24,7 @@
 "24-hour" = "24 ore";
 "5.1 surround" = "5.1 surround";
 "7.1 surround" = "7.1 surround";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "Una versione che si interrompe a metà o si blocca viene riaperta una volta. Se ciò non dovesse funzionare, o se una versione non si carica affatto, si passa alla successiva dell'elenco, che riprende dallo stesso punto.";
 "About" = "Informazioni";
 "Accent colour" = "Colore d'accento";
 "Account" = "Account";
@@ -134,6 +135,7 @@
 "Dismiss" = "Ignora";
 "Documentation" = "Documentazione";
 "Don't skip" = "Non saltare";
+"Don't wait" = "Non attendere";
 "Donate" = "Dona";
 "Drop show" = "Abbandona serie";
 "Earlier" = "Prima";
@@ -146,7 +148,6 @@
 "Favourites" = "Preferiti";
 "Featured on home" = "In evidenza nella home";
 "Find versions when a title opens" = "Trova le versioni quando si apre un titolo";
-"Finding a version of %@…" = "Ricerca di una versione di %@…";
 "Finding versions" = "Ricerca di versioni";
 "Follows the selected card" = "Segue il riquadro selezionato";
 "Follows the selected card, compact" = "Segue la scheda selezionata, compatto";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "Home, locandine, trailer ed episodi";
 "Home, search and catalogs" = "Home, ricerca e cataloghi";
 "How fast playback runs while you hold Select on the video." = "Quanto è veloce la riproduzione mentre tieni premuto seleziona sul video.";
+"How long a later version that is ready waits for an earlier one still starting." = "Per quanto tempo una versione successiva già pronta attende una versione precedente che si sta ancora avviando.";
 "How to use the app and what each setting does." = "Come usare l'app e cosa fa ogni impostazione.";
 "Huge" = "Molto grande";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "Se l'utente ha un PIN, aggiungilo dopo la password con una /, come password/1234.";
@@ -276,6 +278,7 @@
 "On" = "Attivato";
 "On home and in the navigation" = "Sulla schermata home nella navigazione";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "Nella tua pagina di configurazione, apri Save & Install → Jellyfin apps → Connect, digita questo codice nel campo Quick Connect e approvalo.";
+"One at a time" = "Uno alla volta";
 "Only forced" = "Solo forzati";
 "Only the host controls playback." = "Solo l'host controlla la riproduzione.";
 "Open" = "Apri";
@@ -419,6 +422,8 @@
 "Speed" = "Velocità";
 "Start a party" = "Avvia un watch party";
 "Start page" = "Pagina iniziale";
+"Start the next after" = "Avvia la successiva dopo";
+"Starting playback" = "Avvio riproduzione";
 "Stereo" = "Stereo";
 "Stop" = "Interrompi";
 "Streaming on this device" = "Streaming su questo dispositivo";
@@ -488,12 +493,13 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos e DTS:X vengono riprodotti con i canali di altezza, renderizzati per i tuoi diffusori e inviati al ricevitore come Dolby MAT. Richiede tvOS 26. DTS:X richiede 7.1.4 o 9.1.6.";
 "Try again" = "Riprova";
 "Try starting the party again." = "Prova a riavviare il watch party.";
+"Try the next version when one doesn't start" = "Passa alla versione successiva se l'avvio fallisce";
 "Turn on" = "Attiva";
 "Unwatched" = "Da vedere";
 "Up next" = "Prossimo episodio";
 "Up to %@, mixed together. Left empty, your first movie and show libraries are featured." = "Fino a %@, combinati insieme. Se lasciato vuoto, verranno messi in evidenza le tue prime librerie di film e serie.";
 "Upcoming" = "In arrivo";
-"Update" = "Aggiornamento";
+"Update" = "Aggiorna";
 "Upload while playing" = "Carica durante la riproduzione";
 "Use the address from your configure page: Save & Install → Jellyfin apps → Connect. With a share alias it's short, like your-instance/jellyfin/u/alias." = "Usa l'indirizzo della tua pagina di configurazione: Save & Install → Jellyfin apps → Connect. Con un alias di condivisione è breve, come your-instance/jellyfin/u/alias.";
 "User" = "Utente";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "È uscita la versione %@. Installala come hai installato questa copia.";
 "Versions" = "Versioni";
 "Versions and links" = "Versioni e collegamenti";
+"Versions starting at once" = "Versioni avviate contemporaneamente";
 "Versions, next episode and skipping" = "Versioni, episodio successivo e opzioni di salto";
 "Video" = "Video";
 "Violet" = "Viola";
 "Wait for episodes to air" = "Aspetta che gli episodi vadano in onda";
+"Wait for the one chosen" = "Attendi quella selezionata";
 "Watch" = "Guarda";
 "Watch together" = "Guarda insieme";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "Guarda con gli amici, ognuno sul proprio dispositivo: ciò che uno avvia, mette in pausa o salta, lo fanno tutti.";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "I formati audio supportati dai tuoi altoparlanti. Il surround con più canali viene rimixato (downmix) mantenendo intatti i dialoghi.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Quando una versione dispone di più tipi di tracce audio, verrà riprodotta automaticamente la prima dell'elenco.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Quando una versione dispone di più sottotitoli nella tua lingua, viene mostrato il primo disponibile. I commenti audio vengono inseriti per ultimi.";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "Quando una versione impiega troppo ad avviarsi, quella successiva si avvia in parallelo e viene riprodotta la prima che risulta pronta. Una versione proveniente dal link di un addon viene considerata pronta non appena l'addon trova il file, operazione che potrebbe aggiungerlo al tuo servizio debrid.";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Da dove partono i sottotitoli di ogni titolo. Sotto lo zero appaiono prima. Il pannello Sincronizzazione del player li sposta ancora durante la visione.";
 "Where the app is made, and where to report a problem." = "Dove viene creata l'app e dove segnalare un problema.";
 "White" = "Bianco";
@@ -531,8 +540,8 @@
 "away" = "assente";
 "loading" = "caricamento";
 "something this device cannot read" = "contenuto non leggibile da questo dispositivo";
+"the stream stalled" = "lo stream si è bloccato";
 "them" = "questa persona";
-"this" = "questo titolo";
 "this user" = "questo utente";
 "today" = "oggi";
 "tomorrow" = "domani";

@@ -24,6 +24,7 @@
 "24-hour" = "24 saat";
 "5.1 surround" = "5.1 Surround";
 "7.1 surround" = "7.1 Surround";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "Yarıda duran veya takılan bir sürüm bir kez yeniden açılır. Bu da başarısız olursa ya da bir sürüm hiç yüklenmezse, listedeki sonraki sürüm aynı noktadan oynatılır.";
 "About" = "Hakkında";
 "Accent colour" = "Vurgu rengi";
 "Account" = "Hesap";
@@ -134,6 +135,7 @@
 "Dismiss" = "Kapat";
 "Documentation" = "Dökümentasyon";
 "Don't skip" = "Atlama";
+"Don't wait" = "Bekleme";
 "Donate" = "Bağış yap";
 "Drop show" = "Diziyi takipten çıkar";
 "Earlier" = "Daha önce";
@@ -146,7 +148,6 @@
 "Favourites" = "Favoriler";
 "Featured on home" = "Ana sayfada öne çıkanlar";
 "Find versions when a title opens" = "Bir başlık açıldığında sürümleri bul";
-"Finding a version of %@…" = "%@ için sürüm aranıyor…";
 "Finding versions" = "Sürümler aranıyor";
 "Follows the selected card" = "Seçili kartı takip eder";
 "Follows the selected card, compact" = "Seçili kartı takip eder, kompakt";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "Ana sayfa, posterler, fragmanlar ve bölümler";
 "Home, search and catalogs" = "Ana sayfa, arama ve kataloglar";
 "How fast playback runs while you hold Select on the video." = "Videoda seçme tuşunu basılı tutarken oynatmanın hızı.";
+"How long a later version that is ready waits for an earlier one still starting." = "Hazır olan sonraki bir sürümün, hâlâ başlamakta olan önceki bir sürümü ne kadar bekleyeceği.";
 "How to use the app and what each setting does." = "Uygulamanın kullanımı ve ayarların işlevleri.";
 "Huge" = "Kocaman";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "Kullanıcının PIN'i varsa şifreden sonra / ile ekle, örneğin password/1234.";
@@ -276,6 +278,7 @@
 "On" = "Açık";
 "On home and in the navigation" = "Ana sayfada ve gezinmede";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "Yapılandırma sayfanda Save & Install → Jellyfin apps → Connect bölümünü aç, bu kodu Quick Connect kutusuna yaz ve onayla.";
+"One at a time" = "Tek tek";
 "Only forced" = "Yalnızca zorunlu";
 "Only the host controls playback." = "Oynatmayı yalnızca ev sahibi kontrol eder.";
 "Open" = "Aç";
@@ -419,6 +422,8 @@
 "Speed" = "Hız";
 "Start a party" = "Birlikte izlemeyi başlat";
 "Start page" = "Başlangıç sayfası";
+"Start the next after" = "Sonrakini şu süre sonra başlat";
+"Starting playback" = "Oynatmayı başlatma";
 "Stereo" = "Stereo";
 "Stop" = "Dur";
 "Streaming on this device" = "Bu cihazda akış";
@@ -488,6 +493,7 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos ve DTS:X, yükseklik kanallarıyla oynatılır, hoparlörlerin için işlenir ve alıcına Dolby MAT olarak gönderilir. tvOS 26 gerekir. DTS:X için 7.1.4 veya 9.1.6 gerekir.";
 "Try again" = "Yeniden dene";
 "Try starting the party again." = "Birlikte izlemeyi yeniden başlatmayı dene.";
+"Try the next version when one doesn't start" = "Biri başlamazsa sonraki sürümü dene";
 "Turn on" = "Aç";
 "Unwatched" = "İzlenmedi";
 "Up next" = "Sıradaki";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "%@ sürümü çıktı. Bu kopyayı nasıl kurduysan öyle kur.";
 "Versions" = "Sürümler";
 "Versions and links" = "Sürümler ve bağlantılar";
+"Versions starting at once" = "Aynı anda başlayan sürümler";
 "Versions, next episode and skipping" = "Sürümler, sonraki bölüm ve atlama";
 "Video" = "Video";
 "Violet" = "Mor";
 "Wait for episodes to air" = "Bölümlerin yayınlanmasını bekle";
+"Wait for the one chosen" = "Seçileni bekle";
 "Watch" = "İzle";
 "Watch together" = "Birlikte izle";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "Arkadaşlarınla, herkes kendi cihazında izle: biri neyi oynatır, duraklatır ya da atlarsa herkeste olur.";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Hoparlörlerinin veya alıcının desteklediği kanal sayısı. Daha fazla kanallı çevresel ses, diyaloglar korunarak bu sayıya indirilir.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Bir sürümde birden fazla ses parçası türü varsa bu listedeki ilk mevcut tür oynatılır.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Bir sürümde tercih ettiğin dilde birden fazla altyazı varsa bu listedeki ilk mevcut tür gösterilir. Yorum altyazıları en sona bırakılır.";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "Bir sürüm yavaş başlarsa yanında bir sonraki başlar ve ilk hazır olan oynatılır. Bir eklentinin bağlantısından gelen sürüm, eklenti dosyayı bulduğu anda hazır sayılır; bu da dosyayı debrid hizmetinize ekleyebilir.";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Her başlığın altyazılarının başladığı yer. Sıfırın altı onları daha erken gösterir. Oynatıcının Zamanlama paneli izlerken onları yine kaydırır.";
 "Where the app is made, and where to report a problem." = "Uygulamanın geliştirildiği ve sorun bildirebileceğin yer.";
 "White" = "Beyaz";
@@ -531,8 +540,8 @@
 "away" = "uzakta";
 "loading" = "yükleniyor";
 "something this device cannot read" = "bu cihazın okuyamadığı bir içerik";
+"the stream stalled" = "akış takıldı";
 "them" = "bu kişi";
-"this" = "bu";
 "this user" = "bu kullanıcı";
 "today" = "bugün";
 "tomorrow" = "yarın";

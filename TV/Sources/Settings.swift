@@ -206,6 +206,22 @@ final class Preferences: ObservableObject {
     @Published var holdRate: Double = UserDefaults.standard.object(forKey: "controls.holdRate") as? Double ?? 2 {
         didSet { UserDefaults.standard.set(holdRate, forKey: "controls.holdRate") }
     }
+    /// Starting playback, kept on this device as the web app keeps it: a version that fails is
+    /// opened again or followed by the next, and how many versions start at once.
+    @Published var failover: Bool = UserDefaults.standard.object(forKey: "playback.failover") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(failover, forKey: "playback.failover") }
+    }
+    @Published var failoverParallel: Int = UserDefaults.standard.object(forKey: "playback.failover.parallel") as? Int ?? 1 {
+        didSet { UserDefaults.standard.set(failoverParallel, forKey: "playback.failover.parallel") }
+    }
+    /// Seconds a version has before the next starts beside it.
+    @Published var failoverStagger: Int = UserDefaults.standard.object(forKey: "playback.failover.stagger") as? Int ?? 4 {
+        didSet { UserDefaults.standard.set(failoverStagger, forKey: "playback.failover.stagger") }
+    }
+    /// Seconds a later version that is ready waits for an earlier one.
+    @Published var failoverGrace: Int = UserDefaults.standard.object(forKey: "playback.failover.grace") as? Int ?? 2 {
+        didSet { UserDefaults.standard.set(failoverGrace, forKey: "playback.failover.grace") }
+    }
     @Published var seekPreviews: Bool = UserDefaults.standard.object(forKey: "controls.thumbnails") as? Bool ?? true {
         didSet { UserDefaults.standard.set(seekPreviews, forKey: "controls.thumbnails") }
     }
@@ -567,6 +583,34 @@ struct SettingsView: View {
                 note(prefs.autoPlayFirst
                     ? L("Play starts the first version, and resuming goes back to the version you were watching. Hold select on a title and choose Choose a version to pick instead.")
                     : L("Play lists the versions to choose from, but resuming goes back to the version you were watching. Hold select on a title and choose Play straight away to start the first."))
+            }
+            // The web app's Starting playback card (app/settings/starting.tsx).
+            section(L("Starting playback"), note: L("Kept on this Apple TV.")) {
+                row(L("Try the next version when one doesn't start"), value: prefs.failover ? L("On") : L("Off")) {
+                    prefs.failover.toggle()
+                }
+                note(L("A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point."))
+                if prefs.failover {
+                    row(L("Versions starting at once"), value: parallelName(prefs.failoverParallel)) {
+                        chooser = Chooser(title: L("Versions starting at once"),
+                                          options: [1, 2, 3].map { (parallelName($0), String($0)) },
+                                          current: String(prefs.failoverParallel)) { prefs.failoverParallel = Int($0) ?? 1 }
+                    }
+                    note(L("When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service."))
+                    if prefs.failoverParallel > 1 {
+                        row(L("Start the next after"), value: L("%ld seconds", prefs.failoverStagger)) {
+                            chooser = Chooser(title: L("Start the next after"),
+                                              options: [2, 4, 6, 10, 15].map { (L("%ld seconds", $0), String($0)) },
+                                              current: String(prefs.failoverStagger)) { prefs.failoverStagger = Int($0) ?? 4 }
+                        }
+                        row(L("Wait for the one chosen"), value: graceName(prefs.failoverGrace)) {
+                            chooser = Chooser(title: L("Wait for the one chosen"),
+                                              options: [0, 1, 2, 3, 5].map { (graceName($0), String($0)) },
+                                              current: String(prefs.failoverGrace)) { prefs.failoverGrace = Int($0) ?? 2 }
+                        }
+                        note(L("How long a later version that is ready waits for an earlier one still starting."))
+                    }
+                }
             }
             // The web app's Streaming on this device card, without what a TV has no use for (its disk
             // cache, incoming connections) or no way to enter (a WireGuard file).
@@ -1108,6 +1152,14 @@ struct SettingsView: View {
 
     /// Help under the row before it, in the same card, with no line between.
     /// An upload limit as the web app names it: Nothing, a rate, or No limit.
+    private func parallelName(_ count: Int) -> String {
+        count == 1 ? L("One at a time") : String(count)
+    }
+
+    private func graceName(_ seconds: Int) -> String {
+        seconds == 0 ? L("Don't wait") : L("%ld seconds", seconds)
+    }
+
     private func uploadName(_ bytes: Int) -> String {
         if bytes < 0 { return L("No limit") }
         if bytes == 0 { return L("Nothing") }

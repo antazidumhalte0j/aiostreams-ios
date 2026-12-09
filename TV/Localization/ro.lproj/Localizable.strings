@@ -24,6 +24,7 @@
 "24-hour" = "24 de ore";
 "5.1 surround" = "5.1 surround";
 "7.1 surround" = "7.1 surround";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "O versiune care se oprește pe parcurs sau se blochează este redeschisă o dată. Dacă și asta eșuează, sau o versiune nu se încarcă deloc, următoarea din listă este redată din același punct.";
 "About" = "Despre";
 "Accent colour" = "Culoare de accent";
 "Account" = "Cont";
@@ -134,6 +135,7 @@
 "Dismiss" = "Închide";
 "Documentation" = "Documentație";
 "Don't skip" = "Nu sări";
+"Don't wait" = "Nu aștepta";
 "Donate" = "Donează";
 "Drop show" = "Renunță la serial";
 "Earlier" = "Mai devreme";
@@ -146,7 +148,6 @@
 "Favourites" = "Favorite";
 "Featured on home" = "Recomandat pe pagina principală";
 "Find versions when a title opens" = "Caută versiuni la deschiderea unui titlu";
-"Finding a version of %@…" = "Se caută o versiune pentru %@…";
 "Finding versions" = "Se caută versiuni";
 "Follows the selected card" = "Urmează cardul selectat";
 "Follows the selected card, compact" = "Urmează cardul selectat, compact";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "Acasă, postere, trailere și episoade";
 "Home, search and catalogs" = "Acasă, căutare și cataloage";
 "How fast playback runs while you hold Select on the video." = "Cât de repede rulează redarea cât ții apăsat pe selectare pe videoclip.";
+"How long a later version that is ready waits for an earlier one still starting." = "Cât așteaptă o versiune ulterioară pregătită după una anterioară care încă pornește.";
 "How to use the app and what each setting does." = "Cum se folosește aplicația și ce face fiecare setare.";
 "Huge" = "Uriaș";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "Dacă utilizatorul are un PIN, adaugă-l după parolă cu /, de exemplu password/1234.";
@@ -276,6 +278,7 @@
 "On" = "Pornit";
 "On home and in the navigation" = "Pe pagina principală și în navigare";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "În pagina de configurare, deschide Save & Install → Jellyfin apps → Connect, introdu acest cod în câmpul Quick Connect și aprobă-l.";
+"One at a time" = "Câte una";
 "Only forced" = "Doar forțate";
 "Only the host controls playback." = "Doar gazda controlează redarea.";
 "Open" = "Deschide";
@@ -419,6 +422,8 @@
 "Speed" = "Viteză";
 "Start a party" = "Pornește o sesiune Watch party";
 "Start page" = "Pagina de start";
+"Start the next after" = "Pornește următoarea după";
+"Starting playback" = "Pornirea redării";
 "Stereo" = "Stereo";
 "Stop" = "Oprește";
 "Streaming on this device" = "Streaming pe acest dispozitiv";
@@ -488,6 +493,7 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos și DTS:X se redau cu canalele de înălțime, randate pentru boxele tale și trimise receiverului ca Dolby MAT. Necesită tvOS 26. DTS:X necesită 7.1.4 sau 9.1.6.";
 "Try again" = "Încearcă din nou";
 "Try starting the party again." = "Încearcă să pornești din nou sesiunea Watch party.";
+"Try the next version when one doesn't start" = "Încearcă versiunea următoare când una nu pornește";
 "Turn on" = "Activează";
 "Unwatched" = "Nevăzut";
 "Up next" = "Urmează";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "A apărut versiunea %@. Instaleaz-o la fel cum ai instalat această copie.";
 "Versions" = "Versiuni";
 "Versions and links" = "Versiuni și linkuri";
+"Versions starting at once" = "Versiuni pornite simultan";
 "Versions, next episode and skipping" = "Versiuni, episodul următor și sărituri";
 "Video" = "Video";
 "Violet" = "Violet";
 "Wait for episodes to air" = "Așteaptă difuzarea episoadelor";
+"Wait for the one chosen" = "Așteaptă versiunea aleasă";
 "Watch" = "Vizionează";
 "Watch together" = "Vizionează împreună";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "Vizionează cu prietenii, fiecare pe dispozitivul lui: ce redă, pune pe pauză sau sare unul, se întâmplă la toți.";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Ce acceptă boxele sau receiverul tău. Sunetul surround cu mai multe canale este redus, păstrând dialogul.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Când o versiune are mai multe tipuri de piste audio, se redă primul dintre acestea pe care îl are.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Când o versiune are mai multe subtitrări în limba ta, se afișează prima dintre acestea pe care o are. Comentariul vine ultimul.";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "Când o versiune pornește greu, următoarea pornește alături, iar prima pregătită este redată. O versiune din linkul unui addon contează ca pregătită odată ce addonul a găsit fișierul, ceea ce îl poate adăuga la serviciul tău debrid.";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "De unde încep subtitrările fiecărui titlu. Sub zero apar mai devreme. Panoul Sincronizare din player le mută în continuare în timp ce vizionezi.";
 "Where the app is made, and where to report a problem." = "Unde este realizată aplicația și unde poți raporta o problemă.";
 "White" = "Alb";
@@ -531,8 +540,8 @@
 "away" = "absent";
 "loading" = "se încarcă";
 "something this device cannot read" = "ceva ce acest dispozitiv nu poate citi";
+"the stream stalled" = "fluxul s-a blocat";
 "them" = "această persoană";
-"this" = "acesta";
 "this user" = "acest utilizator";
 "today" = "azi";
 "tomorrow" = "mâine";

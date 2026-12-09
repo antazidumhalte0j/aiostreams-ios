@@ -151,12 +151,14 @@ final class PlayerModel: ObservableObject {
     }
 
     private func observe() {
+        watchStalls()
         engine.$state
             .sink { [weak self] state in
                 guard let self else { return }
                 switch state {
                 case .playing:
                     self.started = true
+                    FailedVersions.started(self.request.item.id)
                     self.setPaused(false)
                 case .paused: self.setPaused(true)
                 case .ended: self.finished = true
@@ -171,7 +173,7 @@ final class PlayerModel: ObservableObject {
                         self.start()
                         return
                     }
-                    self.failure = message
+                    self.fail(message)
                 default: break
                 }
             }
@@ -259,7 +261,7 @@ final class PlayerModel: ObservableObject {
             return
         }
         guard var url = engineURL ?? client.streamURL(itemId: request.item.id, source: request.source) else {
-            failure = L("This version has no address to play.")
+            fail(L("This version has no address to play."))
             return
         }
         if sequential, !isLive {
@@ -384,7 +386,7 @@ final class PlayerModel: ObservableObject {
             } catch is CancellationError {
             } catch {
                 AppLog.warn("player", "load failed: \(error)")
-                self.failure = error.localizedDescription
+                self.fail(error.localizedDescription)
             }
         }
     }
@@ -395,7 +397,7 @@ final class PlayerModel: ObservableObject {
 
     private func openThroughEngine() {
         guard EngineHost.available else {
-            failure = L("This version has no address to play.")
+            fail(L("This version has no address to play."))
             return
         }
         loadTask = Task { [weak self] in
@@ -415,14 +417,86 @@ final class PlayerModel: ObservableObject {
             } catch is CancellationError {
             } catch {
                 AppLog.warn("player", "engine stream didn't open: \(error.localizedDescription)")
-                self.failure = error.localizedDescription
+                self.fail(error.localizedDescription)
             }
         }
     }
 
+    /// A stream the engine already opened for this version, as a race between versions leaves it.
+    func adopt(_ stream: (id: String, url: URL)) {
+        engineStream = stream.id
+        engineURL = stream.url
+        EngineStreams.shared.onCorrupt(stream.id) { [weak self] in self?.reloadFromEngine() }
+    }
+
+    // MARK: - Failover
+
+    /// Starting playback's first setting: a version that fails is opened again or followed by
+    /// the next (the web app's lib/playback/failover.ts). Not for live, trailers or a party's title.
+    var failover = false
+    /// Plays the next version from a position, telling whether there was one.
+    var nextVersion: ((_ at: Double) async -> Bool)?
+    /// The version has been opened again once since it played.
+    private var reopened = false
+    private var stallTimer: Task<Void, Never>?
+    /// Buffering this long while playing counts as the version failing.
+    private static let stallSeconds: Double = 15
+
+    private var failsOver: Bool { failover && !isLive && !request.isTrailer && request.partyEntry == nil }
+
+    /// A failure: a version that has played is opened again from where it stopped, once; after that,
+    /// or one that never started, the next version plays from the same point; failing all that,
+    /// it shows.
+    private func fail(_ message: String) {
+        guard !stopped, failure == nil else { return }
+        guard failsOver else {
+            failure = message
+            return
+        }
+        if started, !reopened {
+            reopened = true
+            AppLog.info("player", "failover: opening the version again: \(message)")
+            reopenAt = position
+            loadTask?.cancel()
+            loadTask = nil
+            start()
+            return
+        }
+        FailedVersions.note(request.item.id, request.source.ownId)
+        guard let nextVersion else {
+            failure = message
+            return
+        }
+        let at = started ? position : (request.startMs ?? 0) / 1000
+        AppLog.info("player", "failover: \(message); trying the next version")
+        Task { [weak self] in
+            if await nextVersion(at) { return }
+            guard let self, !self.stopped else { return }
+            self.failure = message
+        }
+    }
+
+    /// Watches for a version stuck buffering while it plays.
+    private func watchStalls() {
+        Publishers.CombineLatest4($started, $waiting, $paused, $failure)
+            .map { started, waiting, paused, failure in started && waiting && !paused && failure == nil }
+            .removeDuplicates()
+            .sink { [weak self] stuck in
+                guard let self else { return }
+                self.stallTimer?.cancel()
+                guard stuck, self.failsOver else { return }
+                self.stallTimer = Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(Self.stallSeconds))
+                    guard !Task.isCancelled, let self else { return }
+                    self.fail(L("the stream stalled"))
+                }
+            }
+            .store(in: &bag)
+    }
+
     /// Bytes the engine already gave the player were wrong (a torrent piece that failed its check):
     /// the stream is read again from where it is, as the web player does.
-    private func reloadFromEngine() {
+    func reloadFromEngine() {
         guard !stopped, engineURL != nil else { return }
         reopenAt = position
         loadTask?.cancel()
@@ -1097,6 +1171,7 @@ final class PlayerModel: ObservableObject {
         party = nil
         progressTimer?.invalidate()
         loadTask?.cancel()
+        stallTimer?.cancel()
         if let engineStream { EngineStreams.shared.close(engineStream) }
         engineStream = nil
         if reported {

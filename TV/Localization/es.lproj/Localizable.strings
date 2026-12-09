@@ -24,6 +24,7 @@
 "24-hour" = "24 horas";
 "5.1 surround" = "5.1 surround";
 "7.1 surround" = "7.1 surround";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "Una versión que se detiene a mitad o se queda atascada se vuelve a abrir una vez. Si eso también falla, o una versión no carga en absoluto, la siguiente de la lista se reproduce desde el mismo punto.";
 "About" = "Acerca de";
 "Accent colour" = "Color de acento";
 "Account" = "Cuenta";
@@ -134,6 +135,7 @@
 "Dismiss" = "Descartar";
 "Documentation" = "Documentación";
 "Don't skip" = "No omitir";
+"Don't wait" = "No esperar";
 "Donate" = "Donar";
 "Drop show" = "Dejar serie";
 "Earlier" = "Antes";
@@ -146,7 +148,6 @@
 "Favourites" = "Favoritos";
 "Featured on home" = "Destacado en la página de inicio";
 "Find versions when a title opens" = "Buscar versiones al abrir un título";
-"Finding a version of %@…" = "Buscando una versión de %@…";
 "Finding versions" = "Buscando versiones";
 "Follows the selected card" = "Sigue la tarjeta seleccionada";
 "Follows the selected card, compact" = "Sigue la tarjeta seleccionada, compacto";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "Inicio, pósteres, tráileres y episodios";
 "Home, search and catalogs" = "Inicio, búsqueda y catálogos";
 "How fast playback runs while you hold Select on the video." = "A qué velocidad se reproduce mientras mantienes pulsado seleccionar sobre el vídeo.";
+"How long a later version that is ready waits for an earlier one still starting." = "Cuánto espera una versión posterior ya lista a una anterior que aún se está iniciando.";
 "How to use the app and what each setting does." = "Cómo usar la aplicación y qué hace cada ajuste.";
 "Huge" = "Enorme";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "Si el usuario tiene un PIN, añádelo después de la contraseña con una /, como password/1234.";
@@ -276,6 +278,7 @@
 "On" = "Activado";
 "On home and in the navigation" = "En el inicio y en la navegación";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "En tu página de configuración, abre Save & Install → Jellyfin apps → Connect, escribe este código en el cuadro de Quick Connect y apruébalo.";
+"One at a time" = "De una en una";
 "Only forced" = "Solo forzados";
 "Only the host controls playback." = "Solo el anfitrión controla la reproducción.";
 "Open" = "Abrir";
@@ -419,6 +422,8 @@
 "Speed" = "Velocidad";
 "Start a party" = "Organiza un grupo";
 "Start page" = "Página de inicio";
+"Start the next after" = "Iniciar la siguiente tras";
+"Starting playback" = "Inicio de la reproducción";
 "Stereo" = "Estéreo";
 "Stop" = "Detener";
 "Streaming on this device" = "Streaming en este dispositivo";
@@ -488,6 +493,7 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos y DTS:X se reproducen con sus canales de altura, renderizados para tus altavoces y enviados a tu receptor como Dolby MAT. Requiere tvOS 26. DTS:X requiere 7.1.4 o 9.1.6.";
 "Try again" = "Intentar de nuevo";
 "Try starting the party again." = "Intenta comenzar el grupo nuevamente.";
+"Try the next version when one doesn't start" = "Probar la siguiente versión si una no se inicia";
 "Turn on" = "Activar";
 "Unwatched" = "No vistos";
 "Up next" = "A continuación";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "Ya está la versión %@. Instálala igual que instalaste esta copia.";
 "Versions" = "Versiones";
 "Versions and links" = "Versiones y enlaces";
+"Versions starting at once" = "Versiones que se inician a la vez";
 "Versions, next episode and skipping" = "Versiones, siguiente episodio y saltos";
 "Video" = "Video";
 "Violet" = "Violeta";
 "Wait for episodes to air" = "Esperar a que se emitan los episodios";
+"Wait for the one chosen" = "Esperar a la elegida";
 "Watch" = "Ver";
 "Watch together" = "Ver en grupo";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "Mira con amigos, cada uno en su dispositivo: lo que uno reproduce, pausa o salta, lo hacen todos.";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "Depende de lo que admitan tus altavoces o tu receptor. El sonido envolvente con más canales se reduce a una configuración menor, conservando los diálogos.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "Cuando una versión cuenta con más de un tipo de pista de audio, se reproduce la primera de ellas.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "Cuando una versión cuenta con más de un subtítulo en tu idioma, se muestra el primero de ellos. Los comentarios aparecen al final.";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "Cuando una versión tarda en iniciarse, la siguiente se inicia a su lado y se reproduce la primera que esté lista. Una versión del enlace de un complemento cuenta como lista en cuanto el complemento encuentra el archivo, lo que puede añadirlo a tu servicio debrid.";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "Dónde empiezan los subtítulos de cada título. Por debajo de cero aparecen antes. El panel Sincronización del reproductor los sigue moviendo mientras ves.";
 "Where the app is made, and where to report a problem." = "Dónde se desarrolla la aplicación y dónde informar de un problema.";
 "White" = "Blanco";
@@ -531,8 +540,8 @@
 "away" = "ausente";
 "loading" = "cargando";
 "something this device cannot read" = "algo que este dispositivo no puede leer";
+"the stream stalled" = "la transmisión se detuvo";
 "them" = "esta persona";
-"this" = "esto";
 "this user" = "este usuario";
 "today" = "hoy";
 "tomorrow" = "mañana";

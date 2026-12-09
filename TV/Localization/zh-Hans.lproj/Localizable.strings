@@ -24,6 +24,7 @@
 "24-hour" = "24 小时制";
 "5.1 surround" = "5.1 环绕声";
 "7.1 surround" = "7.1 环绕声";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "中途停止或卡住的版本会重新打开一次。如果仍然失败，或某个版本根本无法加载，则从同一位置播放列表中的下一个版本。";
 "About" = "关于";
 "Accent colour" = "强调色";
 "Account" = "账户";
@@ -134,6 +135,7 @@
 "Dismiss" = "关闭";
 "Documentation" = "文档";
 "Don't skip" = "不跳过";
+"Don't wait" = "不等待";
 "Donate" = "捐赠";
 "Drop show" = "移除剧集";
 "Earlier" = "更早";
@@ -146,7 +148,6 @@
 "Favourites" = "收藏";
 "Featured on home" = "在首页精选展示";
 "Find versions when a title opens" = "打开影片时查找版本";
-"Finding a version of %@…" = "正在查找 %@ 的版本…";
 "Finding versions" = "正在查找版本";
 "Follows the selected card" = "跟随当前选中的卡片";
 "Follows the selected card, compact" = "跟随所选卡片，紧凑";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "首页、海报、预告片和剧集";
 "Home, search and catalogs" = "首页、搜索和目录";
 "How fast playback runs while you hold Select on the video." = "在视频上按住选择键时的播放速度。";
+"How long a later version that is ready waits for an earlier one still starting." = "已就绪的后续版本等待仍在启动的前一个版本的时长。";
 "How to use the app and what each setting does." = "介绍应用的使用方法和各项设置的作用。";
 "Huge" = "特大";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "如果用户设置了 PIN，请在密码后加上 / 和 PIN，例如 password/1234。";
@@ -276,6 +278,7 @@
 "On" = "开启";
 "On home and in the navigation" = "在首页和导航中";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "在配置页面中打开 Save & Install → Jellyfin apps → Connect，将此代码输入快速连接框并批准。";
+"One at a time" = "一次一个";
 "Only forced" = "仅强制字幕";
 "Only the host controls playback." = "只有主持人可以控制播放。";
 "Open" = "打开";
@@ -419,6 +422,8 @@
 "Speed" = "速度";
 "Start a party" = "开始一起观看";
 "Start page" = "启动页面";
+"Start the next after" = "多久后启动下一个";
+"Starting playback" = "开始播放";
 "Stereo" = "立体声";
 "Stop" = "停止";
 "Streaming on this device" = "在此设备上串流";
@@ -488,6 +493,7 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "TrueHD Atmos 和 DTS:X 会连同高度声道一起播放，按你的扬声器渲染后以 Dolby MAT 发送到你的功放。需要 tvOS 26。DTS:X 需要 7.1.4 或 9.1.6。";
 "Try again" = "重试";
 "Try starting the party again." = "请尝试重新开始一起观看。";
+"Try the next version when one doesn't start" = "某个版本无法开始时尝试下一个版本";
 "Turn on" = "开启";
 "Unwatched" = "未观看";
 "Up next" = "接下来播放";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "版本 %@ 已发布。请用安装此副本的方式安装它。";
 "Versions" = "版本";
 "Versions and links" = "版本和链接";
+"Versions starting at once" = "同时开始的版本数";
 "Versions, next episode and skipping" = "版本、下一集和跳过";
 "Video" = "视频";
 "Violet" = "紫罗兰";
 "Wait for episodes to air" = "等待剧集播出";
+"Wait for the one chosen" = "等待所选版本";
 "Watch" = "观看";
 "Watch together" = "一起观看";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "和朋友一起看，每人用自己的设备：一个人播放、暂停或跳转，所有人同步。";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "扬声器或接收器接收的音频格式。声道数更多的环绕声会混音降级，同时保留对白。";
 "When a version has more than one kind of audio track, the first of these it has plays." = "当某个版本包含多种音轨时，会播放列表中优先级最高且该版本具备的音轨。";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "当某个版本包含多条你所用语言的字幕时，会显示列表中优先级最高且该版本具备的字幕。评论字幕优先级最低。";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "当某个版本启动缓慢时，下一个版本会同时启动，先准备好的版本将被播放。来自插件链接的版本在插件找到文件后即视为就绪，这可能会将其添加到你的 debrid 服务。";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "每个影片字幕的起始偏移。小于零则提前显示。观看时仍可在播放器的“时间同步”面板中调整。";
 "Where the app is made, and where to report a problem." = "了解应用的开发来源，以及如何报告问题。";
 "White" = "白色";
@@ -531,8 +540,8 @@
 "away" = "离开";
 "loading" = "加载中";
 "something this device cannot read" = "此设备无法读取的内容";
+"the stream stalled" = "流已卡住";
 "them" = "此人";
-"this" = "此影片";
 "this user" = "此用户";
 "today" = "今天";
 "tomorrow" = "明天";

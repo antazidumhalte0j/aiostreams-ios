@@ -36,6 +36,11 @@ final class EngineStreams {
     /// Told when a stream gave the player bytes that turned out wrong, so it loads again.
     private var corrupted: [String: () -> Void] = [:]
 
+    /// Whom to tell when an open stream's bytes turn out wrong, for one opened before its player.
+    func onCorrupt(_ id: String, _ handler: @escaping () -> Void) {
+        if live.contains(id) { corrupted[id] = handler }
+    }
+
     private init() {
         EngineHost.shared.send = { [weak self] json in self?.received(json) }
     }

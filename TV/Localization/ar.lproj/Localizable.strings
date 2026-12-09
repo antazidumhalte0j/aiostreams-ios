@@ -24,6 +24,7 @@
 "24-hour" = "24 ساعة";
 "5.1 surround" = "صوت محيطي 5.1";
 "7.1 surround" = "صوت محيطي 7.1";
+"A version that stops partway or stalls is opened again once. When that fails too, or a version doesn't load at all, the next one in the list plays from the same point." = "يُعاد فتح الإصدار الذي يتوقف في المنتصف أو يتعثر مرة واحدة. وإذا فشل ذلك أيضًا، أو لم يُحمَّل الإصدار إطلاقًا، يُشغَّل الإصدار التالي في القائمة من النقطة نفسها.";
 "About" = "حول";
 "Accent colour" = "لون التمييز";
 "Account" = "الحساب";
@@ -134,6 +135,7 @@
 "Dismiss" = "تجاهل";
 "Documentation" = "الوثائق";
 "Don't skip" = "عدم التخطي";
+"Don't wait" = "عدم الانتظار";
 "Donate" = "تبرّع";
 "Drop show" = "إسقاط المسلسل";
 "Earlier" = "سابقًا";
@@ -146,7 +148,6 @@
 "Favourites" = "المفضلة";
 "Featured on home" = "مميز في الرئيسية";
 "Find versions when a title opens" = "البحث عن النسخ عند فتح عنوان";
-"Finding a version of %@…" = "جارٍ البحث عن نسخة من %@…";
 "Finding versions" = "جارٍ البحث عن النسخ";
 "Follows the selected card" = "يتتبع البطاقة المحددة";
 "Follows the selected card, compact" = "يتبع البطاقة المحددة، مضغوط";
@@ -179,6 +180,7 @@
 "Home, posters, trailers and episodes" = "الصفحة الرئيسية والملصقات والمقاطع الدعائية والحلقات";
 "Home, search and catalogs" = "الصفحة الرئيسية والبحث والكتالوجات";
 "How fast playback runs while you hold Select on the video." = "سرعة التشغيل أثناء الضغط مطولًا على زر التحديد فوق الفيديو.";
+"How long a later version that is ready waits for an earlier one still starting." = "المدة التي ينتظرها إصدار لاحق جاهز إصدارًا سابقًا ما زال يبدأ.";
 "How to use the app and what each setting does." = "كيفية استخدام التطبيق وما يفعله كل إعداد.";
 "Huge" = "ضخم";
 "If the user has a PIN, add it after the password with a /, like password/1234." = "إذا كان لدى المستخدم رمز PIN، فأضفه بعد كلمة المرور مع /، مثل password/1234.";
@@ -276,6 +278,7 @@
 "On" = "مُفعّل";
 "On home and in the navigation" = "في الصفحة الرئيسية وفي التنقل";
 "On your configure page, open Save & Install → Jellyfin apps → Connect, type this code into the Quick Connect box and approve it." = "في صفحة الإعداد، افتح Save & Install → Jellyfin apps → Connect، واكتب هذا الرمز في خانة Quick Connect ووافق عليه.";
+"One at a time" = "واحد في كل مرة";
 "Only forced" = "المفروضة فقط";
 "Only the host controls playback." = "المضيف وحده يتحكم بالتشغيل.";
 "Open" = "فتح";
@@ -419,6 +422,8 @@
 "Speed" = "السرعة";
 "Start a party" = "بدء جلسة مشاهدة";
 "Start page" = "صفحة البدء";
+"Start the next after" = "بدء التالي بعد";
+"Starting playback" = "بدء التشغيل";
 "Stereo" = "ستيريو";
 "Stop" = "إيقاف";
 "Streaming on this device" = "البث على هذا الجهاز";
@@ -488,6 +493,7 @@
 "TrueHD Atmos and DTS:X play with their height channels, rendered for your speakers and sent to your receiver as Dolby MAT. Needs tvOS 26. DTS:X needs 7.1.4 or 9.1.6." = "يُشغَّل TrueHD Atmos وDTS:X مع قنوات الارتفاع، مُعالجةً لسماعاتك ومُرسلةً إلى جهاز الاستقبال بصيغة Dolby MAT. يتطلب tvOS 26. ويتطلب DTS:X نظام 7.1.4 أو 9.1.6.";
 "Try again" = "حاول مرة أخرى";
 "Try starting the party again." = "جرّب بدء جلسة المشاهدة مرة أخرى.";
+"Try the next version when one doesn't start" = "تجربة الإصدار التالي عندما لا يبدأ أحدها";
 "Turn on" = "تشغيل";
 "Unwatched" = "غير مشاهد";
 "Up next" = "التالي";
@@ -501,10 +507,12 @@
 "Version %@ is out. Install it the way you installed this copy." = "صدر الإصدار %@. ثبّته بالطريقة التي ثبّت بها هذه النسخة.";
 "Versions" = "النسخ";
 "Versions and links" = "النسخ والروابط";
+"Versions starting at once" = "الإصدارات التي تبدأ معًا";
 "Versions, next episode and skipping" = "الإصدارات والحلقة التالية والتخطي";
 "Video" = "الفيديو";
 "Violet" = "بنفسجي";
 "Wait for episodes to air" = "انتظار بث الحلقات";
+"Wait for the one chosen" = "انتظار الإصدار المختار";
 "Watch" = "مشاهدة";
 "Watch together" = "المشاهدة معًا";
 "Watch with friends, each on their own device: what one plays, pauses or skips to, everyone does." = "شاهد مع أصدقائك، كلٌّ على جهازه: ما يشغّله أحدكم أو يوقفه أو يتخطى إليه، يحدث عند الجميع.";
@@ -516,6 +524,7 @@
 "What your speakers or receiver take. Surround sound with more is mixed down, with its dialogue kept in." = "ما تستقبله مكبرات الصوت أو جهاز الاستقبال. أما الصوت المحيطي الأكثر قنوات فيُدمج في عدد أقل، مع الإبقاء على الحوار.";
 "When a version has more than one kind of audio track, the first of these it has plays." = "عندما تحتوي النسخة على أكثر من نوع من المسارات الصوتية، يُشغَّل أول ما تملكه من هذه.";
 "When a version has more than one subtitle in your language, the first of these it has shows. Commentary comes last." = "عندما تحتوي النسخة على أكثر من ترجمة بلغتك، يُعرض أول ما تملكه من هذه. ويأتي التعليق أخيرًا.";
+"When a version is slow to start, the next one starts beside it, and the first to be ready plays. A version from an addon's link counts as ready once the addon has found the file, which can add it to your debrid service." = "عندما يبطئ إصدار في البدء، يبدأ الإصدار التالي بجانبه، ويُشغَّل أول إصدار يصبح جاهزًا. يُعدّ الإصدار القادم من رابط إضافة جاهزًا بمجرد أن تعثر الإضافة على الملف، وقد يضيفه ذلك إلى خدمة debrid لديك.";
 "Where every title's subtitles start. Below zero shows them earlier. The player's Timing panel still moves them while you watch." = "نقطة بدء ترجمات كل عنوان. القيم الأقل من الصفر تُظهرها مبكرًا. ولا تزال لوحة التوقيت في المشغّل تحرّكها أثناء المشاهدة.";
 "Where the app is made, and where to report a problem." = "أين يُصنع التطبيق، وأين يُبلَّغ عن مشكلة.";
 "White" = "أبيض";
@@ -531,8 +540,8 @@
 "away" = "غائب";
 "loading" = "جارٍ التحميل";
 "something this device cannot read" = "شيء لا يستطيع هذا الجهاز قراءته";
+"the stream stalled" = "توقف البث";
 "them" = "هذا الشخص";
-"this" = "هذا";
 "this user" = "هذا المستخدم";
 "today" = "اليوم";
 "tomorrow" = "غدًا";
