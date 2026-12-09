@@ -99,6 +99,8 @@ struct ServersView: View {
             }
         }
         .foregroundStyle(.white)
+        .cssPage("sign-in")
+        .css("auth-card", ["data-name": "servers"])
         .alert(L("Sign out"), isPresented: Binding(get: { signingOut != nil }, set: { if !$0 { signingOut = nil } }),
                presenting: signingOut) { server in
             Button(L("Sign out"), role: .destructive) {
@@ -131,13 +133,14 @@ struct ServersView: View {
             GeometryReader { space in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Theme.px(28)) {
-                        ForEach(session.servers) { server in card(server) }
+                        ForEach(session.servers) { server in card(server).css("server") }
                         Button { adding = true } label: { addCard }
                             .buttonStyle(CardStyle(radius: Theme.px(20)))
                     }
                     .padding(.horizontal, Theme.px(80))
                     .padding(.vertical, Theme.px(24))
                     .frame(minWidth: space.size.width)
+                    .css("servers")
                 }
                 .scrollClipDisabled()
             }
@@ -361,7 +364,7 @@ struct SignInView: View {
         ZStack {
             WelcomeBackground()
             VStack(spacing: Theme.px(28)) {
-                BrandLogo(height: Theme.px(64))
+                BrandLogo(height: Theme.px(64)).css("brand-logo")
                 switch mode {
                 case .pick: picker
                 case .password(let user): passwordForm(user)
@@ -384,6 +387,7 @@ struct SignInView: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: exitArmed)
+        .cssPage("sign-in")
         .task { await load() }
         .onDisappear { poll?.cancel() }
         .onChange(of: mode) { _, mode in
@@ -423,11 +427,12 @@ struct SignInView: View {
                 let grid = VStack(spacing: Theme.px(28)) {
                     ForEach(rows.indices, id: \.self) { row in
                         HStack(spacing: Theme.px(40)) {
-                            ForEach(rows[row]) { user in avatarButton(user) }
+                            ForEach(rows[row]) { user in avatarButton(user).css("user-picker-user") }
                         }
                     }
                 }
                 .padding(.vertical, Theme.px(12))
+                .css("user-picker")
                 Group {
                     if rows.count > 2 {
                         ScrollView { grid.frame(maxWidth: .infinity) }
@@ -447,6 +452,7 @@ struct SignInView: View {
                 Button(L("Change server")) { session.leaveServer() }
             }
             .buttonStyle(SoftPillStyle())
+            .css("sign-in-links")
             .padding(.top, Theme.px(8))
             .focusSection()
         }
@@ -523,6 +529,7 @@ struct SignInView: View {
                 .foregroundStyle(Theme.gray200)
             if let code {
                 Text(code)
+                    .css("quick-connect-code")
                     .font(Theme.font(64, .bold))
                     .monospacedDigit()
                     .kerning(Theme.px(8))

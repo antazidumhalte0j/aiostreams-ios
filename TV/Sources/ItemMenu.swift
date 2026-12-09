@@ -52,14 +52,25 @@ struct ItemMenu: ViewModifier {
     }
     private var favourite: Bool { item.userData?.isFavorite == true }
 
+    /// Whether Custom CSS leaves the menu's item in, as the web app's `item-menu` names them.
+    private func shows(_ name: String) -> Bool {
+        let menu = StyleNode(ui: "item-menu")
+        let entry = StyleNode(tag: "div", attributes: ["data-name": name], classes: ["UI-ContextMenu__item"])
+        return !CustomStyles.shared.engine.style([menu, entry]).hidden
+    }
+
     func body(content: Content) -> some View {
         content.contextMenu {
             if item.playable {
-                Button { play(item, .usual) } label: {
-                    Label(item.resumeMs != nil ? L("Resume") : L("Play"), systemImage: "play.fill")
+                if shows("play") {
+                    Button { play(item, .usual) } label: {
+                        Label(item.resumeMs != nil ? L("Resume") : L("Play"), systemImage: "play.fill")
+                    }
                 }
                 // The other way to start, as holding Play does in the web app.
-                if playsStraight {
+                if !shows(playsStraight ? "choose-version" : "play-now") {
+                    // Left out by Custom CSS.
+                } else if playsStraight {
                     Button { play(item, .list) } label: {
                         Label(L("Choose a version"), systemImage: "list.bullet")
                     }
@@ -69,7 +80,9 @@ struct ItemMenu: ViewModifier {
                     }
                 }
             }
-            if item.isEpisode, let seriesId = item.seriesId {
+            if !shows("open") {
+                // Left out by Custom CSS.
+            } else if item.isEpisode, let seriesId = item.seriesId {
                 Button {
                     openRoute(.item(Item(id: seriesId, name: item.seriesName, type: "Series")))
                 } label: {
@@ -84,7 +97,7 @@ struct ItemMenu: ViewModifier {
             }
             if item.type != "BoxSet" {
                 // Watched before but started again: marking it watched finishes this time through.
-                if !played || item.resumeMs != nil {
+                if shows("watched"), !played || item.resumeMs != nil {
                     Button {
                         act { client, userId in
                             try await client.call("POST", "/UserPlayedItems/\(item.id)", ["userId": userId])
@@ -93,7 +106,7 @@ struct ItemMenu: ViewModifier {
                         Label(L("Mark watched"), systemImage: "checkmark")
                     }
                 }
-                if played {
+                if shows("watched"), played {
                     Button {
                         act { client, userId in
                             try await client.call("DELETE", "/UserPlayedItems/\(item.id)", ["userId": userId])
@@ -102,14 +115,14 @@ struct ItemMenu: ViewModifier {
                         Label(L("Mark unwatched"), systemImage: "arrow.uturn.backward")
                     }
                 }
-                if item.isEpisode, item.seriesId != nil {
+                if shows("watched-up-to"), item.isEpisode, item.seriesId != nil {
                     Button {
                         act { client, userId in try await markUpTo(client: client, userId: userId) }
                     } label: {
                         Label(L("Mark watched up to here"), systemImage: "checkmark.circle")
                     }
                 }
-                if item.resumeMs != nil {
+                if shows("remove-resume"), item.resumeMs != nil {
                     Button {
                         act { client, userId in
                             let _: UserData? = try await client.post(
@@ -134,7 +147,7 @@ struct ItemMenu: ViewModifier {
                     Label(L("Drop show"), systemImage: "hand.thumbsdown")
                 }
             }
-            if favourite || item.type == "Movie" || item.isSeries {
+            if shows("favourite"), favourite || item.type == "Movie" || item.isSeries {
                 Button {
                     act { client, userId in
                         try await client.call(favourite ? "DELETE" : "POST", "/UserFavoriteItems/\(item.id)", ["userId": userId])

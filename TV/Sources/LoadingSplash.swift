@@ -15,21 +15,25 @@ struct LoadingSplash: View {
         ZStack {
             Color.black
             RemoteImage(url: session.client?.backdrop(item, height: 1080))
+                .css("player-cover-image")
                 .opacity(0.3)
             VStack(spacing: Theme.px(24)) {
                 logo
                 if let line, !line.isEmpty {
                     Text(line)
+                        .css("player-cover-detail")
                         .font(Theme.font(Theme.lg, .medium))
                         .foregroundStyle(.white.opacity(0.85))
                         .lineLimit(1)
                 }
                 LoadingBar()
+                    .css("player-cover-bar")
                     .padding(.top, Theme.px(12))
             }
             .padding(.horizontal, Theme.px(80))
         }
         .ignoresSafeArea()
+        .css("player-cover")
     }
 
     @ViewBuilder private var logo: some View {
@@ -43,8 +47,10 @@ struct LoadingSplash: View {
                 }
             }
             .frame(maxWidth: Theme.px(420), maxHeight: Theme.px(180))
+            .css("player-cover-logo")
         } else {
             Text(name)
+                .css("player-cover-title")
                 .font(Theme.font(Theme.xl3 * 1.5, .bold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)

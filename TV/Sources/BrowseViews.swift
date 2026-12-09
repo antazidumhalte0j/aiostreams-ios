@@ -71,6 +71,7 @@ struct PageTitle: View {
 
     var body: some View {
         Text(text)
+            .css("page-title")
             .font(Theme.font(Theme.xl3, .bold))
             .frame(maxWidth: .infinity, alignment: .leading)
             .pagePadding()
@@ -577,16 +578,19 @@ struct DiscoverView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: Theme.px(12)) {
             Text(view?.name ?? L("Discover"))
+                .css("page-title")
                 .font(Theme.font(Theme.xl3, .bold))
                 .lineLimit(1)
             if let label = DiscoverKind(view)?.title {
                 Text(label)
+                    .css("discover-label")
                     .font(Theme.font(Theme.lg))
                     .foregroundStyle(Theme.gray400)
             }
             // A catalog's total is a guess until it has been read to the end.
             if filter == nil, total != Int.max, session.isStock || items.count >= total {
                 Text(L("%ld titles", total))
+                    .css("discover-count")
                     .font(Theme.font(Theme.sm))
                     .foregroundStyle(Theme.gray400)
             }
@@ -613,6 +617,7 @@ struct DiscoverView: View {
                 .labelStyle(TrailingIconLabel())
         }
         .buttonStyle(SoftPillStyle())
+        .css("catalog-picker")
     }
 
     /// A long list of genres, years or services, which pills would run on for.
@@ -633,6 +638,7 @@ struct DiscoverView: View {
                 .labelStyle(TrailingIconLabel())
         }
         .buttonStyle(SoftPillStyle(selected: genreName != nil))
+        .css("genre-picker")
     }
 
     /// The genre picked, or the one the catalog opens with when it has no All.
@@ -647,8 +653,10 @@ struct DiscoverView: View {
                     ForEach(offered, id: \.self) { k in
                         Button(k.title) { switchKind(k) }
                             .buttonStyle(SoftPillStyle(selected: k == kind))
+                            .css("pill-tab", ["data-selected": cssFlag(k == kind)])
                     }
                 }
+                .css("pill-tabs", ["data-name": "discover-type"])
                 .padding(Theme.px(4))
                 .background(Capsule().fill(Color.white.opacity(0.06)))
                 .pagePadding()
@@ -661,12 +669,15 @@ struct DiscoverView: View {
                         if withAll {
                             Button(L("All")) { genre = nil }
                                 .buttonStyle(SoftPillStyle(selected: genreName == nil))
+                                .css("genre-pill", ["data-selected": cssFlag(genreName == nil)])
                         }
                         ForEach(pickable) { g in
                             Button(g.name ?? "") { genre = g.name }
                                 .buttonStyle(SoftPillStyle(selected: genreName == g.name))
+                                .css("genre-pill", ["data-selected": cssFlag(genreName == g.name)])
                         }
                     }
+                    .css("genre-pills")
                     .pagePadding()
                     .padding(.vertical, Theme.px(8))
                 }
@@ -676,6 +687,7 @@ struct DiscoverView: View {
             SortFilterBar(filters: filters, filter: $filter,
                           sorts: session.isStock ? SortKey.allCases : [], sort: $sort, descending: $descending)
         }
+        .css("discover-filters")
     }
 
     // MARK: - Choosing
@@ -960,6 +972,7 @@ struct SearchView: View {
                 Text(L("No results for “%@”.", "\(term)")).font(Theme.font(Theme.base)).foregroundStyle(Theme.gray400)
             }
         }
+        .css("search-results")
         // Edge to edge across, but under the full keyboard, which takes the top of the screen:
         // ignoring that inset or drawing past the scroll view put results behind it. The grid
         // keyboard takes the left instead, so then only the right is ignored.

@@ -26,11 +26,14 @@ struct CardPreview: View {
             RemoteImage(url: session.client?.backdrop(item, height: Int(size.height * 2))
                         ?? session.client?.still(item, height: Int(size.height * 2)))
                 .frame(width: size.width, height: size.height)
+                .css("artwork")
             LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .bottom, endPoint: .center)
             VStack(alignment: .leading, spacing: Theme.px(4)) {
                 TitleLogo(item: item, maxHeight: Theme.px(44), maxWidth: size.width * 0.6, titleSize: 22)
+                    .css("card-preview-logo")
                 HeroMeta(item: item)
                     .font(Theme.font(Theme.xs))
+                    .css("card-preview-meta")
             }
             .padding(Theme.px(12))
             if let player {
@@ -41,6 +44,7 @@ struct CardPreview: View {
             }
         }
         .frame(width: size.width, height: size.height)
+        .css("card-preview", ["data-type": item.type])
         .task(id: item.id) { await startTrailer() }
         .onDisappear {
             player?.pause()

@@ -420,12 +420,14 @@ private struct PlayerChrome: View {
                     .padding(.horizontal, Theme.px(18))
                     .padding(.vertical, Theme.px(10))
                     .background(Capsule().fill(.black.opacity(0.6)))
+                    .css("player-held-speed")
                     .frame(maxHeight: .infinity, alignment: .top)
                     .padding(.top, Theme.px(48))
             }
             if model.party != nil { PartyToasts() }
             if stats {
                 StatsOverlay(engine: model.engine)
+                    .css("player-stats")
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(Theme.px(48))
                     .allowsHitTesting(false)
@@ -446,6 +448,8 @@ private struct PlayerChrome: View {
                     Spacer()
                     bottomBar
                 }
+                .css("player-controls", ["data-visible": "", "data-paused": cssFlag(model.paused),
+                                         "data-waiting": cssFlag(model.waiting)])
                 .transition(.opacity)
             }
 
@@ -466,6 +470,7 @@ private struct PlayerChrome: View {
                     .font(.system(size: Theme.px(40), weight: .semibold))
                     .frame(width: Theme.px(96), height: Theme.px(96))
                     .background(Circle().fill(.black.opacity(0.55)))
+                    .css(glance.contains("ward") ? "seek-flash" : "play-flash")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
                     .allowsHitTesting(false)
@@ -479,6 +484,7 @@ private struct PlayerChrome: View {
                             .padding(.horizontal, Theme.px(14))
                             .padding(.vertical, Theme.px(8))
                             .background(Capsule().fill(.black.opacity(0.7)))
+                            .css("player-notice")
                             .transition(.opacity)
                     }
                     if askingStill {
@@ -491,6 +497,7 @@ private struct PlayerChrome: View {
                         }
                         .buttonStyle(SkipStyle())
                         .focused($focus, equals: .skip)
+                        .css("skip-segment", ["data-type": offer.type], focused: focus == .skip)
                         .transition(.opacity)
                     }
                 }
@@ -583,18 +590,22 @@ private struct PlayerChrome: View {
     private var topBar: some View {
         HStack(spacing: Theme.px(16)) {
             Image(systemName: "arrow.left").font(.system(size: Theme.px(20), weight: .medium))
+                .css("player-button", ["data-name": "exit"])
             VStack(alignment: .leading, spacing: Theme.px(2)) {
                 Text(model.request.item.isEpisode ? (model.request.item.seriesName ?? "") : (model.request.item.name ?? ""))
+                    .cssNamed("name")
                     .font(Theme.font(17, .semibold))
                     .lineLimit(1)
                 if model.request.item.isChannel, let programme = model.request.item.currentProgram?.name {
                     Text(programme)
+                        .cssNamed("detail")
                         .font(Theme.font(Theme.sm))
                         .foregroundStyle(Theme.gray300)
                         .lineLimit(1)
                 }
                 if model.request.item.isEpisode {
                     Text(model.request.item.displayTitle)
+                        .cssNamed("detail")
                         .font(Theme.font(Theme.sm))
                         .foregroundStyle(Theme.gray300)
                         .lineLimit(1)
@@ -602,6 +613,7 @@ private struct PlayerChrome: View {
                 // The pause screen: what it's about, while it waits.
                 if model.paused && !model.isLive, let overview = model.overview, !overview.isEmpty {
                     Text(overview)
+                        .css("pause-overview")
                         .font(Theme.font(Theme.base))
                         .foregroundStyle(Theme.gray200)
                         .lineLimit(4)
@@ -610,23 +622,27 @@ private struct PlayerChrome: View {
                         .transition(.opacity)
                 }
             }
+            .css("player-title")
             Spacer()
             // The time of day, as the web app's player shows it, with when the title ends beneath it.
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 VStack(alignment: .trailing, spacing: Theme.px(4)) {
                     if prefs.showClock {
                         Text(prefs.time(context.date))
+                            .css("player-clock")
                             .font(Theme.font(17, .medium))
                             .foregroundStyle(Theme.gray200)
                     }
                     if !model.isLive, model.duration > 0 {
                         let left = max(model.duration - model.position, 0) / max(model.speed, 0.1)
                         Text(L("Ends at %@", prefs.time(context.date.addingTimeInterval(left))))
+                            .css("player-time")
                             .font(Theme.font(Theme.sm))
                             .foregroundStyle(Theme.gray400)
                     }
                 }
                 .monospacedDigit()
+                .css("player-top-end")
             }
         }
         .padding(.horizontal, Theme.px(32))
@@ -635,6 +651,7 @@ private struct PlayerChrome: View {
         .background(
             LinearGradient(colors: [.black.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
         )
+        .css("player-top-bar")
     }
 
     // MARK: Bottom
@@ -643,9 +660,10 @@ private struct PlayerChrome: View {
         VStack(spacing: Theme.px(14)) {
             if model.isLive {
                 // A live source has no timeline to move along.
-                Capsule().fill(Theme.brand500).frame(height: Theme.px(4))
+                Capsule().fill(Theme.brand500).frame(height: Theme.px(4)).css("player-live")
             } else {
             TimelineBar(model: model, focused: focus == .bar, timeLeft: prefs.showTimeLeft, clock: clock)
+                .css("seek-bar", focused: focus == .bar)
                 // Its preview rises over the video, drawn above the row beneath.
                 .zIndex(1)
                 .focusable(shown && panel == nil)
@@ -669,49 +687,59 @@ private struct PlayerChrome: View {
                 }
                 .buttonStyle(BigPlayStyle())
                 .focused($focus, equals: .play)
+                .css("player-button", ["data-name": "play"], focused: focus == .play)
                 if model.isLive {
                     Text(L("LIVE"))
                         .font(Theme.font(Theme.sm, .bold))
                         .padding(.horizontal, Theme.px(10))
                         .padding(.vertical, Theme.px(4))
                         .background(Capsule().fill(Color.red.opacity(0.85)))
+                        .css("live-pill")
                         .padding(.leading, Theme.px(12))
                 } else {
                     Button { model.skip(-step) } label: { Image(systemName: "gobackward.\(prefs.seekStep)") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .back)
+                        .css("player-button", ["data-name": "back"], focused: focus == .back)
                     Button { model.skip(step) } label: { Image(systemName: "goforward.\(prefs.seekStep)") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .forward)
+                        .css("player-button", ["data-name": "forward"], focused: focus == .forward)
                 }
                 Spacer()
                 if model.request.item.isEpisode {
                     Button { open(.episodes) } label: { Image(systemName: "list.and.film") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .episodes)
+                        .css("player-button", ["data-name": "episodes"], focused: focus == .episodes)
                 }
                 // Audio and subtitles each have their own button, so a long subtitle list doesn't
                 // bury the audio tracks.
                 Button { open(.audio) } label: { Image(systemName: "speaker.wave.2") }
                     .buttonStyle(ControlIconStyle())
                     .focused($focus, equals: .audio)
+                    .css("player-button", ["data-name": "audio"], focused: focus == .audio)
                 Button { open(.tracks) } label: { Image(systemName: "captions.bubble") }
                     .buttonStyle(ControlIconStyle())
                     .focused($focus, equals: .tracks)
+                    .css("player-button", ["data-name": "subtitles"], focused: focus == .tracks)
                 if !model.isLive {
                     Button { open(.sync) } label: { Image(systemName: "timer") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .sync)
+                        .css("player-button", ["data-name": "sync"], focused: focus == .sync)
                 }
                 if !model.chapters.isEmpty {
                     Button { open(.chapters) } label: { Image(systemName: "list.bullet") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .chapters)
+                        .css("player-button", ["data-name": "chapters"], focused: focus == .chapters)
                 }
                 if !model.isLive {
                     Button { open(.speed) } label: { Image(systemName: "gauge.with.dots.needle.50percent") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .speed)
+                        .css("player-button", ["data-name": "speed"], focused: focus == .speed)
                 }
                 Button {
                     let all = PlayerModel.Fit.allCases
@@ -721,15 +749,18 @@ private struct PlayerChrome: View {
                 }
                 .buttonStyle(ControlIconStyle())
                 .focused($focus, equals: .fit)
+                .css("player-button", ["data-name": "fit"], focused: focus == .fit)
                 Button { stats.toggle() } label: { Image(systemName: stats ? "chart.bar.fill" : "chart.bar") }
                     .buttonStyle(ControlIconStyle())
                     .focused($focus, equals: .stats)
+                    .css("player-button", ["data-name": "statistics"], focused: focus == .stats)
                 if TVPictureInPicture.available(model.engine) {
                     Button {
                         TVPictureInPicture.shared.start(model) { leave() }
                     } label: { Image(systemName: "pip.enter") }
                         .buttonStyle(ControlIconStyle())
                         .focused($focus, equals: .pip)
+                        .css("player-button", ["data-name": "pip"], focused: focus == .pip)
                 }
             }
             .focusSection()
@@ -747,6 +778,7 @@ private struct PlayerChrome: View {
         .background(
             LinearGradient(colors: [.black.opacity(0.9), .black.opacity(0.5), .clear], startPoint: .bottom, endPoint: .top)
         )
+        .css("player-bottom-bar")
     }
 
     private func failureCard(_ failure: String) -> some View {
@@ -758,6 +790,7 @@ private struct PlayerChrome: View {
         .padding(Theme.px(32))
         .frame(maxWidth: Theme.px(560))
         .background(RoundedRectangle(cornerRadius: Theme.px(16)).fill(Color(white: 17 / 255).opacity(0.95)))
+        .css("player-error")
     }
 
     /// The seek step the settings choose, in seconds.
@@ -928,7 +961,7 @@ private struct PlayerChrome: View {
             if let client = session.client {
                 RemoteImage(url: client.still(next, height: 180))
                     .frame(width: Theme.px(144), height: Theme.px(81))
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous))
+                    .css("next-episode-image", clip: Theme.px(8))
             }
             VStack(alignment: .leading, spacing: Theme.px(6)) {
                 Text(model.request.queue.isEmpty ? L("Next episode") : L("Up next")).font(Theme.font(Theme.xs, .medium)).foregroundStyle(Theme.gray400)
@@ -940,12 +973,14 @@ private struct PlayerChrome: View {
                 }
                 .buttonStyle(SoftPillStyle(selected: true))
                 .focused($focus, equals: .next)
+                .css("next-episode-action", ["data-name": "play"], focused: focus == .next)
             }
         }
         .padding(Theme.px(14))
         .frame(maxWidth: Theme.px(440), alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous).fill(Color(white: 17 / 255).opacity(0.95)))
         .overlay(RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous).stroke(.white.opacity(0.1), lineWidth: Theme.px(1)))
+        .css("next-episode-card")
         .transition(.opacity)
     }
 
@@ -959,14 +994,17 @@ private struct PlayerChrome: View {
                 }
                 .buttonStyle(SoftPillStyle(selected: true))
                 .focused($focus, equals: .keepWatching)
+                .css("still-watching-action", ["data-name": "continue"], focused: focus == .keepWatching)
                 Button(L("Stop")) { close() }
                     .buttonStyle(SoftPillStyle())
                     .focused($focus, equals: .stop)
+                    .css("still-watching-action", ["data-name": "back"], focused: focus == .stop)
             }
         }
         .padding(Theme.px(18))
         .background(RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous).fill(Color(white: 17 / 255).opacity(0.95)))
         .overlay(RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous).stroke(.white.opacity(0.1), lineWidth: Theme.px(1)))
+        .css("still-watching")
         .transition(.opacity)
     }
 
@@ -1050,9 +1088,9 @@ private struct TimelineBar: View {
                     model.duration > 0 ? CGFloat(min(max(seconds / model.duration, 0), 1)) * width : 0
                 }
                 ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.22))
-                    Capsule().fill(.white.opacity(0.4)).frame(width: x(model.buffered))
-                    Capsule().fill(Theme.ring).frame(width: x(at))
+                    Capsule().fill(.white.opacity(0.22)).css("seek-bar-track")
+                    Capsule().fill(.white.opacity(0.4)).frame(width: x(model.buffered)).css("seek-bar-buffered")
+                    Capsule().fill(Theme.ring).frame(width: x(at)).css("seek-bar-progress")
                     ForEach(model.chapters.dropFirst(), id: \.id) { chapter in
                         Rectangle()
                             .fill(Color.black.opacity(0.6))
@@ -1076,6 +1114,7 @@ private struct TimelineBar: View {
                     // Above the bar, never over the controls beneath it.
                     if active {
                         bubble(at: at)
+                            .css("seek-bar-tooltip")
                             .frame(width: Self.previewWidth)
                             .offset(x: min(max(x(at) - Self.previewWidth / 2, 0), max(width - Self.previewWidth, 0)),
                                     y: -(Self.barRoom + Theme.px(6)))
@@ -1106,7 +1145,7 @@ private struct TimelineBar: View {
                     .aspectRatio(contentMode: .fit)
                     .frame(width: Self.previewWidth, height: Self.previewWidth * 9 / 16)
                     .background(Color.black)
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.px(10), style: .continuous))
+                    .css("seek-bar-thumbnail", clip: Theme.px(10))
                     .overlay(RoundedRectangle(cornerRadius: Theme.px(10), style: .continuous)
                         .stroke(.white.opacity(0.6), lineWidth: Theme.px(1.5)))
             }
@@ -1225,6 +1264,18 @@ private struct PlayerPanelView: View {
 
     private static let speeds: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
+    /// The panel as the web app names it: a menu, a page of one, or the episodes' or chapters' dialog.
+    private var cssPanel: (ui: String, name: String) {
+        switch panel {
+        case .tracks: return ("player-menu", "subtitles")
+        case .audio: return ("player-menu", "audio")
+        case .speed: return ("player-menu", "speed")
+        case .sync: return ("player-menu-page", "timing")
+        case .chapters: return ("dialog", "chapters")
+        case .episodes: return ("dialog", "episodes")
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.px(20)) {
@@ -1302,6 +1353,7 @@ private struct PlayerPanelView: View {
         .frame(width: Theme.px(400))
         .frame(maxHeight: .infinity)
         .background(Color(white: 11 / 255).opacity(0.95))
+        .css(cssPanel.ui, ["data-name": cssPanel.name])
         .focusSection()
         .onExitCommand(perform: done)
         .task(id: panel) {
@@ -1366,10 +1418,14 @@ private struct PlayerPanelView: View {
                 Image(systemName: "checkmark")
                     .font(.system(size: Theme.px(13), weight: .semibold))
                     .opacity(on ? 1 : 0)
-                Text(text).font(Theme.font(15)).lineLimit(1)
+                if panel == .episodes {
+                    Text(text).css("episode-title").font(Theme.font(15)).lineLimit(1)
+                } else {
+                    Text(text).font(Theme.font(15)).lineLimit(1)
+                }
                 Spacer(minLength: Theme.px(8))
                 if let detail {
-                    Text(detail).font(Theme.font(Theme.xs)).foregroundStyle(Theme.gray400).monospacedDigit()
+                    Text(detail).cssNamed("detail").font(Theme.font(Theme.xs)).foregroundStyle(Theme.gray400).monospacedDigit()
                 }
             }
             .padding(.horizontal, Theme.px(12))
@@ -1377,6 +1433,8 @@ private struct PlayerPanelView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(PanelRowStyle())
+        .css(panel == .episodes ? "player-episode" : "player-menu-item",
+             [panel == .episodes ? "data-current" : "data-selected": cssFlag(on)])
     }
 
     /// What tells audio tracks apart besides their language: the format, channels, Atmos or DTS:X,
@@ -1471,7 +1529,7 @@ private struct ChapterRow: View {
                     }
                 }
                 .frame(width: Theme.px(112), height: Theme.px(63))
-                .clipShape(RoundedRectangle(cornerRadius: Theme.px(6), style: .continuous))
+                .css("player-chapter-image", clip: Theme.px(6))
                 VStack(alignment: .leading, spacing: Theme.px(2)) {
                     Text(chapter.name.isEmpty ? L("Chapter %@", "\(chapter.id + 1)") : chapter.name)
                         .font(Theme.font(15)).lineLimit(2)
@@ -1483,6 +1541,7 @@ private struct ChapterRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(PanelRowStyle())
+        .css("player-chapter", ["data-current": cssFlag(chapter.id == (model.chapters.last { $0.start <= model.position }?.id))])
         .task(id: chapter.id) {
             // A little in, past a chapter's opening black.
             if chapter.image == nil { picture = await model.picture(at: chapter.start + 2) }

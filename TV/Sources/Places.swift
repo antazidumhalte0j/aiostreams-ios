@@ -55,6 +55,7 @@ private struct DayRow: View {
             .edgeToEdge()
         }
         .focusSection()
+        .css("history-day")
     }
 }
 
@@ -155,19 +156,23 @@ struct CalendarView: View {
                     Image(systemName: "chevron.left").accessibilityLabel(L("Previous month"))
                 }
                 .buttonStyle(SoftPillStyle())
+                .css("calendar-nav", ["data-name": "previous"])
                 Button { go(1) } label: {
                     Image(systemName: "chevron.right").accessibilityLabel(L("Next month"))
                 }
                 .buttonStyle(SoftPillStyle())
+                .css("calendar-nav", ["data-name": "next"])
             }
             .padding(.leading, Theme.px(8))
             Text(month.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale)))
+                .css("calendar-month")
                 .font(Theme.font(Theme.lg, .semibold))
                 .padding(.leading, Theme.px(6))
             if loading { ProgressView().scaleEffect(0.7) }
             if !isCurrentMonth {
                 Button(L("Today")) { month = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))! }
                     .buttonStyle(SoftPillStyle())
+                    .css("calendar-today")
             }
             Spacer(minLength: 0)
         }
@@ -203,6 +208,7 @@ struct CalendarView: View {
                                     today: day == today, shownPerDay: Self.shownPerDay) {
                         opened = CalendarDay(date: day, items: items)
                     }
+                    .css("calendar-day", ["data-today": cssFlag(day == today)])
                 }
             }
         }
@@ -213,6 +219,7 @@ struct CalendarView: View {
                 .overlay(RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous)
                     .stroke(Color.white.opacity(0.1), lineWidth: Theme.px(1)))
         )
+        .css("calendar-grid")
         .focusSection()
     }
 
@@ -398,6 +405,7 @@ private struct CalendarDayPanel: View {
                                 .foregroundStyle(item.userData?.played == true ? Theme.gray400 : .white)
                             }
                             .buttonStyle(RowStyle(radius: Theme.px(12)))
+                            .css("calendar-entry", ["data-watched": cssFlag(item.userData?.played == true)])
                         }
                     }
                     .padding(Theme.px(8))
@@ -412,7 +420,9 @@ private struct CalendarDayPanel: View {
                     .overlay(RoundedRectangle(cornerRadius: Theme.px(18), style: .continuous)
                         .stroke(Color.white.opacity(0.1), lineWidth: Theme.px(1)))
             )
+            .css("dialog", ["data-name": "calendar-day"])
         }
+        .cssRoot(CustomStyles.shared.pageRoot)
         .onExitCommand(perform: close)
     }
 }

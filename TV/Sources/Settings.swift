@@ -523,6 +523,7 @@ struct SettingsView: View {
                     .padding(.trailing, pageMargin)
                     .padding(.bottom, Theme.px(64))
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .css("settings-panel", ["data-name": "\(page)"])
                 }
                 .contentMargins(.top, Theme.px(8), for: .scrollContent)
                 .id(page)
@@ -944,17 +945,19 @@ struct SettingsView: View {
     /// The pages down the side, in the web app's two cards, Watching and App. Moving onto one opens it.
     private var tabs: some View {
         VStack(alignment: .leading, spacing: Theme.px(12)) {
-            tabGroup(L("Watching"), SettingsPage.allCases.filter { $0.group == 0 })
-            tabGroup(L("Look and feel"), SettingsPage.allCases.filter { $0.group == 1 })
-            tabGroup(L("App"), SettingsPage.allCases.filter { $0.group == 2 })
+            tabGroup(L("Watching"), SettingsPage.allCases.filter { $0.group == 0 }).css("settings-tab-group", ["data-name": "watching"])
+            tabGroup(L("Look and feel"), SettingsPage.allCases.filter { $0.group == 1 }).css("settings-tab-group", ["data-name": "look"])
+            tabGroup(L("App"), SettingsPage.allCases.filter { $0.group == 2 }).css("settings-tab-group", ["data-name": "app"])
             // As the web app's, below the tabs: its links, here as codes to scan.
             Button { donating = true } label: {
                 Label(L("Donate"), systemImage: "heart")
                     .font(Theme.font(Theme.sm, .medium))
             }
             .buttonStyle(SoftPillStyle())
+            .css("settings-donate")
             .frame(maxWidth: .infinity)
         }
+        .css("settings-tabs")
         .focusSection()
         .onChange(of: tab) { _, focused in if let focused { page = focused } }
     }
@@ -981,6 +984,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(SettingsTabStyle(selected: item == page))
                 .focused($tab, equals: item)
+                .css("settings-tab", ["data-name": "\(item)", "data-selected": cssFlag(item == page)], focused: tab == item)
                 .prefersDefaultFocus(item == page, in: settingsScope)
             }
         }
@@ -1005,9 +1009,10 @@ struct SettingsView: View {
                 )
             VStack(alignment: .leading, spacing: Theme.px(2)) {
                 Text(page.name).font(Theme.font(Theme.xl, .semibold))
-                Text(page.detail).font(Theme.font(Theme.base)).foregroundStyle(Theme.gray400)
+                Text(page.detail).css("settings-header-description").font(Theme.font(Theme.base)).foregroundStyle(Theme.gray400)
             }
         }
+        .css("settings-header")
     }
 
     /// A card: its title and note above, its rows inside with a line between each, a note kept
@@ -1016,8 +1021,8 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: Theme.px(12)) {
             if title != nil || note != nil {
                 VStack(alignment: .leading, spacing: Theme.px(2)) {
-                    if let title { Text(title).font(Theme.font(Theme.base, .semibold)) }
-                    if let note { Text(note).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray400) }
+                    if let title { Text(title).css("settings-card-title").font(Theme.font(Theme.base, .semibold)) }
+                    if let note { Text(note).css("settings-card-description").font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray400) }
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -1034,8 +1039,15 @@ struct SettingsView: View {
             }
             .padding(Theme.px(4))
             .background(SettingsCardShape())
+            .css("settings-card-body")
         }
+        .css("settings-card", ["data-name": title.map(Self.cardName)])
         .focusSection()
+    }
+
+    /// A card's `data-name`, from its title as the web app makes it: `Next episode` is `next-episode`.
+    private static func cardName(_ title: String) -> String {
+        title.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: "-")
     }
 
     private func row(_ title: String, value: String, action: @escaping () -> Void) -> some View {
@@ -1050,6 +1062,7 @@ struct SettingsView: View {
             .frame(minHeight: Theme.px(52))
         }
         .buttonStyle(RowStyle(radius: Theme.px(10)))
+        .css("settings-card-item")
     }
 
     private func fact(_ label: String, _ value: String) -> some View {

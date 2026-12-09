@@ -71,6 +71,7 @@ struct LiveTVView: View {
             }
         }
         .edgeToEdge()
+        .css("live-tv")
         .onAppear {
             PageBack.handler = {
                 guard !atTop else { return false }
@@ -132,8 +133,10 @@ struct LiveTVView: View {
                         Button(item.name) { choose(item.id) }
                             .buttonStyle(SoftPillStyle(selected: item.id == group))
                             .focused($topFocus, equals: item.id)
+                            .css("pill-tab", ["data-selected": cssFlag(item.id == group)])
                     }
                 }
+                .css("pill-tabs", ["data-name": "live-group"])
                 // Room inside the clip for a pill's focus ring and lift.
                 .padding(.vertical, Theme.px(14))
                 .padding(.horizontal, pageInset)
@@ -157,16 +160,20 @@ struct LiveTVView: View {
                         Label(dayName(day), systemImage: "calendar")
                     }
                     .buttonStyle(SoftPillStyle(selected: day != 0))
+                    .css("live-day-picker")
                 }
                 // Guide or Channels, one pair as the official page's.
                 HStack(spacing: Theme.px(4)) {
                     Button(L("Guide")) { setGuide(true) }
                         .buttonStyle(SoftPillStyle(selected: guide))
+                        .css("pill-tab", ["data-selected": cssFlag(guide)])
                     Button(L("Channels")) { setGuide(false) }
                         .buttonStyle(SoftPillStyle(selected: !guide))
+                        .css("pill-tab", ["data-selected": cssFlag(!guide)])
                 }
                 .padding(Theme.px(4))
                 .background(Capsule().fill(Color.white.opacity(0.06)))
+                .css("pill-tabs", ["data-name": "live-view"])
             }
             .padding(.trailing, pageMargin)
             .focusSection()
@@ -464,6 +471,7 @@ private struct ChannelRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(RowStyle())
+        .css("channel-row")
     }
 }
 
@@ -623,6 +631,7 @@ private struct GuideView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.px(12)) {
             GuideDetails(focus: focus, now: now, play: play, playFromStart: playFromStart)
+                .css("programme-details")
                 .frame(height: Theme.px(230), alignment: .topLeading)
                 .pagePadding()
             // The times and the grid meet, so the line at now runs unbroken from one into the other.
@@ -630,6 +639,7 @@ private struct GuideView: View {
             HStack(spacing: Self.gap) {
                 Color.clear.frame(width: Self.channelWidth, height: Self.timesHeight)
                 GuideTimes(scrolled: scrolled, layout: layout, now: now)
+                    .css("guide-ruler")
             }
             .padding(.leading, pageInset)
             HStack(alignment: .top, spacing: Self.gap) {
@@ -652,6 +662,7 @@ private struct GuideView: View {
                             Rectangle().fill(Self.nowColour)
                                 .frame(width: Theme.px(2))
                                 .frame(maxHeight: .infinity)
+                                .css("guide-now")
                                 .offset(x: layout.x(now))
                                 .allowsHitTesting(false)
                         }
@@ -690,6 +701,7 @@ private struct GuideView: View {
                 RoundedRectangle(cornerRadius: Theme.px(14), style: .continuous)
                     .fill(Color.black.opacity(0.25))
             }
+            .css("guide")
         }
         .focusSection()
     }
@@ -924,6 +936,7 @@ private struct GuideChannel: View {
             }
         }
         .buttonStyle(RowStyle(radius: Theme.px(8)))
+        .css("guide-channel")
     }
 }
 
@@ -1042,6 +1055,7 @@ private struct GuideRow: View {
             }
         }
         .frame(width: layout.width, height: GuideView.rowHeight, alignment: .topLeading)
+        .css("guide-row")
     }
 
     private func cell(_ programme: Item, width: CGFloat) -> some View {
@@ -1098,6 +1112,7 @@ private struct GuideRow: View {
             }
         }
         .buttonStyle(GuideCellStyle())
+        .css("guide-cell", ["data-airing": cssFlag(airing), "data-catchup": cssFlag(kept), "data-reminder": cssFlag(reminded)])
         .padding(.trailing, GuideView.gap)
     }
 }

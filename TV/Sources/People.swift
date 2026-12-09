@@ -35,6 +35,10 @@ struct PersonView: View {
     }
 
     private var header: some View {
+        personHeader.css("person-header")
+    }
+
+    private var personHeader: some View {
         HStack(alignment: .top, spacing: Theme.px(28)) {
             ZStack {
                 Circle().fill(Theme.gray900)
@@ -45,17 +49,19 @@ struct PersonView: View {
                 }
             }
             .frame(width: Theme.px(160), height: Theme.px(160))
-            .clipShape(Circle())
+            .css("person-photo", clip: Theme.px(80))
             .overlay(Circle().stroke(.white.opacity(0.1), lineWidth: Theme.px(1)))
             VStack(alignment: .leading, spacing: Theme.px(8)) {
                 Text(person.name ?? "").font(Theme.font(Theme.xl3, .bold))
                 if let born = parseDate(details?.premiereDate) {
                     Text(L("Born %@", born.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguage.locale))))
+                        .css("person-dates")
                         .font(Theme.font(Theme.sm))
                         .foregroundStyle(Theme.gray400)
                 }
                 if let overview = details?.overview, !overview.isEmpty {
                     Text(overview)
+                        .css("overview-text")
                         .font(Theme.font(Theme.base))
                         .foregroundStyle(Theme.gray300)
                         .lineLimit(6)

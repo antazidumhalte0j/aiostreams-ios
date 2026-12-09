@@ -25,6 +25,7 @@ struct PartyView: View {
             .padding(.bottom, Theme.px(64))
         }
         .edgeToEdge()
+        .css("dialog", ["data-name": "party"])
         .task { await loadRelays() }
         .alert(L("Join a party"), isPresented: $joining) {
             TextField(L("Party code"), text: $code)
@@ -79,10 +80,12 @@ struct PartyView: View {
             HStack(alignment: .firstTextBaseline, spacing: Theme.px(16)) {
                 if let code = party.code {
                     Text(PartyCode.formatted(code))
+                        .css("party-code")
                         .font(.system(size: Theme.px(40), weight: .bold, design: .monospaced))
                 }
-                Text(statusText).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray400)
+                Text(statusText).css("party-connection").font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray400)
             }
+            .css("party-section", ["data-name": "invite"])
             Text(L("Others join with this code in Watch together, on %@.", WatchParty.host(party.relay ?? "")))
                 .font(Theme.font(Theme.sm))
                 .foregroundStyle(Theme.gray400)
@@ -94,8 +97,10 @@ struct PartyView: View {
                     if follow.away.contains(entry.playlistItemId) {
                         Button { follow.backToParty() } label: { Label(L("Back to the party"), systemImage: "play.fill") }
                             .buttonStyle(SoftPillStyle(selected: true))
+                            .css("party-watch-along")
                     }
                 }
+                .css("party-section", ["data-name": "now-playing"])
             } else {
                 Text(L("Nothing's playing. Play a title and it starts for everyone."))
                     .font(Theme.font(Theme.base))
@@ -118,8 +123,11 @@ struct PartyView: View {
                             }
                         }
                         .font(Theme.font(Theme.base))
+                        .css("party-member", ["data-you": cssFlag(member.you), "data-host": cssFlag(member.host),
+                                              "data-away": cssFlag(member.away), "data-buffering": cssFlag(member.buffering)])
                     }
                 }
+                .css("party-section", ["data-name": "members"])
                 .frame(width: Theme.px(320), alignment: .leading)
                 VStack(alignment: .leading, spacing: Theme.px(8)) {
                     Text(L("Chat")).font(Theme.font(Theme.lg, .semibold))
@@ -127,11 +135,13 @@ struct PartyView: View {
                         (Text(line.you ? L("You") : line.name).bold() + Text(": " + line.text))
                             .font(Theme.font(Theme.base))
                             .lineLimit(2)
+                            .css("party-message", ["data-you": cssFlag(line.you)])
                     }
                     if party.chat.isEmpty {
                         Text(L("No messages yet.")).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray500)
                     }
                 }
+                .css("party-chat")
             }
             .focusable()
 
@@ -139,10 +149,11 @@ struct PartyView: View {
                 Button { writing = true } label: { Label(L("Send a message"), systemImage: "bubble.left") }
                     .buttonStyle(SoftPillStyle())
                 ForEach(Self.reactions, id: \.self) { emoji in
-                    Button(emoji) { party.react(emoji) }.buttonStyle(SoftPillStyle())
+                    Button(emoji) { party.react(emoji) }.buttonStyle(SoftPillStyle()).css("party-reaction")
                 }
                 Button { party.leave() } label: { Label(L("Leave the party"), systemImage: "rectangle.portrait.and.arrow.right") }
                     .buttonStyle(SoftPillStyle())
+                    .css("party-section", ["data-name": "leave"])
             }
             .focusSection()
         }
@@ -217,11 +228,13 @@ struct PartyToasts: View {
                     .padding(.vertical, Theme.px(12))
                     .background(Capsule().fill(Color(white: 17 / 255).opacity(0.95)))
                     .overlay(Capsule().stroke(.white.opacity(0.1), lineWidth: Theme.px(1)))
+                    .css("party-bubble")
                     .padding(.top, Theme.px(32))
                     .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .css("party-bubbles")
         .allowsHitTesting(false)
         .animation(.easeOut(duration: 0.2), value: shown)
         .onReceive(WatchParty.shared.events) { event in
