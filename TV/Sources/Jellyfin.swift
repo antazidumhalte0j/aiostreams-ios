@@ -402,6 +402,10 @@ struct ServerExtension: Decodable {
     /// The configuration's picture, which the server picker shows on its card.
     var logo: String?
     var parties: Parties?
+    /// The server's own CSS, which the web app puts before the user's (Use the server's CSS).
+    var css: String?
+    /// The community site CSS items come from.
+    var community: String?
 
     struct Parties: Decodable {
         /// `off`, `users` or `public`: who besides its own users may use its relay.

@@ -6,6 +6,7 @@ struct AIOStreamsTVApp: App {
     @StateObject private var session = Session()
     @StateObject private var prefs = Preferences()
     @StateObject private var wash = ArtWash()
+    @ObservedObject private var styles = CustomStyles.shared
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -24,7 +25,9 @@ struct AIOStreamsTVApp: App {
                 }
             }
             // The web app's theme colours and language, once they've loaded.
-            .id(prefs.themeKey)
+            // Custom CSS's colours too.
+            .id("\(prefs.themeKey)|\(styles.generation)")
+            .environment(\.styleEngine, styles.engine)
             .environment(\.locale, AppLanguage.locale)
             .environment(\.layoutDirection, AppLanguage.rightToLeft ? .rightToLeft : .leftToRight)
             .environmentObject(session)

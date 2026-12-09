@@ -43,6 +43,9 @@ final class Session: ObservableObject {
     @Published private(set) var isStock = false
     /// What the AIOStreams server offers, by the web app's feature names (`dropped`, `parties`…).
     @Published private(set) var features: [String: Int] = [:]
+    /// The server's CSS and its community site, from its public info.
+    @Published private(set) var serverCss: String?
+    @Published private(set) var community: String?
     @Published private(set) var userName: String?
     /// Who's watching is asked before the pages show (Ask when the app opens).
     @Published private(set) var asking = false
@@ -86,6 +89,8 @@ final class Session: ObservableObject {
         if let info: PublicSystemInfo = try? await client.get("/System/Info/Public") {
             isStock = info.aiostreams == nil
             features = info.aiostreams?.features ?? [:]
+            serverCss = info.aiostreams?.css.flatMap { $0.isEmpty ? nil : $0 }
+            community = info.aiostreams?.community.flatMap { $0.isEmpty ? nil : $0 }
         }
     }
 

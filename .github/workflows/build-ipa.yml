@@ -59,6 +59,12 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      # The TV's Custom CSS engine, against what a browser does with the same CSS.
+      - name: Test the TV's CSS engine
+        run: |
+          xcrun swiftc -O TV/Sources/StyleEngine.swift tools/css-tests/main.swift -o "$RUNNER_TEMP/css-tests"
+          "$RUNNER_TEMP/css-tests"
+
       - uses: pnpm/action-setup@v4
         with:
           version: 11

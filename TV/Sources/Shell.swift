@@ -82,6 +82,12 @@ struct MainView: View {
 
     private var open: Bool { railFocus != nil }
 
+    /// What Custom CSS is read from, so it's read again when any of it changes.
+    private var styleKey: String {
+        [prefs.loaded ? "1" : "0", prefs.text("customCss", ""), prefs.text("cssItems", ""), prefs.text("serverCss", ""),
+         session.serverCss ?? "", session.community ?? "", prefs.tvNavigation, prefs.blurSpoilers ? "1" : "0"].joined(separator: "\u{1}")
+    }
+
     /// Where the shade stops being solid: past the open rail's widest name.
     private static let solidShade = Theme.px(12 + 232 + 32)
 
@@ -175,6 +181,14 @@ struct MainView: View {
             Task { await findLiveTV() }
         }
         .task { await session.readServerKind() }
+        // Custom CSS, as the synced settings and the server's info have it.
+        .task(id: styleKey) {
+            CustomStyles.shared.setRoot(navigation: prefs.tvNavigation, blurSpoilers: prefs.blurSpoilers,
+                                        glass: UserDefaults.standard.bool(forKey: GlassSetting.panelsKey)
+                                            ? UserDefaults.standard.string(forKey: GlassSetting.surfaceKey) ?? "frosted" : nil)
+            guard prefs.loaded else { return }
+            await CustomStyles.shared.update(prefs: prefs, serverCss: session.serverCss, community: session.community)
+        }
         // Signed out, or asked who's watching: other devices can't reach this one meanwhile.
         .onDisappear { ServerEvents.shared.stop() }
         .onReceive(NotificationCenter.default.publisher(for: DeepLink.opened)) { _ in

@@ -17,40 +17,95 @@ enum Theme {
     /// The tabs' height across the top, which pages start below.
     static var topBarInset: CGFloat { UserDefaults.standard.string(forKey: "interface.tvNavigation") == "top" ? px(64) : 0 }
 
-    /// The page's colour; the theme's background where the web app's theme set one.
-    static var background: Color { custom.background ?? Color(red: 7 / 255, green: 7 / 255, blue: 7 / 255) }
+    // The web app's colours come from its theme variables (packages/ui/theme.css): the Theme
+    // settings set them first, and Custom CSS on `:root` over those, as on the web.
+
+    /// The page's colour, `--background`.
+    static var background: Color { variable("--background") ?? custom.background ?? Color(red: 7 / 255, green: 7 / 255, blue: 7 / 255) }
     /// `--ring`, brand-400: the one focus mark everywhere, a step lighter than the accent.
-    static var ring: Color { custom.ring ?? Color(red: 159 / 255, green: 146 / 255, blue: 255 / 255) }
-    static var brand500: Color { custom.accent ?? Color(red: 97 / 255, green: 82 / 255, blue: 223 / 255) }
+    static var ring: Color { variable("--ring") ?? shade("brand", 400, nil) ?? custom.ring ?? Color(red: 159 / 255, green: 146 / 255, blue: 255 / 255) }
+    static var brand500: Color { shade("brand", 500, nil) ?? custom.accent ?? Color(red: 97 / 255, green: 82 / 255, blue: 223 / 255) }
+    /// `--paper`, menus and dialogs.
+    static var paper: Color { variable("--paper") ?? custom.paper ?? gray950 }
+    /// `--foreground`, `--muted`, `--border` and `--subtle`.
+    static var foreground: Color { variable("--foreground") ?? gray200 }
+    static var muted: Color { variable("--muted") ?? Color.white.opacity(0.4) }
+    static var border: Color { variable("--border") ?? Color.white.opacity(0.1) }
+    static var subtle: Color { variable("--subtle") ?? Color.white.opacity(0.06) }
+    /// `--brand`, accent-coloured text.
+    static var brand: Color { variable("--brand") ?? shade("brand", 300, nil) ?? custom.brandText ?? Color(red: 199 / 255, green: 194 / 255, blue: 255 / 255) }
 
     /// The web app's theme colours (Settings > Theme), applied as the app starts and when they change.
     struct Custom: Equatable {
         var accent: Color?
         var ring: Color?
         var background: Color?
+        var paper: Color?
+        var brandText: Color?
+        /// The background's shades, as the web app mixes them from it (utils/palette.ts).
+        var grays: [Int: Color] = [:]
     }
 
     private(set) static var custom = Custom()
+    /// The custom properties Custom CSS sets on `:root`, `var()` filled in.
+    private(set) static var variables: [String: String] = [:]
+
+    static func apply(variables: [String: String]) { Self.variables = variables }
+
+    /// A colour variable from Custom CSS, where it holds one.
+    static func variable(_ name: String) -> Color? {
+        variables[name].flatMap(CSSValue.color).map(Color.init(style:))
+    }
+
+    /// `--color-gray-…` or `--color-brand-…`, from Custom CSS, else nil.
+    private static func shade(_ family: String, _ step: Int, _ fallback: Color?) -> Color? {
+        variable("--color-\(family)-\(step)") ?? fallback
+    }
 
     /// Sets the theme from the synced `#rrggbb` colours; nil keeps the default.
     static func apply(accent: String?, background: String?) {
         // The web app takes a colour typed without its #.
         let hex = { (text: String) in JSON.color(text.hasPrefix("#") ? text : "#" + text) }
         let accentColor = accent.flatMap(hex)
+        let backgroundColor = background.flatMap(hex)
+        var grays: [Int: Color] = [:]
+        var paper: Color?
+        if let bg = backgroundColor {
+            let light = UIColor(red: 248 / 255, green: 250 / 255, blue: 252 / 255, alpha: 1).mixed(with: bg, by: 0.15)
+            let tint = UIColor(red: 248 / 255, green: 250 / 255, blue: 252 / 255, alpha: 1).mixed(with: bg, by: 0.7)
+            paper = Color(bg.mixed(with: tint, by: 0.03))
+            let steps: [(Int, CGFloat, UIColor)] = [
+                (950, 0.02, tint), (900, 0.05, tint), (800, 0.1, tint), (700, 0.18, light), (600, 0.32, light),
+                (500, 0.48, light), (400, 0.64, light), (300, 0.78, light), (200, 0.88, light), (100, 0.94, light), (50, 0.98, light),
+            ]
+            for (step, amount, towards) in steps { grays[step] = Color(bg.mixed(with: towards, by: amount)) }
+        }
         custom = Custom(
             accent: accentColor.map(Color.init),
             // brand-400 to the accent's 500: a third of the way to white.
             ring: accentColor.map { Color($0.mixed(with: .white, by: 0.35)) },
-            background: background.flatMap(hex).map(Color.init)
+            background: backgroundColor.map(Color.init),
+            paper: paper,
+            brandText: accentColor.map { Color($0.mixed(with: .white, by: 0.35)) },
+            grays: grays
         )
     }
-    static let gray200 = Color(white: 209 / 255)
-    static let gray300 = Color(white: 202 / 255)
-    static let gray400 = Color(white: 143 / 255)
-    static let gray500 = Color(white: 90 / 255)
-    static let gray700 = Color(white: 54 / 255)
-    static let gray800 = Color(white: 28 / 255)
-    static let gray900 = Color(white: 16 / 255)
+
+    private static func gray(_ step: Int, _ white: Double) -> Color {
+        shade("gray", step, nil) ?? custom.grays[step] ?? Color(white: white / 255)
+    }
+
+    static var gray50: Color { gray(50, 230) }
+    static var gray100: Color { gray(100, 225) }
+    static var gray200: Color { gray(200, 209) }
+    static var gray300: Color { gray(300, 202) }
+    static var gray400: Color { gray(400, 143) }
+    static var gray500: Color { gray(500, 90) }
+    static var gray600: Color { gray(600, 72) }
+    static var gray700: Color { gray(700, 54) }
+    static var gray800: Color { gray(800, 28) }
+    static var gray900: Color { gray(900, 16) }
+    static var gray950: Color { gray(950, 11) }
     static let star = Color(red: 250 / 255, green: 204 / 255, blue: 21 / 255)
 
     /// Focus rings are 3 px on a TV, outside what they ring, 2 px off it.
@@ -245,6 +300,13 @@ struct BrandLogo: View {
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(height: height)
+    }
+}
+
+extension Color {
+    /// A colour Custom CSS gave.
+    init(style: StyleColor) {
+        self.init(.sRGB, red: style.red, green: style.green, blue: style.blue, opacity: style.alpha)
     }
 }
 

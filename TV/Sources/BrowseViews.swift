@@ -215,16 +215,23 @@ struct PosterLink: View {
         return opened ? CGSize(width: base.height * 16 / 9, height: base.height) : base
     }
 
-    /// The card as the web app's Custom CSS matches it.
-    private var cssCard: CardCSS.Card {
-        CardCSS.Card(
-            type: item.type, shape: shape, watched: item.userData?.played == true,
-            favourite: item.userData?.isFavorite == true,
-            inProgress: (item.userData?.playedPercentage ?? 0) > 0
-        )
-    }
+    /// The card's `data-ui` names' start, as the web app's cards (components/media/cards.tsx).
+    private var cssName: String { stillWide ? "wide-card" : "poster-card" }
 
-    private var hiddenByCSS: CardCSS { CardCSS.of(prefs.text("customCss", "")) }
+    /// The card's attributes, as Custom CSS matches them.
+    private var cssAttributes: [String: String?] {
+        let watched = cssFlag(item.userData?.played == true)
+        let inProgress = cssFlag((item.userData?.playedPercentage ?? 0) > 0)
+        if stillWide { return ["data-watched": watched, "data-in-progress": inProgress] }
+        let shapeName: String
+        switch shape {
+        case .poster: shapeName = "poster"
+        case .landscape: shapeName = "landscape"
+        case .square: shapeName = "square"
+        }
+        return ["data-shape": shapeName, "data-type": item.type, "data-watched": watched,
+                "data-favourite": cssFlag(item.userData?.isFavorite == true), "data-in-progress": inProgress]
+    }
 
     /// Movies, shows and episodes preview; a collection's card already shows all it has.
     private var previewable: Bool {
@@ -244,9 +251,10 @@ struct PosterLink: View {
                     if opened {
                         CardPreview(item: item, size: size)
                     } else if fill {
-                        RemoteImage(url: imageURL)
+                        RemoteImage(url: imageURL).css("artwork")
                     } else {
                         RemoteImage(url: imageURL)
+                            .css("artwork")
                             .frame(width: size.width, height: size.height)
                     }
                     if item.isSeries, let left = item.userData?.unplayedItemCount, left > 0, item.userData?.played != true {
@@ -255,12 +263,14 @@ struct PosterLink: View {
                             .padding(.horizontal, Theme.px(8))
                             .padding(.vertical, Theme.px(2))
                             .background(Capsule().fill(Theme.brand500))
+                            .css("unwatched-count")
                             .padding(Theme.px(8))
                     }
                     if item.userData?.played == true {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: Theme.px(18)))
                             .foregroundStyle(.white, Theme.brand500)
+                            .css("watched-badge")
                             .padding(Theme.px(8))
                     }
                 }
@@ -269,14 +279,15 @@ struct PosterLink: View {
                         GeometryReader { geometry in
                             ZStack(alignment: .leading) {
                                 Rectangle().fill(.white.opacity(0.25))
-                                Rectangle().fill(Theme.brand500).frame(width: geometry.size.width * progress / 100)
+                                Rectangle().fill(Theme.brand500).css("progress-bar-fill").frame(width: geometry.size.width * progress / 100)
                             }
                         }
                         .frame(height: Theme.px(4))
+                        .css("progress-bar")
                     }
                 }
                 .cardFrame(fill ? nil : size)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.px(8), style: .continuous))
+                .css(cssName + "-image", clip: Theme.px(8))
             }
             .buttonStyle(CardStyle())
             .focused($focused)
@@ -292,29 +303,30 @@ struct PosterLink: View {
                 withAnimation(.easeOut(duration: 0.3)) { opened = true }
             }
             .itemMenu(item)
-            // What the web app's Poster text asks for: the title, the year, both or neither; and
-            // for a poster, what the Custom CSS hides of it.
-            let lines = stillWide ? ["title", "year"] : prefs.posterLines.filter { line in
-                !hiddenByCSS.hides(line == "title" ? .title : .subtitle, of: cssCard)
-            }
+            // What the web app's Poster text asks for: the title, the year, both or neither.
+            let lines = stillWide ? ["title", "year"] : prefs.posterLines
             VStack(alignment: .leading, spacing: Theme.px(2)) {
                 if lines.contains("title") {
                     Text(item.isEpisode ? (item.seriesName ?? item.displayTitle) : (item.name ?? ""))
+                        .css(cssName + "-title")
                         .font(Theme.font(Theme.sm, .medium))
                         .lineLimit(1)
                 }
                 let second = item.isEpisode ? item.displayTitle : item.productionYear.map(String.init)
                 if lines.contains("year"), let second {
                     Text(second)
+                        .css(cssName + "-subtitle")
                         .font(Theme.font(Theme.xs))
                         .foregroundStyle(Theme.gray400)
                         .lineLimit(1)
                 }
             }
+            .css(cssName + "-text")
             .padding(.horizontal, Theme.px(2))
             .frame(width: fill ? nil : size.width, alignment: .leading)
             .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
         }
+        .css(cssName, cssAttributes, focused: focused)
     }
 }
 
