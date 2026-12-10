@@ -40,14 +40,10 @@ enum CrashReport {
             }
         }
         crashPath = strdup(crashURL.path)
-        // A stack of its own for the handler, so a stack that ran out can still be written down.
-        let size = 64 * 1024
-        var stack = stack_t(ss_sp: malloc(size), ss_size: size, ss_flags: 0)
-        sigaltstack(&stack, nil)
         for signal in [SIGSEGV, SIGBUS, SIGTRAP, SIGILL, SIGABRT, SIGFPE] {
             var action = sigaction()
             action.__sigaction_u.__sa_handler = crashed
-            action.sa_flags = SA_ONSTACK
+            action.sa_flags = 0
             sigemptyset(&action.sa_mask)
             sigaction(signal, &action, nil)
         }
