@@ -157,15 +157,21 @@ struct CSSElement: ViewModifier {
     /// For a picture: its corners' rounding where the CSS gives none, which a `border-radius` replaces.
     var clip: CGFloat?
 
+    // Focus changes only values here, never which views are drawn: a branch that changed with
+    // focus would make the focused view a new one, which loses focus and changes back, over and
+    // over, as a `:focus` rule on a Settings tab can. So what's drawn follows both states.
     @ViewBuilder
     func body(content: Content) -> some View {
         if engine.isEmpty {
-            clipped(content, style: ComputedStyle())
+            clipped(content, clipping: clip != nil, radius: clip ?? 0)
         } else {
             let full = path + [node]
             let style = engine.style(full)
-            if !style.hidden {
-                styled(clipped(content, style: style), style: style)
+            let other = engine.style(path + [{ var n = node; n.focused.toggle(); return n }()])
+            if !(style.hidden && other.hidden) {
+                let radius = style.radius.map { CGFloat($0) * Theme.scale } ?? clip ?? 0
+                styled(clipped(content, clipping: clip != nil || style.radius != nil || other.radius != nil, radius: radius),
+                       style: style, colours: style.color != nil || other.color != nil)
                     .environment(\.stylePath, full)
                     .environment(\.cssStyle, style)
             }
@@ -173,19 +179,19 @@ struct CSSElement: ViewModifier {
     }
 
     @ViewBuilder
-    private func clipped<V: View>(_ view: V, style: ComputedStyle) -> some View {
-        if let radius = style.radius.map({ CGFloat($0) * Theme.scale }) ?? clip {
+    private func clipped<V: View>(_ view: V, clipping: Bool, radius: CGFloat) -> some View {
+        if clipping {
             view.clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         } else {
             view
         }
     }
 
-    private func styled<V: View>(_ view: V, style: ComputedStyle) -> some View {
+    private func styled<V: View>(_ view: V, style: ComputedStyle, colours: Bool) -> some View {
         let filters = style.filters
         let amount = { (name: String) -> Double? in filters.last { $0.name == name }?.amount }
         return view
-            .modifier(Foreground(color: style.color))
+            .modifier(Foreground(colours: colours, color: style.color))
             .background { if let background = style.background { Color(style: background) } }
             .grayscale(amount("grayscale") ?? 0)
             .brightness((amount("brightness") ?? 1) - 1)
@@ -193,14 +199,21 @@ struct CSSElement: ViewModifier {
             .contrast(amount("contrast") ?? 1)
             .hueRotation(.degrees(amount("hue-rotate") ?? 0))
             .blur(radius: CGFloat(amount("blur") ?? 0) * Theme.scale)
-            .opacity(style.invisible ? 0 : min(max(style.opacity ?? 1, 0), 1) * (amount("opacity") ?? 1))
+            .opacity(style.invisible || style.hidden ? 0 : min(max(style.opacity ?? 1, 0), 1) * (amount("opacity") ?? 1))
     }
 
+    /// The CSS's colour where it sets one; where it sets one only with focus, the colour around
+    /// otherwise, so the view stays the same view as focus comes and goes.
     private struct Foreground: ViewModifier {
+        let colours: Bool
         let color: StyleColor?
         @ViewBuilder
         func body(content: Content) -> some View {
-            if let color { content.foregroundStyle(Color(style: color)) } else { content }
+            if colours {
+                content.foregroundStyle(color.map { AnyShapeStyle(Color(style: $0)) } ?? AnyShapeStyle(HierarchicalShapeStyle.primary))
+            } else {
+                content
+            }
         }
     }
 }
