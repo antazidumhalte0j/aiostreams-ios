@@ -80,9 +80,11 @@ prepare() {
 shot() {
   local udid="$1" bundle="$2" name="$3" wait="$4"
   shift 4
+  [ -z "${SHOT:-}" ] || [ "$name" = "$SHOT" ] || return 0
   xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
   xcrun simctl launch "$udid" "$bundle" -demoServer "$server" "$@" >/dev/null
   sleep "$wait"
+  xcrun simctl spawn "$udid" launchctl list | grep -q "$bundle" || echo "::warning::$name: the app is no longer running"
   xcrun simctl io "$udid" screenshot "$out/$name.png" >/dev/null
   echo "captured $name"
 }
@@ -103,6 +105,8 @@ shot "$tv" $tvid tv-settings 12 -demoScreen settings
 shot "$tv" $tvid tv-loading 12 -demoScreen loading -demoItem "$(id ep Caminandes 1 2)"
 shot "$tv" $tvid tv-collections 14 -demoScreen discover -demoItem "$(id view collections)"
 xcrun simctl shutdown "$tv" || true
+# Crash reports the simulators' apps left, for working out why one quit.
+cp ~/Library/Logs/DiagnosticReports/*.ips "$out/" 2>/dev/null || true
 [ "${ONLY:-}" = tv ] && { ls -l "$out"; exit 0; }
 
 # iPhone and iPad: the web app, signed in to the demo server.

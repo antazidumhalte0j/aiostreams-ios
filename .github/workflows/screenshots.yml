@@ -10,6 +10,10 @@ on:
         description: Only the Apple TV's pictures (tv), which is quicker
         required: false
         default: ''
+      shot:
+        description: Only this one picture, such as tv-settings (not pushed to the screenshots branch)
+        required: false
+        default: ''
 
 permissions:
   # Pushes the pictures to the screenshots branch, where they can be looked at and picked from.
@@ -63,6 +67,7 @@ jobs:
       - name: Take the screenshots
         env:
           ONLY: ${{ inputs.only }}
+          SHOT: ${{ inputs.shot }}
         run: scripts/screenshots.sh
 
       - name: Demo server log
@@ -77,7 +82,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Push to the screenshots branch
-        if: always()
+        if: always() && inputs.shot == ''
         run: |
           shopt -s nullglob
           files=(build/screenshots/*.png build/demo-server.log)
