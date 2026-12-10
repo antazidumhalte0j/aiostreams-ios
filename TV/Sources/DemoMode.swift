@@ -14,6 +14,8 @@ enum DemoMode {
     static var screen: String { UserDefaults.standard.string(forKey: "demoScreen") ?? "home" }
     static var itemId: String? { UserDefaults.standard.string(forKey: "demoItem") }
     static var user: String { UserDefaults.standard.string(forKey: "demoUser") ?? "Alex" }
+    /// Custom CSS to apply on top of the synced settings', for trying the TV's styling.
+    static var css: String? { active ? UserDefaults.standard.string(forKey: "demoCss") : nil }
 
     static var active: Bool { server != nil }
 

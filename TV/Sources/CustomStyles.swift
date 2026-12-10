@@ -33,6 +33,7 @@ final class CustomStyles: ObservableObject {
         }
         let own = prefs.text("customCss", "")
         if !own.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append(own) }
+        if let demo = DemoMode.css { parts.append(demo) }
         let css = parts.joined(separator: "\n")
         guard css != source else { return }
         source = css

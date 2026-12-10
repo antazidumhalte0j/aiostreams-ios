@@ -102,6 +102,9 @@ shot "$tv" $tvid tv-movie 14 -demoScreen movie -demoItem "$movie"
 shot "$tv" $tvid tv-versions 14 -demoScreen versions -demoItem "$movie"
 shot "$tv" $tvid tv-player 20 -demoScreen player -demoItem "$movie"
 shot "$tv" $tvid tv-settings 12 -demoScreen settings
+# Settings with Custom CSS that styles by focus, as themes do.
+shot "$tv" $tvid tv-settings-css 12 -demoScreen settings -demoCss \
+  '[data-ui]:focus { color: #f0abfc; border-radius: 12px } [data-ui="settings-tab"][data-selected] { background: rgba(255,255,255,.1) } [data-ui="settings-card-item"]:focus { filter: brightness(1.2) } [data-ui="settings-card"]:nth-child(2) { opacity: .9 } :root { --brand: #d946ef }'
 shot "$tv" $tvid tv-loading 12 -demoScreen loading -demoItem "$(id ep Caminandes 1 2)"
 shot "$tv" $tvid tv-collections 14 -demoScreen discover -demoItem "$(id view collections)"
 xcrun simctl shutdown "$tv" || true
