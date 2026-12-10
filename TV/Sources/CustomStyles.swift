@@ -27,13 +27,17 @@ final class CustomStyles: ObservableObject {
     /// Reads the stylesheets again from the synced settings and the server's public info.
     func update(prefs: Preferences, serverCss: String?, community: String?) async {
         var parts: [String] = []
-        if let serverCss, !serverCss.isEmpty, prefs.flag("serverCss", true) { parts.append(serverCss) }
+        if let serverCss, !serverCss.isEmpty, prefs.flag("serverCss", true) {
+            parts.append(await Self.importing(serverCss, base: nil))
+        }
         for item in Self.items(prefs.text("cssItems", "")) where item.on {
-            if let text = await Self.css(of: item, community: community) { parts.append(text) }
+            if let text = await Self.css(of: item, community: community) {
+                parts.append(await Self.importing(text, base: item.kind == "community" ? nil : URL(string: item.ref)))
+            }
         }
         let own = prefs.text("customCss", "")
-        if !own.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append(own) }
-        if let demo = DemoMode.css { parts.append(demo) }
+        if !own.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append(await Self.importing(own, base: nil)) }
+        if let demo = DemoMode.css { parts.append(await Self.importing(demo, base: nil)) }
         let css = parts.joined(separator: "\n")
         guard css != source else { return }
         source = css
@@ -116,6 +120,61 @@ final class CustomStyles: ObservableObject {
         return text
     }
     private static func textHash(_ text: String) -> String { CSSValue.textHash(text) }
+
+    // MARK: @import, fetched as a browser would and put in its place
+
+    private static let importPattern = try! NSRegularExpression(
+        pattern: #"@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s"')]+))\s*\)?\s*([^;]*);"#,
+        options: [.caseInsensitive])
+
+    /// The stylesheet with each `@import` replaced by the sheet it names, those sheets' own imports
+    /// too, a few deep. A condition after the address (`screen and (...)`) wraps the sheet in
+    /// `@media`; `layer()` and `supports()` are let through, as the engine keeps those blocks.
+    /// A sheet that can't be fetched is the one last fetched, or left out.
+    static func importing(_ css: String, base: URL?, depth: Int = 0) async -> String {
+        guard depth < 4, css.range(of: "@import", options: .caseInsensitive) != nil else { return css }
+        let text = StyleEngine.stripComments(css)
+        let whole = text as NSString
+        var result = ""
+        var last = 0
+        for match in importPattern.matches(in: text, range: NSRange(location: 0, length: whole.length)) {
+            result += whole.substring(with: NSRange(location: last, length: match.range.location - last))
+            last = match.range.location + match.range.length
+            let address = (1...3).lazy.compactMap { index -> String? in
+                let range = match.range(at: index)
+                return range.location == NSNotFound ? nil : whole.substring(with: range)
+            }.first ?? ""
+            guard let url = URL(string: address, relativeTo: base)?.absoluteURL,
+                  ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { continue }
+            guard let sheet = await imported(url) else { continue }
+            let inner = await importing(sheet, base: url, depth: depth + 1)
+            let condition = whole.substring(with: match.range(at: 4))
+                .replacingOccurrences(of: #"(layer|supports)\([^)]*\)|\blayer\b"#, with: "", options: [.regularExpression, .caseInsensitive])
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            result += condition.isEmpty ? "\n\(inner)\n" : "\n@media \(condition) {\n\(inner)\n}\n"
+        }
+        result += whole.substring(from: last)
+        return result
+    }
+
+    /// An imported sheet, fetched afresh each time the styles are read, so a theme's changes arrive;
+    /// the copy last fetched where the fetch fails.
+    private static func imported(_ url: URL) async -> String? {
+        let name = CSSValue.textHash(url.absoluteString).filter { $0.isLetter || $0.isNumber }
+        let file = folder.appendingPathComponent("import-" + name + ".css")
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        request.setValue("text/css,*/*", forHTTPHeaderField: "Accept")
+        if let (data, response) = try? await URLSession.shared.data(for: request),
+           (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false,
+           let text = String(data: data, encoding: .utf8) {
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? text.write(to: file, atomically: true, encoding: .utf8)
+            AppLog.info("css", "imported \(url.absoluteString), \(text.count) characters")
+            return text
+        }
+        AppLog.info("css", "couldn't fetch the imported \(url.absoluteString)")
+        return try? String(contentsOf: file, encoding: .utf8)
+    }
 }
 
 // MARK: - Views
