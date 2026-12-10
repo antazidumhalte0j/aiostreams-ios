@@ -10,6 +10,7 @@ struct AIOStreamsTVApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        CrashReport.install()
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         AppLog.info("app", "started \(AppInfo.version) on \(AppInfo.deviceModel) tvOS \(UIDevice.current.systemVersion)")
     }
@@ -27,6 +28,7 @@ struct AIOStreamsTVApp: App {
             // The web app's theme colours and language, once they've loaded.
             // Custom CSS's colours too.
             .id("\(prefs.themeKey)|\(styles.generation)")
+            .modifier(CrashPrompt())
             .environment(\.styleEngine, styles.engine)
             .environment(\.locale, AppLanguage.locale)
             .environment(\.layoutDirection, AppLanguage.rightToLeft ? .rightToLeft : .leftToRight)
