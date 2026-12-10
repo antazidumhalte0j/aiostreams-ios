@@ -160,6 +160,37 @@ check(CSSValue.textHash("") == "t488bdcb81aee8d83", "textHash empty")
 check(CSSValue.textHash(":root { --background: #000; }") == "te6b96cee3d892261", "textHash text")
 check(CSSValue.textHash("é😀") == "t82016db748ff104e", "textHash UTF-16")
 
+// CSS nesting, as themes written for the web app use it.
+do {
+    let css = """
+    html[data-tv]{
+    [data-ui=poster-card-animated]{display:none!important}
+    &[data-nav=tv-top] [data-ui=top-tabs]{opacity:.5}
+    }
+    :is(html[data-tv],html[data-host=desktop]) [data-ui=item-page]{
+    [data-ui=item-poster]{display:none!important}
+    >[data-ui=item-body]{opacity:.3}
+    }
+    [data-ui=a]{color:#f00;[data-ui=b]{opacity:.2}&:focus{color:#0f0}}
+    [data-ui=c]{@media (min-width:1000px){[data-ui=d]{display:none}}}
+    @media (pointer: fine) and (min-width: 1024px){ html[data-tv]{ [data-ui=e]{display:none} } }
+    """
+    let engine = StyleEngine(css: css, root: tvRoot)
+    check(engine.style([StyleNode(ui: "poster-card-animated")]).hidden, "nested under html[data-tv]")
+    check(engine.style([StyleNode(ui: "top-tabs")]).opacity == nil, "& with the root's other nav")
+    let top = StyleEngine(css: css, root: StyleNode(tag: "html", attributes: ["data-tv": "", "data-nav": "tv-top"]))
+    check(top.style([StyleNode(ui: "top-tabs")]).opacity == 0.5, "& on the root")
+    check(engine.style([StyleNode(ui: "item-page"), StyleNode(ui: "x"), StyleNode(ui: "item-poster")]).hidden, "nested descendant")
+    check(!engine.style([StyleNode(ui: "item-poster")]).hidden, "nested descendant needs its parent")
+    check(engine.style([StyleNode(ui: "item-page"), StyleNode(ui: "item-body")]).opacity == 0.3, "nested child combinator")
+    check(engine.style([StyleNode(ui: "item-page"), StyleNode(ui: "x"), StyleNode(ui: "item-body")]).opacity == nil, "nested child is a child")
+    check(engine.style([StyleNode(ui: "a")]).color == StyleColor(red: 1, green: 0, blue: 0), "declarations beside nested rules")
+    check(engine.style([StyleNode(ui: "a", focused: true)]).color == StyleColor(red: 0, green: 1, blue: 0), "&:focus")
+    check(engine.style([StyleNode(ui: "a"), StyleNode(ui: "b")]).opacity == 0.2, "nested rule after a declaration")
+    check(engine.style([StyleNode(ui: "c"), StyleNode(ui: "d")]).hidden, "@media inside a rule")
+    check(!engine.style([StyleNode(ui: "e")]).hidden, "pointer: fine is not the TV")
+}
+
 // Broken CSS doesn't take the rest with it.
 do {
     let engine = StyleEngine(css: """

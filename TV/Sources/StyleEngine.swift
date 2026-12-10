@@ -264,7 +264,7 @@ final class StyleEngine {
         return found
     }
 
-    private static func collect(selector prelude: String, body: String, into rules: inout [Rule], order: inout Int) {
+    private static func collect(selector prelude: String, body: String, parent: String? = nil, into rules: inout [Rule], order: inout Int) {
         if prelude.hasPrefix("@") {
             let lower = prelude.lowercased()
             if lower.hasPrefix("@media") {
@@ -274,23 +274,51 @@ final class StyleEngine {
             } else {
                 return // @font-face, @keyframes, @page and the like hold no rules for elements.
             }
+            if let parent {
+                // A group rule inside a style rule: its bare declarations belong to the parent.
+                appendRule(parent, body: body, into: &rules, order: &order)
+            }
             for (inner, innerBody) in blocks(body) {
-                collect(selector: inner, body: innerBody, into: &rules, order: &order)
+                collect(selector: nestedPrelude(inner), body: innerBody, parent: parent, into: &rules, order: &order)
             }
             return
         }
-        let selectors = splitTopLevel(prelude, on: ",").compactMap { text -> (selector: CSSSelector, specificity: Int)? in
+        let resolved = parent.map { nest(prelude, in: $0) } ?? prelude
+        appendRule(resolved, body: body, into: &rules, order: &order)
+        // CSS nesting: each nested rule is read with its selector put inside this one's.
+        for (inner, innerBody) in blocks(body) {
+            collect(selector: nestedPrelude(inner), body: innerBody, parent: resolved, into: &rules, order: &order)
+        }
+    }
+
+    /// The rule for `selector` with the declarations of `body`, nested rules left out.
+    private static func appendRule(_ selector: String, body: String, into rules: inout [Rule], order: inout Int) {
+        let selectors = splitTopLevel(selector, on: ",").compactMap { text -> (selector: CSSSelector, specificity: Int)? in
             guard let selector = CSSSelector.parse(text) else { return nil }
             return (selector: selector, specificity: selector.specificity)
         }
         guard !selectors.isEmpty else { return }
-        // Nested rules (CSS nesting) are left out; the declarations around them still count.
         var plain = body
         for (_, nested) in blocks(body).reversed() { plain = plain.replacingOccurrences(of: "{" + nested + "}", with: ";") }
         let declarations = splitTopLevel(plain, on: ";").compactMap(declaration)
         guard !declarations.isEmpty else { return }
         rules.append(Rule(selectors: selectors, declarations: declarations, order: order))
         order += 1
+    }
+
+    /// A nested block's prelude: what follows the declarations before it.
+    private static func nestedPrelude(_ text: String) -> String {
+        (splitTopLevel(text, on: ";").last ?? text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// A nested selector list resolved against its parent's, as CSS nesting does: `&` stands for
+    /// the parent (`:is()` of it), and a selector without one is a descendant of it.
+    static func nest(_ selector: String, in parent: String) -> String {
+        let wrapped = ":is(\(parent))"
+        return splitTopLevel(selector, on: ",").map { part in
+            let text = part.trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.contains("&") ? text.replacingOccurrences(of: "&", with: wrapped) : wrapped + " " + text
+        }.joined(separator: ",")
     }
 
     private static func declaration(_ text: String) -> Declaration? {
