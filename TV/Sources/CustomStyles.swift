@@ -208,6 +208,15 @@ extension EnvironmentValues {
     }
 }
 
+/// What the elements inside a view report of themselves, for `:has()`, `:focus-within` and siblings:
+/// each chain from a child down.
+private struct CSSTreeKey: PreferenceKey {
+    static let defaultValue: [[StyleNode]] = []
+    static func reduce(value: inout [[StyleNode]], nextValue: () -> [[StyleNode]]) {
+        value += nextValue()
+    }
+}
+
 /// An element the web app names, styled by Custom CSS.
 struct CSSElement: ViewModifier {
     @Environment(\.styleEngine) private var engine
@@ -215,24 +224,39 @@ struct CSSElement: ViewModifier {
     let node: StyleNode
     /// For a picture: its corners' rounding where the CSS gives none, which a `border-radius` replaces.
     var clip: CGFloat?
+    /// What's inside, as the views inside report it, where the CSS asks.
+    @State private var subtree: StyleSubtree?
+
+    /// Chains reported up at most, so a long list stays cheap.
+    private static let reach = 300
 
     // Focus changes only values here, never which views are drawn: a branch that changed with
     // focus would make the focused view a new one, which loses focus and changes back, over and
-    // over, as a `:focus` rule on a Settings tab can. So what's drawn follows both states.
+    // over, as a `:focus` rule on a Settings tab can. So what's drawn follows both states, and
+    // each modifier below is there whatever the CSS says, doing nothing where it says nothing.
     @ViewBuilder
     func body(content: Content) -> some View {
         if engine.isEmpty {
             clipped(content, clipping: clip != nil, radius: clip ?? 0)
         } else {
-            let full = path + [node]
+            let tree = engine.needsTree
+            let me: StyleNode = { var n = node; if tree { n.subtree = subtree }; return n }()
+            let full = path + [me]
             let style = engine.style(full)
-            let other = engine.style(path + [{ var n = node; n.focused.toggle(); return n }()])
+            let other = engine.style(path + [{ var n = me; n.focused.toggle(); return n }()])
             if !(style.hidden && other.hidden) {
-                let radius = style.radius.map { CGFloat($0) * Theme.scale } ?? clip ?? 0
-                styled(clipped(content, clipping: clip != nil || style.radius != nil || other.radius != nil, radius: radius),
-                       style: style, colours: style.color != nil || other.color != nil)
+                styled(content, style: style, other: other)
                     .environment(\.stylePath, full)
                     .environment(\.cssStyle, style)
+                    .onPreferenceChange(CSSTreeKey.self) { chains in
+                        let next = tree ? StyleSubtree(chains) : nil
+                        if next != subtree { subtree = next }
+                    }
+                    .transformPreference(CSSTreeKey.self) { chains in
+                        guard tree else { chains = []; return }
+                        let bare = node
+                        chains = [[bare]] + chains.prefix(Self.reach).map { [bare] + $0 }
+                    }
             }
         }
     }
@@ -246,12 +270,33 @@ struct CSSElement: ViewModifier {
         }
     }
 
-    private func styled<V: View>(_ view: V, style: ComputedStyle, colours: Bool) -> some View {
+    private func styled<V: View>(_ view: V, style: ComputedStyle, other: ComputedStyle) -> some View {
         let filters = style.filters
         let amount = { (name: String) -> Double? in filters.last { $0.name == name }?.amount }
+        let fallback = CSSRadius(value: Double((clip ?? 0) / Theme.scale), percent: false)
+        let box = CSSBox(corners: style.corners ?? Array(repeating: fallback, count: 4))
+        let clipping = clip != nil || style.corners != nil || other.corners != nil
+        let pad = style.padding.map { CGFloat($0) * Theme.scale }
+        let size = { (name: String) -> CGFloat? in style.size(name).map { CGFloat($0) * Theme.scale } }
+        let shadows = style.shadows
+        let border = style.borderWidth.map { CGFloat($0) * Theme.scale } ?? 0
         return view
-            .modifier(Foreground(colours: colours, color: style.color))
-            .background { if let background = style.background { Color(style: background) } }
+            .modifier(CSSText(style: style))
+            .padding(EdgeInsets(top: pad[0], leading: pad[3], bottom: pad[2], trailing: pad[1]))
+            .frame(width: size("width"), height: size("height"))
+            .frame(minWidth: size("min-width"), maxWidth: size("max-width"), minHeight: size("min-height"), maxHeight: size("max-height"))
+            .modifier(Clip(on: clipping, box: box))
+            .modifier(Foreground(colours: style.color != nil || other.color != nil, color: style.color))
+            .background { CSSFill(box: box, color: style.backgroundColor, gradients: style.gradients) }
+            .overlay { CSSInsetShadows(box: box, shadows: shadows.filter(\.inset)) }
+            .overlay {
+                // `currentColor` where the border names none.
+                if border > 0 {
+                    box.strokeBorder(style.borderColor.map { AnyShapeStyle(Color(style: $0)) } ?? AnyShapeStyle(HierarchicalShapeStyle.primary),
+                                     lineWidth: border)
+                }
+            }
+            .background { CSSOuterShadows(box: box, shadows: shadows.filter { !$0.inset }) }
             .grayscale(amount("grayscale") ?? 0)
             .brightness((amount("brightness") ?? 1) - 1)
             .saturation(amount("saturate") ?? 1)
@@ -259,6 +304,15 @@ struct CSSElement: ViewModifier {
             .hueRotation(.degrees(amount("hue-rotate") ?? 0))
             .blur(radius: CGFloat(amount("blur") ?? 0) * Theme.scale)
             .opacity(style.invisible || style.hidden ? 0 : min(max(style.opacity ?? 1, 0), 1) * (amount("opacity") ?? 1))
+    }
+
+    private struct Clip: ViewModifier {
+        let on: Bool
+        let box: CSSBox
+        @ViewBuilder
+        func body(content: Content) -> some View {
+            if on { content.clipShape(box) } else { content }
+        }
     }
 
     /// The CSS's colour where it sets one; where it sets one only with focus, the colour around
@@ -273,6 +327,197 @@ struct CSSElement: ViewModifier {
             } else {
                 content
             }
+        }
+    }
+}
+
+/// The text's font, spacing, lines, alignment and lines through, as the CSS sets them; each the
+/// same as around it where the CSS says nothing.
+private struct CSSText: ViewModifier {
+    @Environment(\.font) private var font
+    @Environment(\.lineLimit) private var lineLimit
+    @Environment(\.lineSpacing) private var lineSpacing
+    @Environment(\.multilineTextAlignment) private var alignment
+    let style: ComputedStyle
+
+    func body(content: Content) -> some View {
+        let size = style.fontSize
+        let weight = style.fontWeight
+        let face = size != nil || weight != nil || style.lineHeight != nil ? FontFace.of(font) : FontFace()
+        let points = size.map { CGFloat($0) } ?? face.size ?? 16
+        var chosen = font
+        if size != nil || weight != nil {
+            chosen = Theme.font(points, weight.map(Self.weight) ?? face.weight ?? .regular)
+        }
+        if style.italic == true { chosen = (chosen ?? Theme.font(points)).italic() }
+        var spacing = lineSpacing
+        if let height = style.lineHeight {
+            let line = height.multiple ? CGFloat(height.value) * points : CGFloat(height.value)
+            spacing = max(line - points * 1.2, 0) * Theme.scale
+        }
+        let lines = style.lineClamp.map { $0 == 0 ? nil : Optional($0) } ?? lineLimit
+        let align: TextAlignment
+        switch style.textAlign {
+        case "leading": align = .leading
+        case "center": align = .center
+        case "trailing": align = .trailing
+        default: align = alignment
+        }
+        return content
+            .font(chosen)
+            .lineLimit(lines)
+            .lineSpacing(spacing)
+            .multilineTextAlignment(align)
+            .tracking(CGFloat(style.letterSpacing ?? 0) * Theme.scale)
+            .underline(style.underline == true)
+            .strikethrough(style.strikethrough == true)
+    }
+
+    private static func weight(_ value: Int) -> Theme.Weight {
+        switch value {
+        case ..<450: return .regular
+        case ..<550: return .medium
+        case ..<650: return .semibold
+        case ..<750: return .bold
+        default: return .extrabold
+        }
+    }
+}
+
+/// A font's Inter weight and size in CSS pixels, read from the font, which keeps them private.
+private struct FontFace {
+    var size: CGFloat?
+    var weight: Theme.Weight?
+
+    private static var known: [Font: FontFace] = [:]
+
+    static func of(_ font: Font?) -> FontFace {
+        guard let font else { return FontFace() }
+        if let face = known[font] { return face }
+        var text = ""
+        dump(font, to: &text, maxDepth: 12)
+        var face = FontFace()
+        if let match = text.range(of: #"size: [0-9.]+"#, options: .regularExpression) {
+            face.size = Double(text[match].dropFirst(6)).map { CGFloat($0) / Theme.scale }
+        }
+        if let match = text.range(of: #"Inter-[A-Za-z]+"#, options: .regularExpression) {
+            switch text[match] {
+            case "Inter-Medium": face.weight = .medium
+            case "Inter-SemiBold": face.weight = .semibold
+            case "Inter-Bold": face.weight = .bold
+            case "Inter-ExtraBold", "Inter-Black": face.weight = .extrabold
+            default: face.weight = .regular
+            }
+        }
+        if known.count > 200 { known = [:] }
+        known[font] = face
+        return face
+    }
+}
+
+/// A box with each corner rounded as CSS says, a share of the box or CSS pixels.
+struct CSSBox: InsettableShape {
+    var corners: [CSSRadius]
+    var amount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let box = rect.insetBy(dx: amount, dy: amount)
+        guard box.width > 0, box.height > 0 else { return Path() }
+        let side = min(rect.width, rect.height)
+        let r = corners.map { corner -> CGFloat in
+            let value = corner.percent ? CGFloat(corner.value) * side : CGFloat(corner.value) * Theme.scale
+            return min(max(value - amount, 0), min(box.width, box.height) / 2)
+        }
+        return UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(topLeading: r[0], bottomLeading: r[3], bottomTrailing: r[2], topTrailing: r[1]),
+                                      style: .continuous).path(in: box)
+    }
+
+    func inset(by amount: CGFloat) -> CSSBox {
+        var box = self
+        box.amount += amount
+        return box
+    }
+}
+
+/// The background: its colour, then its gradients over it, the first on top.
+private struct CSSFill: View {
+    let box: CSSBox
+    let color: StyleColor?
+    let gradients: [CSSGradient]
+
+    var body: some View {
+        ZStack {
+            if let color { box.fill(Color(style: color)) }
+            ForEach(Array(gradients.reversed().enumerated()), id: \.offset) { _, gradient in
+                box.fill(Self.style(gradient))
+            }
+        }
+    }
+
+    private static func style(_ gradient: CSSGradient) -> AnyShapeStyle {
+        let stops = gradient.stops.map { Gradient.Stop(color: Color(style: $0.color), location: CGFloat($0.location)) }
+        switch gradient.kind {
+        case let .linear(start, end):
+            return AnyShapeStyle(LinearGradient(stops: stops, startPoint: UnitPoint(x: start.x, y: start.y), endPoint: UnitPoint(x: end.x, y: end.y)))
+        case let .radial(center, radius):
+            return AnyShapeStyle(EllipticalGradient(stops: stops, center: UnitPoint(x: center.x, y: center.y), startRadiusFraction: 0,
+                                                    endRadiusFraction: CGFloat(radius)))
+        }
+    }
+}
+
+/// A large box with a hole in it: what's around a shape, for shadows.
+private struct CSSHole: Shape {
+    var box: CSSBox
+    var offset: CGSize = .zero
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect.insetBy(dx: -2000, dy: -2000))
+        path.addPath(box.path(in: rect.offsetBy(dx: offset.width, dy: offset.height)))
+        return path
+    }
+}
+
+/// `box-shadow`'s outer shadows: the box, grown by the spread and moved, blurred, and only outside it.
+private struct CSSOuterShadows: View {
+    let box: CSSBox
+    let shadows: [CSSShadow]
+
+    // Shadows are drawn only where there are any: a mask costs a layer of its own.
+    var body: some View {
+        if !shadows.isEmpty {
+            ZStack {
+                ForEach(Array(shadows.reversed().enumerated()), id: \.offset) { _, shadow in
+                    box.inset(by: -CGFloat(shadow.spread) * Theme.scale)
+                        .fill(Color(style: shadow.color))
+                        .offset(x: CGFloat(shadow.x) * Theme.scale, y: CGFloat(shadow.y) * Theme.scale)
+                        .blur(radius: CGFloat(shadow.blur) / 2 * Theme.scale)
+                }
+            }
+            .mask { CSSHole(box: box).fill(style: FillStyle(eoFill: true)) }
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+/// `box-shadow`'s inset shadows: what's around the box, shrunk by the spread and moved, blurred,
+/// inside it.
+private struct CSSInsetShadows: View {
+    let box: CSSBox
+    let shadows: [CSSShadow]
+
+    var body: some View {
+        if !shadows.isEmpty {
+            ZStack {
+                ForEach(Array(shadows.reversed().enumerated()), id: \.offset) { _, shadow in
+                    CSSHole(box: box.inset(by: CGFloat(shadow.spread) * Theme.scale),
+                            offset: CGSize(width: CGFloat(shadow.x) * Theme.scale, height: CGFloat(shadow.y) * Theme.scale))
+                        .fill(Color(style: shadow.color), style: FillStyle(eoFill: true))
+                        .blur(radius: CGFloat(shadow.blur) / 2 * Theme.scale)
+                }
+            }
+            .clipShape(box)
+            .allowsHitTesting(false)
         }
     }
 }

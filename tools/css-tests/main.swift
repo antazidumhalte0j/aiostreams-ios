@@ -112,10 +112,10 @@ do {
     check(engine.style([playing, StyleNode(ui: "d")]).hidden, "html.playing under the player")
     check(engine.style([StyleNode(ui: "e"), StyleNode(ui: "f")]).hidden, "child combinator")
     check(!engine.style([StyleNode(ui: "e"), StyleNode(ui: "x"), StyleNode(ui: "f")]).hidden, "child isn't descendant")
-    check(!engine.style([StyleNode(ui: "g")]).hidden, "siblings never match")
+    check(!engine.style([StyleNode(ui: "g")]).hidden, "siblings need the parent's children")
     check(engine.style([StyleNode(ui: "h")]).hidden && !engine.style([StyleNode(ui: "h", ["data-watched": ""])]).hidden, ":not()")
     check(engine.style([StyleNode(ui: "i", index: 3, count: 4)]).hidden && !engine.style([StyleNode(ui: "i", index: 2, count: 4)]).hidden, ":nth-child(2n+1)")
-    check(!engine.style([StyleNode(ui: "j")]).hidden, ":has() never matches")
+    check(!engine.style([StyleNode(ui: "j")]).hidden, ":has() needs what's inside")
     check(!engine.style([StyleNode(ui: "k")]).hidden, "pseudo-elements never match")
     check(engine.style([StyleNode(ui: "item-title")]).opacity == 0.7, "^= prefix")
     check(engine.style([StyleNode(ui: "z", ["data-name": "one two"])]).opacity == 0.3, "~= word")
@@ -189,6 +189,103 @@ do {
     check(engine.style([StyleNode(ui: "a"), StyleNode(ui: "b")]).opacity == 0.2, "nested rule after a declaration")
     check(engine.style([StyleNode(ui: "c"), StyleNode(ui: "d")]).hidden, "@media inside a rule")
     check(!engine.style([StyleNode(ui: "e")]).hidden, "pointer: fine is not the TV")
+}
+
+// Boxes and text.
+do {
+    let engine = StyleEngine(css: """
+    [data-ui=a] {
+      box-shadow: 0 0 0 2px #fff, inset 0 4px 12px -2px rgb(0 0 0 / 0.5);
+      background: linear-gradient(to right, red, rgba(0, 0, 255, 0.5) 30%, green);
+      border: 1px solid #ff0000;
+      border-radius: 8px 50%;
+      border-bottom-left-radius: 2px;
+      padding: 4px 8px;
+      padding-left: 1rem;
+      width: 100px;
+      max-height: 10vh;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.5;
+      -webkit-line-clamp: 3;
+      text-align: center;
+      text-decoration: underline;
+    }
+    [data-ui=b] { background: #111 radial-gradient(circle at 25% 0%, white, transparent); border: none; white-space: nowrap; }
+    [data-ui=c] { background-image: linear-gradient(90deg, #000 0%, #fff 100%); border-width: thick; box-shadow: none; }
+    [data-ui=d] { box-shadow: 1px 2px var(--nope, red); line-height: 24px; font-weight: bold; }
+    """, root: tvRoot)
+    let a = engine.style([StyleNode(ui: "a")])
+    check(a.shadows == [CSSShadow(x: 0, y: 0, blur: 0, spread: 2, color: StyleColor(red: 1, green: 1, blue: 1)),
+                        CSSShadow(x: 0, y: 4, blur: 12, spread: -2, color: StyleColor(red: 0, green: 0, blue: 0, alpha: 0.5), inset: true)],
+          "box-shadow: a ring and an inset shadow")
+    let gradient = a.gradients.first
+    check(a.gradients.count == 1 && gradient?.kind == .linear(start: CSSPoint(x: 0, y: 0.5), end: CSSPoint(x: 1, y: 0.5)), "linear-gradient to right")
+    check(gradient?.stops.map(\.location) == [0, 0.3, 1], "stops placed and spread")
+    check(gradient?.stops[1].color == StyleColor(red: 0, green: 0, blue: 1, alpha: 0.5), "a stop's colour")
+    check(a.backgroundColor == nil, "a gradient isn't a colour")
+    check(a.borderWidth == 1 && a.borderColor == StyleColor(red: 1, green: 0, blue: 0), "border shorthand")
+    check(a.corners == [CSSRadius(value: 8, percent: false), CSSRadius(value: 0.5, percent: true),
+                        CSSRadius(value: 8, percent: false), CSSRadius(value: 2, percent: false)], "per-corner radius")
+    check(a.padding == [4, 8, 4, 16], "padding and padding-left")
+    check(a.size("width") == 100 && a.size("max-height") == 72 && a.size("height") == nil, "sizes")
+    check(a.fontSize == 20 && a.fontWeight == 600, "font-size and font-weight")
+    check(a.letterSpacing.map { abs($0 - 2) < 0.001 } == true, "letter-spacing in em")
+    check(a.lineHeight?.value == 1.5 && a.lineHeight?.multiple == true, "line-height multiple")
+    check(a.lineClamp == 3 && a.textAlign == "center" && a.underline == true && a.strikethrough == false, "clamp, align, decoration")
+    let b = engine.style([StyleNode(ui: "b")])
+    check(b.backgroundColor == StyleColor(red: 17 / 255, green: 17 / 255, blue: 17 / 255), "the shorthand's colour under an image")
+    if case let .radial(center, _)? = b.gradients.first?.kind {
+        check(center == CSSPoint(x: 0.25, y: 0), "radial-gradient at a place")
+    } else {
+        check(false, "radial-gradient")
+    }
+    check(b.borderWidth == 0 && b.lineClamp == 1, "border: none and nowrap")
+    let c = engine.style([StyleNode(ui: "c")])
+    check(c.gradients.first?.kind == .linear(start: CSSPoint(x: 0, y: 0.5), end: CSSPoint(x: 1, y: 0.5)), "90deg")
+    check(c.borderWidth == 5 && c.shadows.isEmpty, "thick, and box-shadow: none")
+    let d = engine.style([StyleNode(ui: "d")])
+    check(d.shadows.first?.color == StyleColor(red: 1, green: 0, blue: 0) && d.shadows.first?.y == 2, "a shadow's fallback colour")
+    check(d.lineHeight?.value == 24 && d.lineHeight?.multiple == false && d.fontWeight == 700, "line-height in px, bold")
+    check(engine.style([StyleNode(ui: "z")]).corners == nil && engine.style([StyleNode(ui: "z")]).padding == [0, 0, 0, 0], "nothing set")
+}
+
+// What's inside an element and beside it.
+do {
+    let engine = StyleEngine(css: """
+    [data-ui=row]:has([data-ui=card][data-watched]) { opacity: 0.5; }
+    [data-ui=row]:has(> [data-ui=title]) { color: red; }
+    [data-ui=row]:has(:focus) [data-ui=title] { color: blue; }
+    [data-ui=row]:focus-within { background: red; }
+    [data-ui=card] + [data-ui=card] { opacity: 0.4; }
+    [data-ui=title] ~ [data-ui=card] { filter: blur(2px); }
+    """, root: tvRoot)
+    check(engine.needsTree, "the views report what's inside")
+    let title = StyleNode(ui: "title")
+    let first = StyleNode(ui: "card", index: 1)
+    var second = StyleNode(ui: "card", ["data-watched": ""], index: 2)
+    let inner = StyleNode(ui: "artwork")
+    var row = StyleNode(ui: "row")
+    row.subtree = StyleSubtree([[title], [first], [first, inner], [second]])
+    let style = engine.style([row])
+    check(style.opacity == 0.5, ":has() a descendant")
+    check(style.color == StyleColor(red: 1, green: 0, blue: 0), ":has(> child)")
+    check(style.background == nil, ":focus-within, nothing focused")
+    var nested = StyleNode(ui: "row")
+    nested.subtree = StyleSubtree([[StyleNode(ui: "x")], [StyleNode(ui: "x"), title]])
+    check(engine.style([nested]).color == nil, ":has(> child) not a grandchild")
+    second.focused = true
+    var focusedRow = StyleNode(ui: "row")
+    focusedRow.subtree = StyleSubtree([[title], [first], [second]])
+    check(engine.style([focusedRow]).background == StyleColor(red: 1, green: 0, blue: 0), ":focus-within")
+    check(engine.style([focusedRow, title]).color == StyleColor(red: 0, green: 0, blue: 1), ":has(:focus) above an element")
+    check(engine.style([row, first]).opacity == nil, "+ the first of its kind")
+    check(engine.style([row, StyleNode(ui: "card", ["data-watched": ""], index: 2)]).opacity == 0.4, "+ the next")
+    check(engine.style([focusedRow, second]).opacity == 0.4, "+ whatever the focus")
+    check(engine.style([row, first]).filters.first?.name == "blur", "~ a later sibling")
+    check(engine.style([StyleNode(ui: "card", index: 2)]).opacity == nil, "+ without a parent")
+    check(!StyleEngine(css: "[data-ui=a]:hover { color: red; }").needsTree, "no report without a need")
 }
 
 // Broken CSS doesn't take the rest with it.

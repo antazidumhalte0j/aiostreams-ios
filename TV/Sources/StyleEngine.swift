@@ -18,6 +18,9 @@ struct StyleNode: Hashable {
     /// Its place among its siblings from 1, and how many there are, for `:nth-child` and the like.
     var index: Int?
     var count: Int?
+    /// What's inside it, as each chain of elements from a child down, for `:has()`, `:focus-within`
+    /// and its children's `+` and `~`; nil where the views don't say.
+    var subtree: StyleSubtree?
 
     init(ui: String, _ attributes: [String: String?] = [:], focused: Bool = false, index: Int? = nil, count: Int? = nil) {
         var all = attributes.compactMapValues { $0 }
@@ -35,6 +38,30 @@ struct StyleNode: Hashable {
     }
 
     var ui: String? { attributes["data-ui"] }
+
+    /// Itself without what's inside it, as its parent lists it.
+    var bare: StyleNode {
+        var node = self
+        node.subtree = nil
+        return node
+    }
+}
+
+/// The elements inside one, each chain from a child down, in the order the views draw them.
+struct StyleSubtree: Hashable {
+    let chains: [[StyleNode]]
+    private let digest: Int
+
+    init(_ chains: [[StyleNode]]) {
+        self.chains = chains
+        digest = chains.hashValue
+    }
+
+    /// The direct children, in order.
+    var children: [StyleNode] { chains.compactMap { $0.count == 1 ? $0[0] : nil } }
+
+    static func == (a: StyleSubtree, b: StyleSubtree) -> Bool { a.digest == b.digest && a.chains == b.chains }
+    func hash(into hasher: inout Hasher) { hasher.combine(digest) }
 }
 
 /// An sRGB colour with alpha, each 0...1.
@@ -52,10 +79,7 @@ struct ComputedStyle: Equatable {
     var invisible: Bool { ["hidden", "collapse"].contains(values["visibility"]?.lowercased() ?? "") }
     var opacity: Double? { values["opacity"].flatMap(CSSValue.number) }
     var color: StyleColor? { values["color"].flatMap(CSSValue.color) }
-    var background: StyleColor? {
-        (values["background-color"] ?? values["background"]).flatMap(CSSValue.color)
-    }
-    var borderColor: StyleColor? { values["border-color"].flatMap(CSSValue.color) }
+    var background: StyleColor? { backgroundColor }
     /// Corner rounding in CSS pixels: the first radius given.
     var radius: Double? {
         guard let value = values["border-radius"] else { return nil }
@@ -86,6 +110,369 @@ struct ComputedStyle: Equatable {
         return nil
     }
     var textTransform: String? { values["text-transform"]?.lowercased() }
+
+    // MARK: Boxes
+
+    /// `box-shadow`'s shadows, the first on top.
+    var shadows: [CSSShadow] {
+        guard let value = values["box-shadow"], value.lowercased() != "none" else { return [] }
+        return StyleEngine.splitTopLevel(value, on: ",").compactMap { CSSShadow($0, current: color) }
+    }
+
+    /// The colour under the background's images: `background-color`, else the shorthand's.
+    var backgroundColor: StyleColor? {
+        if let value = values["background-color"] { return CSSValue.color(value) }
+        guard let value = values["background"] else { return nil }
+        if let whole = CSSValue.color(value) { return whole }
+        let last = StyleEngine.splitTopLevel(value, on: ",").last ?? ""
+        return CSSValue.words(last).lazy.compactMap(CSSValue.color).first
+    }
+
+    /// The background's gradients, the first on top; an empty list for `none`.
+    var gradients: [CSSGradient] {
+        let value = values["background-image"] ?? values["background"] ?? ""
+        return StyleEngine.splitTopLevel(value, on: ",").compactMap { layer in
+            CSSValue.functions(layer).lazy.compactMap { CSSGradient(name: $0.0, arguments: $0.1) }.first
+        }
+    }
+
+    /// The border's width in CSS pixels, 0 for none; nil where nothing says.
+    var borderWidth: Double? {
+        if let style = values["border-style"]?.lowercased(), ["none", "hidden"].contains(style) { return 0 }
+        if let value = values["border-width"] {
+            return CSSValue.length(CSSValue.words(value).first ?? "") ?? Self.borderKeyword(value)
+        }
+        guard let value = values["border"] else { return nil }
+        let words = CSSValue.words(value)
+        if words.contains(where: { ["none", "hidden"].contains($0.lowercased()) }) { return 0 }
+        if let width = words.lazy.compactMap({ CSSValue.length($0) ?? Self.borderKeyword($0) }).first { return width }
+        // A style alone draws a medium border.
+        return words.contains { ["solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"].contains($0.lowercased()) } ? 3 : nil
+    }
+
+    /// The border's colour: `border-color`, else the shorthand's, else the text's.
+    var borderColor: StyleColor? {
+        if let value = values["border-color"] { return CSSValue.color(CSSValue.words(value).first ?? value) }
+        if let value = values["border"], let found = CSSValue.words(value).lazy.compactMap(CSSValue.color).first { return found }
+        return nil
+    }
+
+    private static func borderKeyword(_ text: String) -> Double? {
+        ["thin": 1, "medium": 3, "thick": 5][text.lowercased().trimmingCharacters(in: .whitespaces)]
+    }
+
+    /// Each corner's rounding, top left, top right, bottom right, bottom left; nil where none is set.
+    var corners: [CSSRadius]? {
+        var corners: [CSSRadius?] = [nil, nil, nil, nil]
+        if let value = values["border-radius"] {
+            let horizontal = value.split(separator: "/").first.map(String.init) ?? value
+            let given = CSSValue.words(horizontal).map { CSSRadius($0) }
+            switch given.count {
+            case 1: corners = [given[0], given[0], given[0], given[0]]
+            case 2: corners = [given[0], given[1], given[0], given[1]]
+            case 3: corners = [given[0], given[1], given[2], given[1]]
+            case 4...: corners = given.prefix(4).map { Optional($0) }
+            default: break
+            }
+        }
+        for (index, name) in ["top-left", "top-right", "bottom-right", "bottom-left"].enumerated() {
+            if let value = values["border-\(name)-radius"] {
+                corners[index] = CSSRadius(CSSValue.words(value).first ?? value)
+            }
+        }
+        guard corners.contains(where: { $0 != nil }) else { return nil }
+        return corners.map { $0 ?? CSSRadius(value: 0, percent: false) }
+    }
+
+    /// Padding in CSS pixels: top, right, bottom, left, 0 where it isn't set.
+    var padding: [Double] {
+        var sides: [Double] = [0, 0, 0, 0]
+        func lengths(_ value: String) -> [Double] { CSSValue.words(value).map { max(CSSValue.length($0) ?? 0, 0) } }
+        if let value = values["padding"] {
+            let given = lengths(value)
+            switch given.count {
+            case 1: sides = [given[0], given[0], given[0], given[0]]
+            case 2: sides = [given[0], given[1], given[0], given[1]]
+            case 3: sides = [given[0], given[1], given[2], given[1]]
+            case 4...: sides = Array(given.prefix(4))
+            default: break
+            }
+        }
+        for (name, indices) in [("padding-block", [0, 2]), ("padding-inline", [3, 1])] {
+            if let value = values[name] {
+                let given = lengths(value)
+                if let first = given.first {
+                    sides[indices[0]] = first
+                    sides[indices[1]] = given.count > 1 ? given[1] : first
+                }
+            }
+        }
+        for (index, name) in ["top", "right", "bottom", "left"].enumerated() {
+            if let value = values["padding-\(name)"] { sides[index] = max(CSSValue.length(value) ?? 0, 0) }
+        }
+        for (index, name) in [(0, "block-start"), (2, "block-end"), (3, "inline-start"), (1, "inline-end")] {
+            if let value = values["padding-\(name)"] { sides[index] = max(CSSValue.length(value) ?? 0, 0) }
+        }
+        return sides
+    }
+
+    /// A size in CSS pixels where it's given as a length.
+    func size(_ property: String) -> Double? {
+        values[property].flatMap(CSSValue.length).map { max($0, 0) }
+    }
+
+    // MARK: Text
+
+    var fontSize: Double? { values["font-size"].flatMap(CSSValue.length) }
+
+    /// `font-weight`, 100 to 900.
+    var fontWeight: Int? {
+        guard let value = values["font-weight"]?.lowercased().trimmingCharacters(in: .whitespaces) else { return nil }
+        switch value {
+        case "normal": return 400
+        case "bold": return 700
+        default: return Double(value).map { min(max(Int($0), 1), 1000) }
+        }
+    }
+
+    var italic: Bool? {
+        values["font-style"].map { style in ["italic", "oblique"].contains { style.lowercased().hasPrefix($0) } }
+    }
+
+    /// Letter spacing in CSS pixels, an `em` of the font's size.
+    var letterSpacing: Double? {
+        guard let value = values["letter-spacing"]?.lowercased().trimmingCharacters(in: .whitespaces) else { return nil }
+        if value == "normal" { return 0 }
+        if value.hasSuffix("em"), !value.hasSuffix("rem") {
+            return Double(value.dropLast(2)).map { $0 * (fontSize ?? 16) }
+        }
+        return CSSValue.length(value)
+    }
+
+    /// The line's height: in CSS pixels, or as a multiple of the font's size.
+    var lineHeight: (value: Double, multiple: Bool)? {
+        guard let value = values["line-height"]?.lowercased().trimmingCharacters(in: .whitespaces) else { return nil }
+        if value == "normal" { return (1.2, true) }
+        if let multiple = Double(value) { return (multiple, true) }
+        if value.hasSuffix("%") { return Double(value.dropLast()).map { (value: $0 / 100, multiple: true) } }
+        if value.hasSuffix("em"), !value.hasSuffix("rem") { return Double(value.dropLast(2)).map { (value: $0, multiple: true) } }
+        return CSSValue.length(value).map { (value: $0, multiple: false) }
+    }
+
+    /// Lines at most: 0 for no limit, nil where nothing says.
+    var lineClamp: Int? {
+        if let value = (values["-webkit-line-clamp"] ?? values["line-clamp"])?.lowercased().trimmingCharacters(in: .whitespaces) {
+            return value == "none" ? 0 : Int(value).map { max($0, 0) }
+        }
+        if let wrap = (values["white-space"] ?? values["text-wrap"] ?? values["text-wrap-mode"])?.lowercased() {
+            if wrap.contains("nowrap") || wrap == "pre" { return 1 }
+        }
+        return nil
+    }
+
+    /// `text-align`: "leading", "center" or "trailing".
+    var textAlign: String? {
+        switch values["text-align"]?.lowercased().trimmingCharacters(in: .whitespaces) {
+        case "left", "start", "justify": return "leading"
+        case "center": return "center"
+        case "right", "end": return "trailing"
+        default: return nil
+        }
+    }
+
+    var underline: Bool? { decoration("underline") }
+    var strikethrough: Bool? { decoration("line-through") }
+
+    private func decoration(_ line: String) -> Bool? {
+        guard let value = (values["text-decoration-line"] ?? values["text-decoration"])?.lowercased() else { return nil }
+        return value.contains(line)
+    }
+}
+
+/// One of `box-shadow`'s shadows, lengths in CSS pixels.
+struct CSSShadow: Equatable {
+    var x: Double, y: Double, blur: Double, spread: Double
+    var color: StyleColor
+    var inset: Bool
+
+    init(x: Double, y: Double, blur: Double = 0, spread: Double = 0, color: StyleColor, inset: Bool = false) {
+        self.x = x; self.y = y; self.blur = blur; self.spread = spread; self.color = color; self.inset = inset
+    }
+
+    init?(_ text: String, current: StyleColor?) {
+        var lengths: [Double] = []
+        var color: StyleColor?
+        var inset = false
+        for word in CSSValue.words(text) {
+            if word.lowercased() == "inset" {
+                inset = true
+            } else if let length = CSSValue.length(word) {
+                lengths.append(length)
+            } else if let found = CSSValue.color(word) {
+                color = found
+            } else if word.lowercased() != "currentcolor" {
+                return nil
+            }
+        }
+        guard lengths.count >= 2 else { return nil }
+        self.init(x: lengths[0], y: lengths[1], blur: lengths.count > 2 ? max(lengths[2], 0) : 0,
+                  spread: lengths.count > 3 ? lengths[3] : 0,
+                  color: color ?? current ?? StyleColor(red: 0, green: 0, blue: 0), inset: inset)
+    }
+}
+
+/// A corner's rounding: CSS pixels, or a share of the box.
+struct CSSRadius: Equatable {
+    var value: Double
+    var percent: Bool
+
+    init(value: Double, percent: Bool) {
+        self.value = value
+        self.percent = percent
+    }
+
+    init(_ text: String) {
+        let word = text.trimmingCharacters(in: .whitespaces)
+        if word.hasSuffix("%") {
+            self.init(value: max(Double(word.dropLast()) ?? 0, 0) / 100, percent: true)
+        } else {
+            self.init(value: max(CSSValue.length(word) ?? 0, 0), percent: false)
+        }
+    }
+}
+
+/// A `linear-gradient()` or `radial-gradient()`, in the box's unit square.
+struct CSSGradient: Equatable {
+    struct Stop: Equatable {
+        var color: StyleColor
+        var location: Double
+    }
+
+    enum Kind: Equatable {
+        case linear(start: CSSPoint, end: CSSPoint)
+        case radial(center: CSSPoint, radius: Double)
+    }
+
+    var kind: Kind
+    var stops: [Stop]
+
+    init(kind: Kind, stops: [Stop]) {
+        self.kind = kind
+        self.stops = stops
+    }
+
+    init?(name: String, arguments: String) {
+        var parts = StyleEngine.splitTopLevel(arguments, on: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard !parts.isEmpty else { return nil }
+        switch name {
+        case "linear-gradient", "repeating-linear-gradient", "-webkit-linear-gradient":
+            var degrees = 180.0
+            let first = parts[0].lowercased()
+            if first.hasPrefix("to ") {
+                let sides = Set(first.dropFirst(3).split(separator: " ").map(String.init))
+                let x = sides.contains("left") ? -1.0 : sides.contains("right") ? 1 : 0
+                let y = sides.contains("top") ? -1.0 : sides.contains("bottom") ? 1 : 0
+                parts.removeFirst()
+                kind = .linear(start: CSSPoint(x: (1 - x) / 2, y: (1 - y) / 2), end: CSSPoint(x: (1 + x) / 2, y: (1 + y) / 2))
+            } else {
+                if CSSValue.color(first) == nil, CSSValue.words(first).count == 1, let angle = CSSValue.angle(first.replacingOccurrences(of: "grad", with: "")).map({ first.hasSuffix("grad") ? $0 * 0.9 : $0 }) {
+                    degrees = angle
+                    parts.removeFirst()
+                }
+                let radians = degrees * .pi / 180
+                let dx = sin(radians), dy = -cos(radians)
+                // CSS stretches the line so its ends meet the far corners.
+                let reach = (abs(dx) + abs(dy)) / 2
+                kind = .linear(start: CSSPoint(x: 0.5 - dx * reach, y: 0.5 - dy * reach), end: CSSPoint(x: 0.5 + dx * reach, y: 0.5 + dy * reach))
+            }
+        case "radial-gradient", "repeating-radial-gradient", "-webkit-radial-gradient":
+            var center = CSSPoint(x: 0.5, y: 0.5)
+            let first = parts[0].lowercased()
+            let shapeWords = ["circle", "ellipse", "closest-side", "closest-corner", "farthest-side", "farthest-corner"]
+            if CSSValue.color(CSSValue.words(first).first ?? "") == nil,
+               first.contains("at ") || shapeWords.contains(where: { first.contains($0) }) {
+                if let at = first.range(of: "at ") {
+                    let words = first[at.upperBound...].split(separator: " ").map(String.init)
+                    center = Self.position(words)
+                }
+                parts.removeFirst()
+            }
+            // The farthest corner, as an ellipse of the box's shape reaches it.
+            let reach = max(max(center.x, 1 - center.x), max(center.y, 1 - center.y)) * 2.0.squareRoot()
+            kind = .radial(center: center, radius: reach)
+        default:
+            return nil
+        }
+        stops = Self.stops(parts)
+        guard stops.count >= 1 else { return nil }
+    }
+
+    private static func position(_ words: [String]) -> CSSPoint {
+        var point = CSSPoint(x: 0.5, y: 0.5)
+        var numbers: [Double] = []
+        for word in words {
+            switch word {
+            case "left": point.x = 0
+            case "right": point.x = 1
+            case "top": point.y = 0
+            case "bottom": point.y = 1
+            case "center": break
+            default: if let share = CSSValue.number(word), word.hasSuffix("%") { numbers.append(share) }
+            }
+        }
+        if numbers.count > 0 { point.x = numbers[0] }
+        if numbers.count > 1 { point.y = numbers[1] }
+        return point
+    }
+
+    /// Colour stops with their places, the missing ones spread evenly between those given.
+    private static func stops(_ parts: [String]) -> [Stop] {
+        var found: [(StyleColor, Double?)] = []
+        for part in parts {
+            let words = CSSValue.words(part)
+            guard let color = words.lazy.compactMap(CSSValue.color).first else { continue }
+            let places = words.filter { $0.hasSuffix("%") }.compactMap(CSSValue.number)
+            if places.isEmpty {
+                found.append((color, nil))
+            } else {
+                for place in places.prefix(2) { found.append((color, place)) }
+            }
+        }
+        guard !found.isEmpty else { return [] }
+        if found[0].1 == nil { found[0].1 = 0 }
+        if found[found.count - 1].1 == nil { found[found.count - 1].1 = 1 }
+        var result: [Stop] = []
+        var index = 0
+        while index < found.count {
+            if let place = found[index].1 {
+                result.append(Stop(color: found[index].0, location: max(place, result.last?.location ?? 0)))
+                index += 1
+                continue
+            }
+            // A run of stops without places, between the last placed and the next.
+            let start = result.last?.location ?? 0
+            var end = index
+            while found[end].1 == nil { end += 1 }
+            let stop = found[end].1 ?? 1
+            let gaps = Double(end - index + 1)
+            for (offset, item) in found[index..<end].enumerated() {
+                result.append(Stop(color: item.0, location: start + (stop - start) * Double(offset + 1) / gaps))
+            }
+            index = end
+        }
+        return result
+    }
+}
+
+/// A point in a box's unit square, 0...1 from the top left.
+struct CSSPoint: Equatable {
+    var x: Double, y: Double
+
+    init(x: Double, y: Double) {
+        // Rounded, so `90deg` lands where `to right` does.
+        self.x = (x * 1e9).rounded() / 1e9
+        self.y = (y * 1e9).rounded() / 1e9
+    }
 }
 
 /// A whole stylesheet: the server's CSS, the CSS items and the user's own, in that order.
@@ -117,6 +504,8 @@ final class StyleEngine {
     private(set) var variables: [String: String] = [:]
 
     var isEmpty: Bool { rules.isEmpty }
+    /// Whether a rule asks about what's inside an element or beside it, which the views then report.
+    private(set) var needsTree = false
 
     init(css: String, root: StyleNode = StyleNode(tag: "html")) {
         self.root = root
@@ -132,6 +521,7 @@ final class StyleEngine {
                 for case let ui? in subjects { byUI[ui, default: []].append(index) }
             }
         }
+        needsTree = rules.contains { $0.selectors.contains { $0.selector.needsTree } }
         variables = resolvedVariables()
     }
 
@@ -152,6 +542,7 @@ final class StyleEngine {
         guard !rules.isEmpty, let subject = path.last else { return ComputedStyle() }
         let full = path.first?.tag == "html" ? path : [root] + path
         if let cached = cache[full] { return cached }
+        if cache.count > 4000 { cache = [:] }
         var candidates = anyUI
         if let ui = subject.ui, let named = byUI[ui] { candidates += named }
         var winners: [String: (key: (Bool, Int, Int, Int), value: String)] = [:]
@@ -410,6 +801,11 @@ struct CSSSelector {
         case nth(a: Int, b: Int, fromEnd: Bool)
         case isAny([CSSSelector], counts: Bool)
         case not([CSSSelector])
+        /// `:has()`: relative selectors, each starting from `:scope`.
+        case has([CSSSelector])
+        /// The element `:has()` starts from, the first of the path it's given; `:root` elsewhere.
+        case scope
+        case focusWithin
         /// What the TV can't know, such as `:has()` or a link's state.
         case never
     }
@@ -418,7 +814,7 @@ struct CSSSelector {
         var simples: [Simple] = []
     }
 
-    /// Compounds from left to right, each joined to the next by `combinators[i]`: " " or ">".
+    /// Compounds from left to right, each joined to the next by `combinators[i]`: " ", ">", "+" or "~".
     var compounds: [Compound]
     var combinators: [Character]
 
@@ -440,9 +836,24 @@ struct CSSSelector {
         switch simple {
         case .universal: return 0
         case .type: return 1
-        case .cls, .attribute, .focus, .root, .nth, .never: return 1000
+        case .cls, .attribute, .focus, .focusWithin, .root, .scope, .nth, .never: return 1000
         case let .isAny(list, counts): return counts ? list.map(\.specificity).max() ?? 0 : 0
         case let .not(list): return list.map(\.specificity).max() ?? 0
+        // Less the `:scope` each relative selector starts from.
+        case let .has(list): return (list.map(\.specificity).max() ?? 1000) - 1000
+        }
+    }
+
+    /// Whether it needs to know what's inside an element or beside it.
+    var needsTree: Bool {
+        combinators.contains { $0 == "+" || $0 == "~" } || compounds.contains { compound in
+            compound.simples.contains { simple in
+                switch simple {
+                case .has, .focusWithin: return true
+                case let .isAny(list, _), let .not(list): return list.contains { $0.needsTree }
+                default: return false
+                }
+            }
         }
     }
 
@@ -458,6 +869,15 @@ struct CSSSelector {
         switch combinators[compoundIndex - 1] {
         case ">":
             return !ancestors.isEmpty && match(compoundIndex: compoundIndex - 1, path: ancestors)
+        case "+", "~":
+            // Its siblings are its parent's children before it, as the parent's views report them.
+            guard let parent = ancestors.last, let siblings = parent.subtree?.children else { return false }
+            var me = node.bare
+            me.focused = false
+            guard let place = siblings.firstIndex(where: { var s = $0; s.focused = false; return s == me }) else { return false }
+            let before = siblings[..<place]
+            let candidates = combinators[compoundIndex - 1] == "+" ? Array(before.suffix(1)) : Array(before.reversed())
+            return candidates.contains { match(compoundIndex: compoundIndex - 1, path: ancestors + [$0]) }
         default:
             while !ancestors.isEmpty {
                 if match(compoundIndex: compoundIndex - 1, path: ancestors) { return true }
@@ -488,7 +908,17 @@ struct CSSSelector {
                 default: return false
                 }
             case .focus: return node.focused
+            case .focusWithin:
+                return node.focused || (node.subtree?.chains.contains { $0.last?.focused == true } ?? false)
             case .root: return path.count == 1 && node.tag == "html"
+            case .scope: return path.count == 1
+            case let .has(list):
+                guard let chains = node.subtree?.chains else { return false }
+                let scope = node.bare
+                return chains.contains { chain in
+                    let inner = [scope] + chain
+                    return list.contains { $0.matches(inner[...]) }
+                }
             case let .nth(a, b, fromEnd):
                 guard var position = node.index else { return false }
                 if fromEnd {
@@ -511,6 +941,20 @@ struct CSSSelector {
         var parser = Parser(Array(text.trimmingCharacters(in: .whitespacesAndNewlines)))
         guard let selector = parser.complex(), parser.atEnd else { return nil }
         return selector
+    }
+
+    /// One of `:has()`'s relative selectors, `> x` or `x`, as `:scope > x` or `:scope x`; nil for
+    /// `+ x` and `~ x`, which ask about the element's own siblings.
+    static func relative(_ text: String) -> CSSSelector? {
+        var body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var combinator: Character = " "
+        if let first = body.first, "+~".contains(first) { return nil }
+        if body.first == ">" {
+            combinator = ">"
+            body = String(body.dropFirst())
+        }
+        guard let inner = parse(body) else { return nil }
+        return CSSSelector(compounds: [Compound(simples: [.scope])] + inner.compounds, combinators: [combinator] + inner.combinators)
     }
 
     static func parseList(_ text: String) -> [CSSSelector]? {
@@ -545,16 +989,12 @@ struct CSSSelector {
                 if next == ">" || next == "+" || next == "~" {
                     index += 1
                     _ = skipSpace()
-                    // Siblings aren't known to the TV's views: such a selector never matches.
-                    combinators.append(next == ">" ? ">" : "!")
+                    combinators.append(next)
                 } else if spaced {
                     combinators.append(" ")
                 } else {
                     return nil
                 }
-            }
-            guard !combinators.contains("!") else {
-                return CSSSelector(compounds: [Compound(simples: [.never])], combinators: [])
             }
             return CSSSelector(compounds: compounds, combinators: combinators)
         }
@@ -660,8 +1100,14 @@ struct CSSSelector {
             case "not":
                 guard let argument, let list = CSSSelector.parseList(argument) else { return .never }
                 return .not(list)
-            case "hover", "focus", "focus-visible", "focus-within": return .focus
+            case "hover", "focus", "focus-visible": return .focus
+            case "focus-within": return .focusWithin
             case "root": return .root
+            case "scope": return .scope
+            case "has":
+                guard let argument else { return .never }
+                let list = EngineSplit.list(argument).compactMap(CSSSelector.relative)
+                return list.isEmpty ? .never : .has(list)
             case "first-child", "first-of-type": return .nth(a: 0, b: 1, fromEnd: false)
             case "last-child", "last-of-type": return .nth(a: 0, b: 1, fromEnd: true)
             case "only-child", "only-of-type":
@@ -831,6 +1277,12 @@ enum CSSValue {
         if value.hasSuffix("turn") { return Double(value.dropLast(4)).map { $0 * 360 } }
         if value.hasSuffix("rad") { return Double(value.dropLast(3)).map { $0 * 180 / .pi } }
         return Double(value)
+    }
+
+    /// A value's words, split on spaces outside brackets: `1px solid rgb(0 0 0)` as three.
+    static func words(_ text: String) -> [String] {
+        let flat = text.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\t", with: " ")
+        return StyleEngine.splitTopLevel(flat, on: " ").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
     /// The functions in a value, `name(args)`, in order.
