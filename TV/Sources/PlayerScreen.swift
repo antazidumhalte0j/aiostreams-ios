@@ -953,6 +953,9 @@ private struct PlayerChrome: View {
             input()
         }
         playingOn = true
+        // Moving on past the prompt counts as watched, wherever the server's threshold is, as the
+        // web app's player has it: the stop reports the end.
+        if upNextDue { model.reportEnd() }
         playNext(next)
     }
 
