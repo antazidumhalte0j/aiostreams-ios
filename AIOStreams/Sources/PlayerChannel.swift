@@ -86,6 +86,12 @@ final class PlayerChannel {
     // MARK: - From the engine
 
     private func observe() {
+        NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
+            .sink { [weak self] _ in self?.wentAway() }
+            .store(in: &bag)
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .sink { [weak self] _ in self?.cameBack() }
+            .store(in: &bag)
         engine.$state
             .sink { [weak self] state in self?.stateChanged(state) }
             .store(in: &bag)
@@ -191,6 +197,35 @@ final class PlayerChannel {
             break
         }
         nowPlaying.update(playing: state == .playing)
+    }
+
+    // MARK: - Away from the app
+
+    /// When the app left the screen with a title loaded, and where that title was.
+    private var away: (since: Date, at: Double)?
+
+    private func wentAway() {
+        away = hasMedia ? (Date(), engine.currentTime) : nil
+    }
+
+    /// iOS suspends an app that isn't playing in the background or in Picture in Picture, and the
+    /// stream's connections don't outlive that: the title only stalls once it's back. A title that
+    /// stood still while the app was away a while is loaded again where it was, as replaying it
+    /// from the page would, paused if it was.
+    private func cameBack() {
+        guard let away else { return }
+        self.away = nil
+        let gone = Date().timeIntervalSince(away.since)
+        guard gone >= 20, hasMedia, var message = lastLoad else { return }
+        let moved = engine.currentTime - away.at
+        // Playing on in the background or in the window, it kept up.
+        guard moved < gone / 2 else { return }
+        let live = JSON.flag(message["live"]) == true
+        let position = engine.currentTime + archiveOffset
+        if engine.state != .playing { wantsPaused = true }
+        AppLog.info("player", "back after \(Int(gone))s with the title still; loading it again at \(Int(position))s")
+        message["startMs"] = live ? 0 : JSON.finite(max(position, 0) * 1000)
+        load(message)
     }
 
     private func state(_ fields: [String: Any]) {
