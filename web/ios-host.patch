@@ -1,5 +1,5 @@
 diff --git a/packages/web/src/app/live-tv/_components/guide.tsx b/packages/web/src/app/live-tv/_components/guide.tsx
-index 9b72db668..409d55631 100644
+index 9b72db66..409d5563 100644
 --- a/packages/web/src/app/live-tv/_components/guide.tsx
 +++ b/packages/web/src/app/live-tv/_components/guide.tsx
 @@ -14,7 +14,10 @@ import { useOpenItemMenu } from '@/components/media/item-menu';
@@ -40,7 +40,7 @@ index 9b72db668..409d55631 100644
              </span>
            </>
 diff --git a/packages/web/src/app/live-tv/page.tsx b/packages/web/src/app/live-tv/page.tsx
-index 037dfb691..75d04cb0b 100644
+index 037dfb69..75d04cb0 100644
 --- a/packages/web/src/app/live-tv/page.tsx
 +++ b/packages/web/src/app/live-tv/page.tsx
 @@ -36,6 +36,7 @@ import { lastVersions } from '@/lib/playback/sources';
@@ -187,7 +187,7 @@ index 037dfb691..75d04cb0b 100644
 +  );
 +}
 diff --git a/packages/web/src/app/settings/about.tsx b/packages/web/src/app/settings/about.tsx
-index 0e7b0eac4..bc6db8e6a 100644
+index 0e7b0eac..bc6db8e6 100644
 --- a/packages/web/src/app/settings/about.tsx
 +++ b/packages/web/src/app/settings/about.tsx
 @@ -59,7 +59,11 @@ export function AboutSection() {
@@ -204,7 +204,7 @@ index 0e7b0eac4..bc6db8e6a 100644
            ],
            ...(shell.player && !shell.mpv
 diff --git a/packages/web/src/app/settings/audio.tsx b/packages/web/src/app/settings/audio.tsx
-index 21efbfa60..aadf5289a 100644
+index 21efbfa6..aadf5289 100644
 --- a/packages/web/src/app/settings/audio.tsx
 +++ b/packages/web/src/app/settings/audio.tsx
 @@ -225,6 +225,7 @@ function AudioDeviceSelect() {
@@ -232,7 +232,7 @@ index 21efbfa60..aadf5289a 100644
          label={t`Delay: ${delayLabel}`}
          help={t`Below zero plays the sound earlier, as for wireless headphones that lag behind the picture.`}
 diff --git a/packages/web/src/app/settings/downloads.tsx b/packages/web/src/app/settings/downloads.tsx
-index 15b81ad20..78a730508 100644
+index 15b81ad2..78a73050 100644
 --- a/packages/web/src/app/settings/downloads.tsx
 +++ b/packages/web/src/app/settings/downloads.tsx
 @@ -100,7 +100,8 @@ export function DownloadsSection() {
@@ -246,7 +246,7 @@ index 15b81ad20..78a730508 100644
            side="right"
            label={t`Only on Wi-Fi`}
 diff --git a/packages/web/src/app/settings/theme.tsx b/packages/web/src/app/settings/theme.tsx
-index ef07f67d9..98f163eb5 100644
+index ef07f67d..98f163eb 100644
 --- a/packages/web/src/app/settings/theme.tsx
 +++ b/packages/web/src/app/settings/theme.tsx
 @@ -22,7 +22,7 @@ import {
@@ -273,7 +273,7 @@ index ef07f67d9..98f163eb5 100644
          />
          {artBackground.length > 0 && surface !== 'solid' && (
 diff --git a/packages/web/src/components/shell/glass-surface.tsx b/packages/web/src/components/shell/glass-surface.tsx
-index 577cebac7..2a19a7858 100644
+index 577cebac..2a19a785 100644
 --- a/packages/web/src/components/shell/glass-surface.tsx
 +++ b/packages/web/src/components/shell/glass-surface.tsx
 @@ -1,5 +1,6 @@
@@ -346,7 +346,7 @@ index 577cebac7..2a19a7858 100644
        {...props}
      >
 diff --git a/packages/web/src/components/shell/nav/mobile-nav.tsx b/packages/web/src/components/shell/nav/mobile-nav.tsx
-index 5c1e0bebf..c9295d0dc 100644
+index 5c1e0beb..c9295d0d 100644
 --- a/packages/web/src/components/shell/nav/mobile-nav.tsx
 +++ b/packages/web/src/components/shell/nav/mobile-nav.tsx
 @@ -6,6 +6,7 @@ import { GlassSurface } from '@/components/shell/glass-surface';
@@ -374,7 +374,7 @@ index 5c1e0bebf..c9295d0dc 100644
          'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(0.25rem+env(safe-area-inset-bottom))] transition-transform duration-200 ease-out will-change-transform data-[away]:translate-y-full',
 diff --git a/packages/web/src/components/shell/nav/native-bar.ts b/packages/web/src/components/shell/nav/native-bar.ts
 new file mode 100644
-index 000000000..4b65fbcd9
+index 00000000..4b65fbcd
 --- /dev/null
 +++ b/packages/web/src/components/shell/nav/native-bar.ts
 @@ -0,0 +1,169 @@
@@ -548,7 +548,7 @@ index 000000000..4b65fbcd9
 +  return on;
 +}
 diff --git a/packages/web/src/components/shell/page-stack.tsx b/packages/web/src/components/shell/page-stack.tsx
-index 9c95cb32e..1c7414c58 100644
+index 9c95cb32..1c7414c5 100644
 --- a/packages/web/src/components/shell/page-stack.tsx
 +++ b/packages/web/src/components/shell/page-stack.tsx
 @@ -42,6 +42,10 @@ let made = 0;
@@ -573,10 +573,10 @@ index 9c95cb32e..1c7414c58 100644
      <StackPage
        key={entry.id}
 diff --git a/packages/web/src/features/player/gestures.ts b/packages/web/src/features/player/gestures.ts
-index 93ef6fd16..18f43867c 100644
+index ff9c6fb1..5f17f39e 100644
 --- a/packages/web/src/features/player/gestures.ts
 +++ b/packages/web/src/features/player/gestures.ts
-@@ -19,6 +19,10 @@ const EDGE_PX = 24;
+@@ -20,6 +20,10 @@ const EDGE_PX = 24;
  /** Swipes from this close to the top or bottom are the system's. */
  const END_EDGE_PX = 40;
  const PINCH_RATIO = 1.2;
@@ -587,7 +587,7 @@ index 93ef6fd16..18f43867c 100644
  
  type Level = 'volume' | 'brightness';
  
-@@ -39,6 +43,8 @@ interface Press {
+@@ -40,6 +44,8 @@ interface Press {
    side: -1 | 1;
    sideEdge: boolean;
    endEdge: boolean;
@@ -596,7 +596,7 @@ index 93ef6fd16..18f43867c 100644
    kind: 'pending' | 'levels' | 'scrub' | 'held' | 'none';
    swipe: Swipe | null;
    /** Where the scrub started, past the move that made it one. */
-@@ -185,6 +191,10 @@ export function usePlayerGestures(gestures: Gestures) {
+@@ -184,6 +190,10 @@ export function usePlayerGestures(gestures: Gestures) {
        y: e.clientY,
        side: e.clientX < r.left + r.width / 2 ? -1 : 1,
        sideEdge: e.clientX - r.left < EDGE_PX || r.right - e.clientX < EDGE_PX,
@@ -607,7 +607,7 @@ index 93ef6fd16..18f43867c 100644
        endEdge:
          e.clientY - r.top < END_EDGE_PX || r.bottom - e.clientY < END_EDGE_PX,
        kind: 'pending',
-@@ -221,10 +231,13 @@ export function usePlayerGestures(gestures: Gestures) {
+@@ -220,10 +230,13 @@ export function usePlayerGestures(gestures: Gestures) {
      e.stopPropagation();
      const dx = e.clientX - p.x;
      const dy = e.clientY - p.y;
@@ -625,7 +625,7 @@ index 93ef6fd16..18f43867c 100644
          p.kind = p.swipe ? 'levels' : 'none';
        } else {
 diff --git a/packages/web/src/features/versions/version-picker.tsx b/packages/web/src/features/versions/version-picker.tsx
-index 6c161cca9..d5c8fc95c 100644
+index 6c161cca..d5c8fc95 100644
 --- a/packages/web/src/features/versions/version-picker.tsx
 +++ b/packages/web/src/features/versions/version-picker.tsx
 @@ -30,6 +30,7 @@ import { currentHost } from '@/lib/hosts';
@@ -649,7 +649,7 @@ index 6c161cca9..d5c8fc95c 100644
    return null;
  }
 diff --git a/packages/web/src/lib/artwork/shrink.ts b/packages/web/src/lib/artwork/shrink.ts
-index e16a28a31..8e724dc94 100644
+index e16a28a3..8e724dc9 100644
 --- a/packages/web/src/lib/artwork/shrink.ts
 +++ b/packages/web/src/lib/artwork/shrink.ts
 @@ -16,7 +16,17 @@ export type Shrunk =
@@ -671,7 +671,7 @@ index e16a28a31..8e724dc94 100644
    typeof OffscreenCanvas === 'function' &&
    typeof createImageBitmap === 'function';
 diff --git a/packages/web/src/lib/cache/store.ts b/packages/web/src/lib/cache/store.ts
-index 623fec500..42ee5b49e 100644
+index 623fec50..42ee5b49 100644
 --- a/packages/web/src/lib/cache/store.ts
 +++ b/packages/web/src/lib/cache/store.ts
 @@ -37,6 +37,7 @@ type Body =
@@ -746,7 +746,7 @@ index 623fec500..42ee5b49e 100644
    if (!db) return null;
    const tx = db.transaction([ENTRIES, BODIES]);
 diff --git a/packages/web/src/lib/downloads/index.ts b/packages/web/src/lib/downloads/index.ts
-index 025e86608..6397e93bc 100644
+index 025e8660..6397e93b 100644
 --- a/packages/web/src/lib/downloads/index.ts
 +++ b/packages/web/src/lib/downloads/index.ts
 @@ -1,7 +1,11 @@
@@ -817,10 +817,10 @@ index 025e86608..6397e93bc 100644
          {
            id: download.id,
 diff --git a/packages/web/src/lib/hosts/shell/bridge.ts b/packages/web/src/lib/hosts/shell/bridge.ts
-index 4de40bfe4..e1e799488 100644
+index d5d6f40d..2f098fcf 100644
 --- a/packages/web/src/lib/hosts/shell/bridge.ts
 +++ b/packages/web/src/lib/hosts/shell/bridge.ts
-@@ -218,7 +218,7 @@ export type MediaKey =
+@@ -219,7 +219,7 @@ export type MediaKey =
  interface ShellBridge {
    protocol: number;
    version: string;
@@ -829,7 +829,7 @@ index 4de40bfe4..e1e799488 100644
    platform: string;
    /** The Android app on a TV. */
    tv?: boolean;
-@@ -234,6 +234,12 @@ interface ShellBridge {
+@@ -235,6 +235,12 @@ interface ShellBridge {
    usenet?: boolean;
    /** The app's player opens video files on the device by their path. */
    files?: boolean;
@@ -843,7 +843,7 @@ index 4de40bfe4..e1e799488 100644
    gamepadButtons?: boolean;
    /** The system's 12- or 24-hour clock, where the app can tell. */
 diff --git a/packages/web/src/lib/hosts/shell/index.ts b/packages/web/src/lib/hosts/shell/index.ts
-index 6910077b2..3fe54d0a0 100644
+index 6910077b..3fe54d0a 100644
 --- a/packages/web/src/lib/hosts/shell/index.ts
 +++ b/packages/web/src/lib/hosts/shell/index.ts
 @@ -10,6 +10,7 @@ import type { Host } from '..';
@@ -877,7 +877,7 @@ index 6910077b2..3fe54d0a0 100644
  }
 diff --git a/packages/web/src/lib/hosts/shell/ios.ts b/packages/web/src/lib/hosts/shell/ios.ts
 new file mode 100644
-index 000000000..b0b0e92ab
+index 00000000..b0b0e92a
 --- /dev/null
 +++ b/packages/web/src/lib/hosts/shell/ios.ts
 @@ -0,0 +1,61 @@
@@ -943,18 +943,18 @@ index 000000000..b0b0e92ab
 +  },
 +};
 diff --git a/packages/web/src/lib/hosts/shell/player.ts b/packages/web/src/lib/hosts/shell/player.ts
-index 3d7083d57..3c3daecef 100644
+index e961c7d5..a3da9c7b 100644
 --- a/packages/web/src/lib/hosts/shell/player.ts
 +++ b/packages/web/src/lib/hosts/shell/player.ts
-@@ -32,6 +32,7 @@ import {
+@@ -33,6 +33,7 @@ import {
    type VideoFrame,
  } from '@/lib/playback/engine';
  import { audioCodes } from '@/lib/playback/track-picks';
 +import { subtitleTypes } from '@/lib/subtitles/tracks';
- import { currentHost } from '..';
- import { appBridge, type AppTrack, type ShellMessage } from './bridge';
+ import { currentHost, type Host } from '..';
+ import { appBridge, ask, type AppTrack, type ShellMessage } from './bridge';
  import { exoStats } from './exo-stats';
-@@ -140,10 +141,16 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
+@@ -141,10 +142,16 @@ export const appEngine: EngineFactory = (emit, { launched }) => {
        url: played.url,
        headers: live ? liveHeaders(played.headers) : played.headers,
        startMs: played.startMs,
@@ -971,7 +971,7 @@ index 3d7083d57..3c3daecef 100644
        // eslint-disable-next-line lingui/no-unlocalized-strings -- Jellyfin's name
        subtitleMode: SUBTITLE_MODES[prefs.SubtitleMode ?? 'Default'],
      });
-@@ -549,6 +556,7 @@ export function playerSettings() {
+@@ -567,6 +574,7 @@ export function playerSettings() {
      dolbyVision: video.dolbyVision.read(),
      dialogueBoost: audio.dialogueBoost.read(),
      nightMode: audio.nightMode.read(),
@@ -980,7 +980,7 @@ index 3d7083d57..3c3daecef 100644
      cacheMb: Number(settings.player.cacheSize.read()) || 0,
      upscaling: upscalingOn(),
 diff --git a/packages/web/src/lib/jellyfin/client.ts b/packages/web/src/lib/jellyfin/client.ts
-index 03c7dded2..030e75e59 100644
+index 03c7dded..030e75e5 100644
 --- a/packages/web/src/lib/jellyfin/client.ts
 +++ b/packages/web/src/lib/jellyfin/client.ts
 @@ -28,6 +28,7 @@ function clientName(): string {
@@ -992,7 +992,7 @@ index 03c7dded2..030e75e59 100644
    return shell.tv ? 'AIOStreams Android TV' : 'AIOStreams Android';
  }
 diff --git a/packages/web/src/lib/party/playback.ts b/packages/web/src/lib/party/playback.ts
-index a44eb5108..6cfe8d108 100644
+index a44eb510..6cfe8d10 100644
 --- a/packages/web/src/lib/party/playback.ts
 +++ b/packages/web/src/lib/party/playback.ts
 @@ -1,6 +1,7 @@
@@ -1043,10 +1043,10 @@ index a44eb5108..6cfe8d108 100644
        this.seekStartedAt = null;
      }
 diff --git a/packages/web/src/lib/settings/index.ts b/packages/web/src/lib/settings/index.ts
-index 937b14dc3..f8a9b4091 100644
+index c5c15dbe..f09ef009 100644
 --- a/packages/web/src/lib/settings/index.ts
 +++ b/packages/web/src/lib/settings/index.ts
-@@ -851,6 +851,8 @@ export const settings = {
+@@ -864,6 +864,8 @@ export const settings = {
        undefined,
        ['aiostreams-app-night-mode']
      ),
@@ -1056,10 +1056,10 @@ index 937b14dc3..f8a9b4091 100644
      delayMs: device<number>(
        'aiostreams-web-audio-delay',
 diff --git a/packages/web/src/locales/ar.po b/packages/web/src/locales/ar.po
-index 6623f1b37..a6bc513cf 100644
+index 094299fb..c620be19 100644
 --- a/packages/web/src/locales/ar.po
 +++ b/packages/web/src/locales/ar.po
-@@ -6466,3 +6466,15 @@ msgstr "سجل مشاهدتك وإجمالياتها."
+@@ -6507,3 +6507,15 @@ msgstr "سجل مشاهدتك وإجمالياتها."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1076,10 +1076,10 @@ index 6623f1b37..a6bc513cf 100644
 +msgid "iOS app"
 +msgstr "تطبيق iOS"
 diff --git a/packages/web/src/locales/de.po b/packages/web/src/locales/de.po
-index 926e18d39..5232e7d95 100644
+index 82a98b92..984770a1 100644
 --- a/packages/web/src/locales/de.po
 +++ b/packages/web/src/locales/de.po
-@@ -6449,3 +6449,15 @@ msgstr "Dein Wiedergabeverlauf und deine Gesamtstatistiken."
+@@ -6490,3 +6490,15 @@ msgstr "Dein Wiedergabeverlauf und deine Gesamtstatistiken."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1096,10 +1096,10 @@ index 926e18d39..5232e7d95 100644
 +msgid "iOS app"
 +msgstr "iOS-App"
 diff --git a/packages/web/src/locales/el.po b/packages/web/src/locales/el.po
-index 6f7eb9061..3d9d206cc 100644
+index f1e1b4d3..885d6dbb 100644
 --- a/packages/web/src/locales/el.po
 +++ b/packages/web/src/locales/el.po
-@@ -6391,3 +6391,15 @@ msgstr "Το ιστορικό παρακολούθησης και τα συνο
+@@ -6417,3 +6417,15 @@ msgstr "Το ιστορικό παρακολούθησης και τα συνο
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr "Βίντεο YouTube"
@@ -1116,10 +1116,10 @@ index 6f7eb9061..3d9d206cc 100644
 +msgid "iOS app"
 +msgstr "Εφαρμογή iOS"
 diff --git a/packages/web/src/locales/en-GB.po b/packages/web/src/locales/en-GB.po
-index 565b0956d..81c450666 100644
+index 99f411f1..65fb1d58 100644
 --- a/packages/web/src/locales/en-GB.po
 +++ b/packages/web/src/locales/en-GB.po
-@@ -6611,3 +6611,15 @@ msgstr "Your watch history and totals."
+@@ -6648,3 +6648,15 @@ msgstr "Your watch history and totals."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr "YouTube video"
@@ -1136,10 +1136,10 @@ index 565b0956d..81c450666 100644
 +msgid "iOS app"
 +msgstr "iOS app"
 diff --git a/packages/web/src/locales/es.po b/packages/web/src/locales/es.po
-index 1c7b6c7fd..67f1b3457 100644
+index ad0d3ae8..4bff5518 100644
 --- a/packages/web/src/locales/es.po
 +++ b/packages/web/src/locales/es.po
-@@ -6470,3 +6470,15 @@ msgstr "Tu historial de visualizaciones y totales."
+@@ -6511,3 +6511,15 @@ msgstr "Tu historial de visualizaciones y totales."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1156,10 +1156,10 @@ index 1c7b6c7fd..67f1b3457 100644
 +msgid "iOS app"
 +msgstr "iOS app"
 diff --git a/packages/web/src/locales/fr.po b/packages/web/src/locales/fr.po
-index fdb5d07a3..2e0d7e4cc 100644
+index 669cd7e8..50706efc 100644
 --- a/packages/web/src/locales/fr.po
 +++ b/packages/web/src/locales/fr.po
-@@ -6522,3 +6522,15 @@ msgstr "Votre historique de visionnage et totaux."
+@@ -6563,3 +6563,15 @@ msgstr "Votre historique de visionnage et totaux."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1176,10 +1176,10 @@ index fdb5d07a3..2e0d7e4cc 100644
 +msgid "iOS app"
 +msgstr "Application iOS"
 diff --git a/packages/web/src/locales/id.po b/packages/web/src/locales/id.po
-index d03949541..94dd427a5 100644
+index 1ee6be36..19644db3 100644
 --- a/packages/web/src/locales/id.po
 +++ b/packages/web/src/locales/id.po
-@@ -6489,3 +6489,15 @@ msgstr "Riwayat tontonan dan total aktivitas menonton Anda."
+@@ -6530,3 +6530,15 @@ msgstr "Riwayat tontonan dan total aktivitas menonton Anda."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1196,10 +1196,10 @@ index d03949541..94dd427a5 100644
 +msgid "iOS app"
 +msgstr "Aplikasi iOS"
 diff --git a/packages/web/src/locales/it.po b/packages/web/src/locales/it.po
-index 4dd6c0c83..b9e184b85 100644
+index 95290a6c..b49a5502 100644
 --- a/packages/web/src/locales/it.po
 +++ b/packages/web/src/locales/it.po
-@@ -6376,3 +6376,15 @@ msgstr "Cronologia di visione e totali."
+@@ -6417,3 +6417,15 @@ msgstr "Cronologia di visione e totali."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr "Video YouTube"
@@ -1216,10 +1216,10 @@ index 4dd6c0c83..b9e184b85 100644
 +msgid "iOS app"
 +msgstr "App iOS"
 diff --git a/packages/web/src/locales/ms.po b/packages/web/src/locales/ms.po
-index 7f9f25dfc..83fa2bdd2 100644
+index c6e7ab95..e01dded7 100644
 --- a/packages/web/src/locales/ms.po
 +++ b/packages/web/src/locales/ms.po
-@@ -6383,3 +6383,15 @@ msgstr "Sejarah tontonan dan jumlah anda."
+@@ -6417,3 +6417,15 @@ msgstr "Sejarah tontonan dan jumlah anda."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr "Video YouTube"
@@ -1236,13 +1236,13 @@ index 7f9f25dfc..83fa2bdd2 100644
 +msgid "iOS app"
 +msgstr "Aplikasi iOS"
 diff --git a/packages/web/src/locales/pl.po b/packages/web/src/locales/pl.po
-index ce9065f67..6ebd8464b 100644
+index 7aa5658a..07bbe0a5 100644
 --- a/packages/web/src/locales/pl.po
 +++ b/packages/web/src/locales/pl.po
-@@ -6439,3 +6439,15 @@ msgstr "Twoja historia oglądania i podsumowania."
+@@ -6417,3 +6417,15 @@ msgstr "Twoja historia oglądania i podsumowania."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
- msgstr ""
+ msgstr "Wideo z YouTube"
 +
 +#: src/app/settings/audio.tsx
 +msgid "Binaural for headphones"
@@ -1256,10 +1256,10 @@ index ce9065f67..6ebd8464b 100644
 +msgid "iOS app"
 +msgstr "Aplikacja iOS"
 diff --git a/packages/web/src/locales/pt-BR.po b/packages/web/src/locales/pt-BR.po
-index f4f7af848..f6cd6647f 100644
+index 313ef476..6c1c5c07 100644
 --- a/packages/web/src/locales/pt-BR.po
 +++ b/packages/web/src/locales/pt-BR.po
-@@ -6376,3 +6376,15 @@ msgstr "Seu histórico de exibição e totais."
+@@ -6417,3 +6417,15 @@ msgstr "Seu histórico de exibição e totais."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr "Vídeo do YouTube"
@@ -1276,10 +1276,10 @@ index f4f7af848..f6cd6647f 100644
 +msgid "iOS app"
 +msgstr "App iOS"
 diff --git a/packages/web/src/locales/pt.po b/packages/web/src/locales/pt.po
-index d1ce575af..5b89dcc64 100644
+index 5379dda3..e86823e2 100644
 --- a/packages/web/src/locales/pt.po
 +++ b/packages/web/src/locales/pt.po
-@@ -6508,3 +6508,15 @@ msgstr "O seu histórico e totais."
+@@ -6549,3 +6549,15 @@ msgstr "O seu histórico e totais."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1296,10 +1296,10 @@ index d1ce575af..5b89dcc64 100644
 +msgid "iOS app"
 +msgstr "App iOS"
 diff --git a/packages/web/src/locales/ro.po b/packages/web/src/locales/ro.po
-index 3e8507660..9204848ad 100644
+index bf57362e..f8bff375 100644
 --- a/packages/web/src/locales/ro.po
 +++ b/packages/web/src/locales/ro.po
-@@ -6466,3 +6466,15 @@ msgstr "Istoricul tău de vizionare și totalurile."
+@@ -6507,3 +6507,15 @@ msgstr "Istoricul tău de vizionare și totalurile."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1316,10 +1316,10 @@ index 3e8507660..9204848ad 100644
 +msgid "iOS app"
 +msgstr "Aplicația iOS"
 diff --git a/packages/web/src/locales/tr.po b/packages/web/src/locales/tr.po
-index b9a3346c8..76a8ec679 100644
+index b8b8694f..d956e66e 100644
 --- a/packages/web/src/locales/tr.po
 +++ b/packages/web/src/locales/tr.po
-@@ -6518,3 +6518,15 @@ msgstr "İzleme geçmişin ve toplamların."
+@@ -6559,3 +6559,15 @@ msgstr "İzleme geçmişin ve toplamların."
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1336,10 +1336,10 @@ index b9a3346c8..76a8ec679 100644
 +msgid "iOS app"
 +msgstr "iOS uygulaması"
 diff --git a/packages/web/src/locales/zh-Hans.po b/packages/web/src/locales/zh-Hans.po
-index 94c0ecc92..d3004bb3f 100644
+index f881ae2e..c0ce5550 100644
 --- a/packages/web/src/locales/zh-Hans.po
 +++ b/packages/web/src/locales/zh-Hans.po
-@@ -6527,3 +6527,15 @@ msgstr "你的观看历史和统计数据。"
+@@ -6568,3 +6568,15 @@ msgstr "你的观看历史和统计数据。"
  #: src/lib/playback/links.ts
  msgid "YouTube video"
  msgstr ""
@@ -1356,7 +1356,7 @@ index 94c0ecc92..d3004bb3f 100644
 +msgid "iOS app"
 +msgstr "iOS 应用"
 diff --git a/packages/web/src/styles.css b/packages/web/src/styles.css
-index 44d50a362..3fcd67c4d 100644
+index 44d50a36..3fcd67c4 100644
 --- a/packages/web/src/styles.css
 +++ b/packages/web/src/styles.css
 @@ -509,6 +509,86 @@ html[data-art-wash][data-art-glass='liquid']:not(.playing)
