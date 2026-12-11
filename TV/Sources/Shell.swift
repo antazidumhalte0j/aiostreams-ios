@@ -411,9 +411,13 @@ struct MainView: View {
             .css("top-tabs-pages")
             .layoutPriority(1)
             Spacer(minLength: Theme.px(12))
-            tab(.settings)
-            tab(.account)
+            HStack(spacing: Theme.px(6)) {
+                tab(.settings)
+                tab(.account)
+            }
+            .css("top-tabs-end")
         }
+        .css("top-tabs")
         .padding(.horizontal, Theme.px(40))
         .padding(.top, Theme.px(16))
         // Never wider than the screen, which would push every page off its edges.
@@ -452,7 +456,8 @@ struct MainView: View {
         }
         .buttonStyle(RailButtonStyle())
         .focused($railFocus, equals: item)
-        .css("nav-item", ["data-name": item.navName, "aria-current": item == place ? "page" : nil], focused: railFocus == item)
+        .css("nav-item", ["data-name": item.navName, "aria-current": item == place ? "page" : nil], focused: railFocus == item,
+             shape: Theme.px(999))
     }
 
     private var rail: some View {
@@ -522,7 +527,8 @@ struct MainView: View {
         .buttonStyle(RailButtonStyle())
         .focused($railFocus, equals: item)
         .prefersDefaultFocus(current, in: railScope)
-        .css("nav-item", ["data-name": item.navName, "aria-current": current ? "page" : nil], focused: railFocus == item)
+        .css("nav-item", ["data-name": item.navName, "aria-current": current ? "page" : nil], focused: railFocus == item,
+             shape: Theme.px(999))
     }
 
     private var avatarURL: URL? {
@@ -540,6 +546,8 @@ private struct RailButtonStyle: ButtonStyle {
 /// One rail button: 48 px high and fully rounded, the current place filled, the focused one ringed.
 private struct RailEntry: View {
     @Environment(\.isFocused) private var focused
+    /// A `color` Custom CSS sets on the tab, over the tab's own.
+    @Environment(\.cssStyle) private var css
     let item: Place
     let current: Bool
     let open: Bool
@@ -572,7 +580,7 @@ private struct RailEntry: View {
         }
         .padding(.horizontal, Theme.px(16))
         .frame(width: Self.width, height: Theme.px(48), alignment: .leading)
-        .foregroundStyle(current || focused ? Color.white : Theme.gray400)
+        .foregroundStyle(css.color.map { Color(style: $0) } ?? (current || focused ? Color.white : Theme.gray400))
         // Drawn past the button's own frame, which focus moves are measured from. The page you're
         // on is filled; where the remote is gets the app's focus ring, so the two never look alike.
         .background(alignment: .leading) {
@@ -591,7 +599,7 @@ private struct RailEntry: View {
             if open {
                 Text(verbatim: name.flatMap { $0.isEmpty ? nil : $0 } ?? item.name)
                     .font(Theme.font(Theme.base, .medium))
-                    .foregroundStyle(current || focused ? Color.white : Theme.gray400)
+                    .foregroundStyle(css.color.map { Color(style: $0) } ?? (current || focused ? Color.white : Theme.gray400))
                     .lineLimit(1)
                     .fixedSize()
                     .offset(x: Theme.px(56))
@@ -604,6 +612,8 @@ private struct RailEntry: View {
 /// One tab across the top: its icon and name in a pill, the current one filled, the focused one ringed.
 private struct TopTab: View {
     @Environment(\.isFocused) private var focused
+    /// A `color` Custom CSS sets on the tab, over the tab's own.
+    @Environment(\.cssStyle) private var css
     let item: Place
     let current: Bool
     var named = true
@@ -630,7 +640,7 @@ private struct TopTab: View {
         }
         .padding(.horizontal, item == .account || item == .settings || !named ? Theme.px(10) : Theme.px(12))
         .frame(height: Theme.px(36))
-        .foregroundStyle(current || focused ? Color.white : Theme.gray400)
+        .foregroundStyle(css.color.map { Color(style: $0) } ?? (current || focused ? Color.white : Theme.gray400))
         .background(Capsule().fill(Color.white.opacity(current ? 0.14 : 0)))
         .overlay {
             if focused {

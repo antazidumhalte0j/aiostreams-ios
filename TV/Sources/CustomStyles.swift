@@ -224,6 +224,9 @@ struct CSSElement: ViewModifier {
     let node: StyleNode
     /// For a picture: its corners' rounding where the CSS gives none, which a `border-radius` replaces.
     var clip: CGFloat?
+    /// Its native shape's rounding, which a background, border or shadow from the CSS follows where
+    /// it gives no `border-radius`, without clipping what's drawn past it, such as a focus ring.
+    var shape: CGFloat?
     /// What's inside, as the views inside report it, where the CSS asks.
     @State private var subtree: StyleSubtree?
 
@@ -273,7 +276,7 @@ struct CSSElement: ViewModifier {
     private func styled<V: View>(_ view: V, style: ComputedStyle, other: ComputedStyle) -> some View {
         let filters = style.filters
         let amount = { (name: String) -> Double? in filters.last { $0.name == name }?.amount }
-        let fallback = CSSRadius(value: Double((clip ?? 0) / Theme.scale), percent: false)
+        let fallback = CSSRadius(value: Double((clip ?? shape ?? 0) / Theme.scale), percent: false)
         let box = CSSBox(corners: style.corners ?? Array(repeating: fallback, count: 4))
         let clipping = clip != nil || style.corners != nil || other.corners != nil
         let pad = style.padding.map { CGFloat($0) * Theme.scale }
@@ -527,8 +530,8 @@ extension View {
     /// so Custom CSS can hide or restyle it. Put it on a text before its own colour, so a `color`
     /// the CSS sets wins.
     func css(_ ui: String, _ attributes: [String: String?] = [:], focused: Bool = false,
-             index: Int? = nil, count: Int? = nil, clip: CGFloat? = nil) -> some View {
-        modifier(CSSElement(node: StyleNode(ui: ui, attributes, focused: focused, index: index, count: count), clip: clip))
+             index: Int? = nil, count: Int? = nil, clip: CGFloat? = nil, shape: CGFloat? = nil) -> some View {
+        modifier(CSSElement(node: StyleNode(ui: ui, attributes, focused: focused, index: index, count: count), clip: clip, shape: shape))
     }
 
     /// A part the web app marks only by `data-name`, such as each fact in a line of them.
