@@ -93,35 +93,38 @@ struct DetailView: View {
                 .overlay(RoundedRectangle(cornerRadius: Theme.px(12), style: .continuous).stroke(.white.opacity(0.1), lineWidth: Theme.px(1)))
                 .shadow(color: .black.opacity(0.6), radius: Theme.px(24), y: Theme.px(12))
             VStack(alignment: .leading, spacing: Theme.px(16)) {
-                TitleLogo(item: shown, maxHeight: Theme.px(128), maxWidth: Theme.px(416), titleSize: 48)
-                    .css("item-logo")
-                if let tagline = shown.taglines?.first, !tagline.isEmpty {
-                    Text(tagline).css("item-tagline").font(Theme.font(Theme.base)).italic().foregroundStyle(Theme.gray300)
-                }
-                facts.css("item-meta")
-                if let genres = shown.genres, !genres.isEmpty {
-                    HStack(spacing: Theme.px(6)) {
-                        ForEach(genres.prefix(6), id: \.self) { genre in
-                            Text(genre)
-                                .font(Theme.font(13, .semibold))
-                                .padding(.horizontal, Theme.px(10))
-                                .padding(.vertical, Theme.px(3))
-                                .background(Capsule().fill(.white.opacity(0.1)))
-                                .overlay(Capsule().stroke(.white.opacity(0.15), lineWidth: Theme.px(1)))
-                                .css("item-genre")
-                        }
+                VStack(alignment: .leading, spacing: Theme.px(16)) {
+                    TitleLogo(item: shown, maxHeight: Theme.px(128), maxWidth: Theme.px(416), titleSize: 48)
+                        .css("item-logo")
+                    if let tagline = shown.taglines?.first, !tagline.isEmpty {
+                        Text(tagline).css("item-tagline").font(Theme.font(Theme.base)).italic().foregroundStyle(Theme.gray300)
                     }
-                    .css("item-genres")
+                    facts.css("item-meta")
+                    if let genres = shown.genres, !genres.isEmpty {
+                        HStack(spacing: Theme.px(6)) {
+                            ForEach(genres.prefix(6), id: \.self) { genre in
+                                Text(genre)
+                                    .font(Theme.font(13, .semibold))
+                                    .padding(.horizontal, Theme.px(10))
+                                    .padding(.vertical, Theme.px(3))
+                                    .background(Capsule().fill(.white.opacity(0.1)))
+                                    .overlay(Capsule().stroke(.white.opacity(0.15), lineWidth: Theme.px(1)))
+                                    .css("item-genre")
+                            }
+                        }
+                        .css("item-genres")
+                    }
+                    if let overview = shown.overview, !overview.isEmpty {
+                        Text(overview)
+                            .css("overview-text")
+                            .font(Theme.font(Theme.base))
+                            .lineSpacing(Theme.px(5))
+                            .foregroundStyle(Theme.gray300)
+                            .lineLimit(4)
+                            .css("overview")
+                    }
                 }
-                if let overview = shown.overview, !overview.isEmpty {
-                    Text(overview)
-                        .css("overview-text")
-                        .font(Theme.font(Theme.base))
-                        .lineSpacing(Theme.px(5))
-                        .foregroundStyle(Theme.gray300)
-                        .lineLimit(4)
-                        .css("overview")
-                }
+                .css("item-heading")
                 actions
             }
             .frame(maxWidth: Theme.px(768), alignment: .leading)
@@ -283,6 +286,7 @@ struct DetailView: View {
             .edgeToEdge()
             .focusSection()
         }
+        .css("section", ["data-name": "episodes"])
     }
 
     // MARK: Cast
@@ -469,6 +473,7 @@ struct ItemBackdrop: View {
                     startPoint: .start,
                     endPoint: .end
                 )
+                .css("item-backdrop-shade", ["data-name": "side"])
                 LinearGradient(
                     stops: [
                         .init(color: Theme.background, location: 0),
@@ -479,6 +484,7 @@ struct ItemBackdrop: View {
                     endPoint: .top
                 )
                 .frame(height: Self.height * 3 / 4)
+                .css("item-backdrop-shade", ["data-name": "bottom"])
                 }
             }
             .frame(height: Self.height)

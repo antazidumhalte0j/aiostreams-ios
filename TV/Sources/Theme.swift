@@ -194,7 +194,7 @@ struct SecondaryPillStyle: ButtonStyle {
         Focused { focused in
             configuration.label
                 .font(Theme.font(15, .medium))
-                .foregroundStyle(.white)
+                .cssTint(.white)
                 .padding(.horizontal, Theme.px(18))
                 .frame(height: Theme.px(40))
                 .background(Capsule().fill(focused ? Color.white.opacity(0.12) : Color.black.opacity(0.25)))
@@ -213,7 +213,7 @@ struct SoftPillStyle: ButtonStyle {
         Focused { focused in
             configuration.label
                 .font(Theme.font(15, .medium))
-                .foregroundStyle(selected || focused ? .white : Theme.gray200)
+                .cssTint(selected || focused ? .white : Theme.gray200)
                 .padding(.horizontal, Theme.px(13))
                 .frame(height: Theme.px(32))
                 .background(Capsule().fill(selected ? Color.white.opacity(0.18) : Theme.gray800))
@@ -231,7 +231,7 @@ struct CircleIconStyle: ButtonStyle {
         Focused { focused in
             configuration.label
                 .font(.system(size: Theme.px(18), weight: .medium))
-                .foregroundStyle(.white)
+                .cssTint(.white)
                 .frame(width: Theme.px(40), height: Theme.px(40))
                 .background(Circle().fill(active ? Color.white.opacity(0.18) : (focused ? Color.white.opacity(0.12) : Color.white.opacity(0.06))))
                 .overlay(Circle().stroke(Theme.gray700, lineWidth: Theme.px(1)))

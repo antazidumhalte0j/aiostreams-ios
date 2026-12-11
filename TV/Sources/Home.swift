@@ -66,6 +66,7 @@ struct HomeView: View {
                     HeroCarousel(items: hero, play: play, followed: followed ?? hero.first,
                                  height: prefs.heroMode == "corner" ? Theme.px(360) : Theme.px(456))
                     ScrollView { rows }
+                        .css("hero-rows")
                         .edgeToEdge()
                 }
             } else {
@@ -129,6 +130,7 @@ struct HomeView: View {
                     .padding(.top, Theme.px(200))
                 }
             }
+            .css("home-rows")
             .padding(.bottom, Theme.px(64))
     }
 
@@ -353,8 +355,11 @@ struct HeroCarousel: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            backdrop
-            shade
+            ZStack {
+                backdrop
+                shade
+            }
+            .css("hero-art")
             details
                 .id(item.id)
                 .transition(.opacity)

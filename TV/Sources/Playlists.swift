@@ -67,8 +67,10 @@ struct PlaylistsView: View {
                 ForEach(playlists) { playlist in
                     Button { openRoute(.playlist(playlist)) } label: { PlaylistCard(playlist: playlist) }
                         .buttonStyle(RowStyle(radius: Theme.px(12)))
+                        .css("playlists-entry", shape: Theme.px(12))
                 }
             }
+            .css("playlists-list")
             .pagePadding()
             .padding(.vertical, Theme.px(16))
         }
@@ -97,7 +99,7 @@ private struct PlaylistCard: View {
                 RemoteImage(url: session.client?.poster(playlist, height: 480))
             }
             .frame(width: Theme.px(260), height: Theme.px(146))
-            .clipShape(RoundedRectangle(cornerRadius: Theme.px(10), style: .continuous))
+            .css("playlist-entry-image", clip: Theme.px(10))
             Text(playlist.name ?? "").font(Theme.font(Theme.base, .semibold)).lineLimit(1)
             if let count = playlist.childCount {
                 Text(L("%ld titles", count)).font(Theme.font(Theme.sm)).foregroundStyle(Theme.gray400)
@@ -125,11 +127,15 @@ struct PlaylistView: View {
                 HStack(spacing: Theme.px(8)) {
                     Button { play(entries) } label: { Label(L("Play"), systemImage: "play.fill") }
                         .buttonStyle(SoftPillStyle(selected: true))
+                        .css("playlist-action", ["data-name": "play"], shape: Theme.px(999))
                     Button { play(entries.shuffled()) } label: { Label(L("Shuffle"), systemImage: "shuffle") }
                         .buttonStyle(SoftPillStyle())
+                        .css("playlist-action", ["data-name": "shuffle"], shape: Theme.px(999))
                     Button { confirmDelete = true } label: { Label(L("Delete playlist"), systemImage: "trash") }
                         .buttonStyle(SoftPillStyle())
+                        .css("playlist-action", ["data-name": "delete"], shape: Theme.px(999))
                 }
+                .css("playlist-actions")
                 .disabled(entries.isEmpty && !loaded)
                 .pagePadding()
                 .focusSection()

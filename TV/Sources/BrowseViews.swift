@@ -74,6 +74,7 @@ struct PageTitle: View {
             .css("page-title")
             .font(Theme.font(Theme.xl3, .bold))
             .frame(maxWidth: .infinity, alignment: .leading)
+            .css("page-header")
             .pagePadding()
             .padding(.top, Theme.px(40))
     }
@@ -599,7 +600,9 @@ struct DiscoverView: View {
                 if siblings.count > 1 { catalogPicker }
                 if !pickable.isEmpty && !genreAsPills { genreMenu }
             }
+            .css("page-actions")
         }
+        .css("page-header")
         .pagePadding()
         .padding(.top, Theme.px(40))
         .focusSection()

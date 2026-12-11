@@ -1095,6 +1095,7 @@ private struct TimelineBar: View {
                         Rectangle()
                             .fill(Color.black.opacity(0.6))
                             .frame(width: Theme.px(2))
+                            .css("seek-bar-chapter")
                             .offset(x: x(chapter.start) - Theme.px(1))
                     }
                 }
@@ -1397,13 +1398,23 @@ private struct PlayerPanelView: View {
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Theme.px(4)) {
+        // The chapters' and episodes' dialogs name their heading and list, as the web app's do.
+        let names: (header: String, list: String)? = switch panel {
+        case .chapters: ("player-chapters-header", "player-chapters-list")
+        case .episodes: ("player-episodes-header", "player-episodes-list")
+        default: nil
+        }
+        return VStack(alignment: .leading, spacing: Theme.px(4)) {
             Text(title)
                 .font(Theme.font(Theme.sm, .semibold))
                 .foregroundStyle(Theme.gray400)
                 .padding(.horizontal, Theme.px(12))
                 .padding(.bottom, Theme.px(4))
-            content()
+                .css(ifNamed: names?.header)
+            VStack(alignment: .leading, spacing: Theme.px(4)) {
+                content()
+            }
+            .css(ifNamed: names?.list)
         }
     }
 

@@ -31,10 +31,12 @@ struct WashBackground: View {
                 RemoteImage(url: session.client?.backdrop(item, height: 360) ?? session.client?.still(item, height: 360))
                     .blur(radius: Theme.px(40), opaque: true)
                     .overlay(Color.black.opacity(0.4))
+                    .css("art-wash")
                     .id(item.id)
                     .transition(.opacity)
             }
         }
+        .css("page-background")
         .animation(.easeOut(duration: 0.6), value: wash.item?.id)
         .ignoresSafeArea()
     }

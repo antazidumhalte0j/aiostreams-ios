@@ -25,8 +25,13 @@ struct PersonView: View {
                         .pagePadding()
                         .focusable()
                 }
-                if !movies.isEmpty { section(L("Movies"), movies) }
-                if !shows.isEmpty { section(L("Shows"), shows) }
+                if !movies.isEmpty || !shows.isEmpty {
+                    VStack(alignment: .leading, spacing: Theme.px(32)) {
+                        if !movies.isEmpty { section(L("Movies"), movies) }
+                        if !shows.isEmpty { section(L("Shows"), shows) }
+                    }
+                    .css("section", ["data-name": "filmography"])
+                }
             }
             .padding(.bottom, Theme.px(64))
         }

@@ -120,6 +120,7 @@ struct MainView: View {
 
             NavigationStack(path: path(place)) {
                 page(place)
+                    .css("page-body")
                     .cssPage(place.cssName)
                     .artPage(place.artPage)
                     .routes()
@@ -187,6 +188,7 @@ struct MainView: View {
                 Task { choice = await playChoice(for: channel, session: session) }
             }
         }
+        .css("shell")
         .ignoresSafeArea()
         .focusScope(shellScope)
         .font(Theme.font(Theme.base))
@@ -570,7 +572,7 @@ private struct RailEntry: View {
                         }
                     }
                     .frame(width: Theme.px(24), height: Theme.px(24))
-                    .clipShape(Circle())
+                    .css("avatar", clip: Theme.px(12))
                 } else {
                     Image(systemName: item.icon)
                         .font(.system(size: Theme.px(20), weight: current ? .semibold : .regular))
@@ -630,7 +632,7 @@ private struct TopTab: View {
                     }
                 }
                 .frame(width: Theme.px(22), height: Theme.px(22))
-                .clipShape(Circle())
+                .css("avatar", clip: Theme.px(11))
             } else {
                 Image(systemName: item.icon).font(.system(size: Theme.px(14), weight: current ? .semibold : .regular))
                 if item != .settings && named {

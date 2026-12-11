@@ -215,6 +215,7 @@ do {
     [data-ui=b] { background: #111 radial-gradient(circle at 25% 0%, white, transparent); border: none; white-space: nowrap; }
     [data-ui=c] { background-image: linear-gradient(90deg, #000 0%, #fff 100%); border-width: thick; box-shadow: none; }
     [data-ui=d] { box-shadow: 1px 2px var(--nope, red); line-height: 24px; font-weight: bold; }
+    [data-ui=e] { margin-left: -30px !important; padding-left: 30px !important; margin-top: auto; }
     """, root: tvRoot)
     let a = engine.style([StyleNode(ui: "a")])
     check(a.shadows == [CSSShadow(x: 0, y: 0, blur: 0, spread: 2, color: StyleColor(red: 1, green: 1, blue: 1)),
@@ -229,6 +230,7 @@ do {
     check(a.corners == [CSSRadius(value: 8, percent: false), CSSRadius(value: 0.5, percent: true),
                         CSSRadius(value: 8, percent: false), CSSRadius(value: 2, percent: false)], "per-corner radius")
     check(a.padding == [4, 8, 4, 16], "padding and padding-left")
+    check(engine.style([StyleNode(ui: "e")]).margin == [0, 0, 0, -30] && engine.style([StyleNode(ui: "e")]).padding == [0, 0, 0, 30], "a margin less than 0")
     check(a.size("width") == 100 && a.size("max-height") == 72 && a.size("height") == nil, "sizes")
     check(a.fontSize == 20 && a.fontWeight == 600, "font-size and font-weight")
     check(a.letterSpacing.map { abs($0 - 2) < 0.001 } == true, "letter-spacing in em")

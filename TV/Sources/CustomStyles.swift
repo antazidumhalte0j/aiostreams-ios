@@ -280,6 +280,7 @@ struct CSSElement: ViewModifier {
         let box = CSSBox(corners: style.corners ?? Array(repeating: fallback, count: 4))
         let clipping = clip != nil || style.corners != nil || other.corners != nil
         let pad = style.padding.map { CGFloat($0) * Theme.scale }
+        let margin = style.margin.map { CGFloat($0) * Theme.scale }
         let size = { (name: String) -> CGFloat? in style.size(name).map { CGFloat($0) * Theme.scale } }
         let shadows = style.shadows
         let border = style.borderWidth.map { CGFloat($0) * Theme.scale } ?? 0
@@ -300,6 +301,7 @@ struct CSSElement: ViewModifier {
                 }
             }
             .background { CSSOuterShadows(box: box, shadows: shadows.filter { !$0.inset }) }
+            .padding(EdgeInsets(top: margin[0], leading: margin[3], bottom: margin[2], trailing: margin[1]))
             .grayscale(amount("grayscale") ?? 0)
             .brightness((amount("brightness") ?? 1) - 1)
             .saturation(amount("saturate") ?? 1)
@@ -534,6 +536,13 @@ extension View {
         modifier(CSSElement(node: StyleNode(ui: ui, attributes, focused: focused, index: index, count: count), clip: clip, shape: shape))
     }
 
+    /// Names this view where the web app names its element in this place, and leaves it be where
+    /// it doesn't. The name mustn't change with focus.
+    @ViewBuilder
+    func css(ifNamed ui: String?) -> some View {
+        if let ui { css(ui) } else { self }
+    }
+
     /// A part the web app marks only by `data-name`, such as each fact in a line of them.
     func cssNamed(_ name: String) -> some View {
         modifier(CSSElement(node: StyleNode(tag: "span", attributes: ["data-name": name])))
@@ -547,6 +556,23 @@ extension View {
     /// The root element: `html.playing` under the player.
     func cssRoot(_ node: StyleNode) -> some View {
         environment(\.stylePath, [node])
+    }
+}
+
+/// A control's own text colour, or the `color` Custom CSS gives the element around it, which
+/// CSS passes down as a browser does.
+private struct CSSTint: ViewModifier {
+    @Environment(\.cssStyle) private var css
+    let fallback: Color
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(css.color.map { Color(style: $0) } ?? fallback)
+    }
+}
+
+extension View {
+    func cssTint(_ fallback: Color) -> some View {
+        modifier(CSSTint(fallback: fallback))
     }
 }
 

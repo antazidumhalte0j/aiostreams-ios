@@ -185,10 +185,19 @@ struct ComputedStyle: Equatable {
     }
 
     /// Padding in CSS pixels: top, right, bottom, left, 0 where it isn't set.
-    var padding: [Double] {
+    var padding: [Double] { sides("padding", negative: false) }
+
+    /// Margins in CSS pixels, top, right, bottom, left, which may be less than 0; `auto` as 0.
+    var margin: [Double] { sides("margin", negative: true) }
+
+    private func sides(_ property: String, negative: Bool) -> [Double] {
         var sides: [Double] = [0, 0, 0, 0]
-        func lengths(_ value: String) -> [Double] { CSSValue.words(value).map { max(CSSValue.length($0) ?? 0, 0) } }
-        if let value = values["padding"] {
+        func one(_ word: String) -> Double {
+            let length = CSSValue.length(word) ?? 0
+            return negative ? length : max(length, 0)
+        }
+        func lengths(_ value: String) -> [Double] { CSSValue.words(value).map(one) }
+        if let value = values[property] {
             let given = lengths(value)
             switch given.count {
             case 1: sides = [given[0], given[0], given[0], given[0]]
@@ -198,7 +207,7 @@ struct ComputedStyle: Equatable {
             default: break
             }
         }
-        for (name, indices) in [("padding-block", [0, 2]), ("padding-inline", [3, 1])] {
+        for (name, indices) in [(property + "-block", [0, 2]), (property + "-inline", [3, 1])] {
             if let value = values[name] {
                 let given = lengths(value)
                 if let first = given.first {
@@ -208,10 +217,10 @@ struct ComputedStyle: Equatable {
             }
         }
         for (index, name) in ["top", "right", "bottom", "left"].enumerated() {
-            if let value = values["padding-\(name)"] { sides[index] = max(CSSValue.length(value) ?? 0, 0) }
+            if let value = values["\(property)-\(name)"] { sides[index] = one(value) }
         }
         for (index, name) in [(0, "block-start"), (2, "block-end"), (3, "inline-start"), (1, "inline-end")] {
-            if let value = values["padding-\(name)"] { sides[index] = max(CSSValue.length(value) ?? 0, 0) }
+            if let value = values["\(property)-\(name)"] { sides[index] = one(value) }
         }
         return sides
     }
